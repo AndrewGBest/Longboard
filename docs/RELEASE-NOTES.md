@@ -3,7 +3,7 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
-New in 0.3.33 (not released yet):
+New in 0.3.33:
 
 - **A remote's fast forward and rewind buttons** skip in a player however
   they arrive: as the media keys, as the track keys (many remotes have
@@ -32,7 +32,7 @@ New in 0.3.33 (not released yet):
   search was closed the ring stayed round the place where the field had
   been. It now goes back to what had it before.
 
-New in 0.3.32 (not released yet):
+New in 0.3.32 (released with 0.3.33):
 
 - **A row that is sliding is left to finish.** On Netflix, pressing Right
   or Left again while a row was still sliding made the row jump to its end
