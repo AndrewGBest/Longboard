@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boxOf } from '../src/layer/spatial/box';
 import { compareWithTabStops } from '../src/layer/diagnostics/referee';
 import { ZOOM_ATTR } from '../src/layer/spatial/controls';
-import { coveredByScreen, coveringLayer, openDialog } from '../src/layer/spatial/dialogs';
+import { coveredByScreen, coveringLayer, isCloser, openDialog, openMenuOf } from '../src/layer/spatial/dialogs';
 import { FOCUS_ATTR, SpatialNavigator } from '../src/layer/spatial/navigator';
 import { edgeControl, rowArrow, scrollWithinList } from '../src/layer/spatial/scrolling';
 import { clipRowOf, cutOffSideways } from '../src/layer/spatial/visibility';
@@ -188,11 +188,31 @@ describe('row memory', () => {
     scrollable('rowB');
   });
 
-  it('enters a fresh row at its first item on screen', () => {
+  it('enters a row at the item straight below, when that one shows', () => {
     const nav = new SpatialNavigator(document);
     nav.focus(document.getElementById('a3'));
     nav.move('down');
-    expect(nav.focused?.id).toBe('b0');
+    expect(nav.focused?.id).toBe('b2');
+  });
+
+  it('enters a row at its first item on screen when nothing in it is straight below', () => {
+    document.getElementById('b0')!.setAttribute('data-rect', '-130,200,100,60');
+    document.getElementById('b1')!.setAttribute('data-rect', '0,200,100,60');
+    document.getElementById('b2')!.setAttribute('data-rect', '120,200,100,60');
+    const nav = new SpatialNavigator(document);
+    nav.focus(document.getElementById('a3'));
+    nav.move('down');
+    expect(nav.focused?.id).toBe('b1');
+  });
+
+  // Seen on a film service: the row above had scrolled half under the bar pinned across the top.
+  it('still reaches cards that a pinned bar lies over', () => {
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      `<header style="position: fixed" data-rect="0,90,400,40">${card('p0', 5, 95, 'data-rect="5,95,30,20"')}<a href="#" id="p1" data-rect="45,95,30,20">x</a><a href="#" id="p2" data-rect="130,95,30,20">x</a><a href="#" id="p3" data-rect="170,95,30,20">x</a></header>`,
+    );
+    const nav = new SpatialNavigator(document);
+    expect(ids(nav.candidates())).toEqual(expect.arrayContaining(['a1', 'a2']));
   });
 
   it('returns to where the user was in a row', () => {
@@ -434,6 +454,82 @@ describe('a row that cuts its cards off', () => {
     expect(nav.focused?.id).toBe('c5');
     expect(nav.focusShownIn(at('row'), 'right')).toBe(true);
     expect(nav.focused?.id).toBe('c6');
+  });
+});
+
+describe('ways out of what a page has opened', () => {
+  it('knows a close button by its name or its cross, and nothing else for one', () => {
+    document.body.innerHTML =
+      '<span role="button" id="a" aria-label="close">.</span><button id="b" title="Dismiss this">.</button><button id="c">\u00d7</button>' +
+      '<button id="d">X</button><button id="e">Play</button><button id="f" aria-label="Closed captions">.</button><a id="g" href="#">Explore</a>';
+    expect(['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => isCloser(document.getElementById(id)!))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('goes into a pop-up at what it is for, not at its close button', () => {
+    document.body.innerHTML = `<div id="box" data-rect="50,50,800,400"><button id="x" aria-label="close" data-rect="800,60,36,36">.</button><button id="play" data-rect="100,380,90,40">Play</button><button id="add" data-rect="200,380,40,40">+</button></div>`;
+    const nav = new SpatialNavigator(document);
+    nav.focusFirstIn(document.getElementById('box')!, isCloser);
+    expect(nav.focused?.id).toBe('play');
+    document.getElementById('play')!.remove();
+    document.getElementById('add')!.remove();
+    nav.focusFirstIn(document.getElementById('box')!, isCloser);
+    expect(nav.focused?.id).toBe('x');
+  });
+
+  const menuPage = (expanded: boolean): void => {
+    document.body.innerHTML = `
+      <button id="more" aria-haspopup="true" aria-expanded="${expanded}" data-rect="400,20,100,40">More</button>
+      <div role="menu" id="list" aria-labelledby="more" data-rect="400,64,200,150">
+        <a href="#" role="menuitem" id="m1" data-rect="405,70,190,44">x</a>
+        <a href="#" role="menuitem" id="m2" data-rect="405,118,190,44">x</a>
+      </div>
+      <div role="menu" id="plain" data-rect="0,300,200,100"><a href="#" role="menuitem" id="p1" data-rect="0,300,190,44">x</a></div>
+      <a href="#" id="under" data-rect="405,240,190,60">x</a>`;
+  };
+
+  it('knows a menu a button has opened, from an entry and from the button', () => {
+    menuPage(true);
+    expect(openMenuOf(document.getElementById('m2')!, document)?.trigger.id).toBe('more');
+    expect(openMenuOf(document.getElementById('more')!, document)?.menu.id).toBe('list');
+    expect(openMenuOf(document.getElementById('p1')!, document)).toBeNull();
+    menuPage(false);
+    expect(openMenuOf(document.getElementById('m2')!, document)).toBeNull();
+  });
+
+  it('keeps the highlight in an open menu: past its last entry there is nothing', () => {
+    menuPage(true);
+    const nav = new SpatialNavigator(document);
+    nav.focus(document.getElementById('m1'));
+    nav.move('down');
+    expect(nav.focused?.id).toBe('m2');
+    nav.move('down');
+    expect(nav.focused?.id).toBe('m2');
+    nav.move('right');
+    expect(nav.focused?.id).toBe('m2');
+    nav.move('up');
+    nav.move('up');
+    expect(nav.focused?.id).toBe('more');
+  });
+
+  it('lets go of what the page has hidden, for what had the highlight before', () => {
+    document.body.innerHTML = `<button id="open" data-rect="700,20,40,40">s</button><input id="field" data-rect="300,10,400,56"><a href="#" id="other" data-rect="100,20,80,40">x</a>`;
+    const nav = new SpatialNavigator(document);
+    nav.focus(document.getElementById('open'));
+    nav.focus(document.getElementById('field'));
+    expect(nav.leaveHidden()).toBe(false);
+    document.getElementById('field')!.style.visibility = 'hidden';
+    // Not at the first look: something may only be between two states.
+    expect(nav.leaveHidden()).toBe(false);
+    expect(nav.leaveHidden()).toBe(true);
+    expect(nav.focused?.id).toBe('open');
   });
 });
 

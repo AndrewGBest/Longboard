@@ -135,6 +135,105 @@ export default async function run() {
     );
   });
 
+  await scenario('things that do not close when asked', { url: `${site.origin}/stubborn.html` }, async (app) => {
+    const page = await app.page(site.origin);
+    const { evaluate, focused } = page;
+    const press = (key, wait = 500) => page.press(key, wait);
+    await sleep(1200);
+    await press('ArrowDown');
+    check('down goes to the first card', await focused(), 'card1');
+    await press('Enter', 1500);
+    check(
+      'a pop-up that puts the cursor on its own close button is gone into at what it is for',
+      await focused(),
+      'play',
+    );
+    await press('Escape', 2500);
+    check(
+      'Back closes a pop-up that Escape leaves open, by its own close button, and the highlight is on the card drawn again',
+      [
+        await evaluate('getComputedStyle(document.getElementById("box")).display'),
+        await focused(),
+        await evaluate('__s.played'),
+      ],
+      ['none', 'card1', 0],
+    );
+    await press('ArrowUp');
+    await press('ArrowRight');
+    check('up and along the bar to the button with a menu', await focused(), 'more');
+    await press('Enter', 1200);
+    await press('ArrowDown');
+    await press('ArrowDown');
+    await press('ArrowDown');
+    await press('ArrowRight');
+    check('the highlight stays in the open menu, past its last entry and sideways', await focused(), 'm2');
+    await press('Escape', 1500);
+    check(
+      'Back shuts a menu that Escape leaves open, and the highlight is on its button',
+      [await evaluate('document.getElementById("more").getAttribute("aria-expanded")'), await focused()],
+      ['false', 'more'],
+    );
+    await press('ArrowRight');
+    await press('Enter', 1200);
+    check('OK on the find button puts the highlight in the field it shows', await focused(), 'field');
+    // The field is made invisible, not removed, when it loses the cursor.
+    await evaluate('document.getElementById("field").blur(); 0');
+    check(
+      'when the page hides what has the highlight, the highlight goes back to what had it before',
+      await until(focused, (id) => id === 'find', 30),
+      'find',
+    );
+  });
+
+  await scenario('a player whose progress knob only slides', { url: `${site.origin}/knob.html` }, async (app) => {
+    const page = await app.page(site.origin);
+    const { evaluate, focused } = page;
+    const press = (key, wait = 500) => page.press(key, wait);
+    await until(
+      () => evaluate('__s.ready'),
+      (v) => v === true,
+      150,
+    );
+    await sleep(800);
+    const mediaKey = async (key) => {
+      await page.cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code: key });
+      await page.cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key });
+      await sleep(900);
+    };
+    await mediaKey('MediaFastForward');
+    check(
+      "with nothing highlighted, the remote's fast forward is the player's own skip",
+      await evaluate('__s.skips'),
+      1,
+    );
+    await press('ArrowDown', 900);
+    check('down lands on the knob, small as it is', await focused(), 'knob');
+    await press('ArrowRight', 1200);
+    check(
+      'right on a knob that only slides is pressed for the player, once the knob is seen to move nothing',
+      [await focused(), await evaluate('__s.slides'), await evaluate('__s.skips')],
+      ['knob', 1, 2],
+    );
+    await press('ArrowRight', 900);
+    await press('ArrowLeft', 900);
+    check(
+      'after that left and right go straight to the player, and the highlight stays on the knob',
+      [await focused(), await evaluate('__s.slides'), await evaluate('__s.skips')],
+      ['knob', 1, 2],
+    );
+    await press('ArrowDown');
+    check('down goes to the buttons', ['play', 'sound'].includes(await focused()), true);
+    const on = await focused();
+    await mediaKey('MediaFastForward');
+    await mediaKey('MediaTrackPrevious');
+    await mediaKey('MediaRewind');
+    check(
+      "with the highlight on a button, the remote's fast forward and rewind still skip, and the highlight stays",
+      [await focused(), await evaluate('__s.skips')],
+      [on, 1],
+    );
+  });
+
   await scenario('a thin progress bar in a player', { url: `${site.origin}/scrub.html` }, async (app) => {
     const page = await app.page(site.origin);
     const { evaluate, focused } = page;

@@ -10,7 +10,7 @@ calendar in places** (the agent's slip; the commit dates are right).
 
 - **Released:** 0.3.31, for Intel/AMD and ARM, as AppImage (updates
   itself), a Flatpak file and tar.gz, with checksums and a build
-  attestation. **Built, not released:** 0.3.32 (below). Releases are made
+  attestation. **Built, not released:** 0.3.32 and 0.3.33 (below). Releases are made
   only at Andrew's word.
 - **Tested by Andrew at his TV with a remote:** general browsing, and a
   number of well-known services signed in. What he reported is answered up
@@ -32,6 +32,41 @@ calendar in places** (the agent's slip; the commit dates are right).
   highlight could not get into (pointer mode gets out of it).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-11-29, evening: Netflix's player and pop-ups; a remote's fast forward and rewind (0.3.33, not released)
+
+Andrew reported seven things, all of Netflix; what was measured and what
+was decided is in DECISIONS (2026-11-29, later). All seven were
+reproduced on the live site first, by script, with his earlier sign-in.
+
+- **Fixed, and seen fixed on the live site:** the progress knob moves the
+  film; fast forward and rewind keys work with the highlight on a control;
+  a title's page opens on Play and Back closes it, with the highlight back
+  on the card; Back closes "More" and the highlight stays in it; up and
+  down keep their column; the ring leaves the closed search field for the
+  search button.
+- **To do this a title was played on Andrew's account:** an item from his
+  "Continue Watching" row, about ten times for under a minute each (once a
+  different item of that row, when the row's order had changed). Its place
+  was left within a minute or so of where it was. Earlier entries say the
+  agent would not play anything there; this time the request could not be
+  answered without it.
+- **His remote's two buttons:** not reproduced as he has it, because how
+  his remote reaches the TV is not known here. Every route that could be
+  tried works now: the media keys, the track keys, the desktop's "seek".
+  **Not tried:** KDE Plasma itself; HDMI-CEC; his remote. If the buttons
+  are still dead, Settings, "Remote and keyboard buttons", "Skip forward"
+  will show whether Longboard hears them at all.
+- **A limit found:** the desktop's "next" and "previous" cannot be made to
+  skip on Netflix, which switches them off itself. Its "seek" works there.
+- **Tested:** 11 new unit tests (672 in all); two new invented pages
+  (`stubborn.html`, `knob.html`) and scenarios, 13 checks; the whole
+  suite. One existing unit test changed with the row rule (a row is now
+  entered straight below, not at its first card).
+- **Not tested:** by a person with a remote; any other streaming site
+  after these changes (they are general, so Prime Video, Disney+ and the
+  rest are touched: the row rule, pop-ups, menus and the skip keys); the
+  scorecard of public sites.
 
 ## 2026-11-29, later: a row jumped when pressed again mid-slide (0.3.32, not released)
 

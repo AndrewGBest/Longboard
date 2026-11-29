@@ -3,6 +3,35 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.33 (not released yet):
+
+- **A remote's fast forward and rewind buttons** skip in a player however
+  they arrive: as the media keys, as the track keys (many remotes have
+  only those), as the browser's "forward" key, or as a Windows Media
+  Center remote's Ctrl+Shift+F and Ctrl+Shift+B. They now work with the
+  highlight on one of the player's controls too, where before they did
+  nothing. A desktop that takes these buttons for itself and asks the
+  program to seek (KDE Plasma 6.6 and later) was already answered; its
+  "next" and "previous" now skip as well, on sites that do not handle or
+  switch off those themselves.
+- **Netflix's progress bar moves the film.** Left and right on the knob
+  slid the knob and left the film where it was. They now skip ten seconds,
+  as the site's own keys do.
+- **A page about a title opens with the highlight on Play**, not on its
+  close button, and **Back closes it** (the site ignores Escape there).
+  The same for any pop-up that starts on its own close button or does not
+  close when asked.
+- **Back closes a menu a button has opened** ("More" on Netflix) and the
+  highlight stays in such a menu while it is open. Before, Back went to
+  the page before and the highlight wandered onto what lay beneath.
+- **Up and down go to what is straight above or below.** Going into a row
+  no longer jumps to its first card or to the card last used there; and a
+  row scrolled half under a bar across the top can be gone up into at any
+  of its cards, not only one.
+- **The highlight lets go of what a page has hidden.** After Netflix's
+  search was closed the ring stayed round the place where the field had
+  been. It now goes back to what had it before.
+
 New in 0.3.32 (not released yet):
 
 - **A row that is sliding is left to finish.** On Netflix, pressing Right

@@ -9,6 +9,7 @@ import {
   playControl,
   playerScope,
   isSeekBar,
+  tracksPlayback,
   playerIsOwnPage,
 } from '../src/layer/player';
 import { SpatialNavigator } from '../src/layer/spatial/navigator';
@@ -204,6 +205,43 @@ describe('playerIsOwnPage', () => {
   it('is false when nothing was browsed first, or an address cannot be read', () => {
     expect(playerIsOwnPage(null, 'https://example.com/play/abc')).toBe(false);
     expect(playerIsOwnPage('nonsense', 'https://example.com/play/abc')).toBe(false);
+  });
+});
+
+describe('tracksPlayback', () => {
+  const video = (at: number, length: number): HTMLVideoElement => {
+    const v = document.createElement('video');
+    Object.defineProperty(v, 'currentTime', { value: at });
+    Object.defineProperty(v, 'duration', { value: length });
+    return v;
+  };
+  const knob = (html: string): Element => {
+    document.body.innerHTML = html;
+    return document.body.firstElementChild!;
+  };
+
+  it('knows a progress knob by its standing where the video stands, whatever its units', () => {
+    const v = video(274, 1610);
+    expect(
+      tracksPlayback(knob('<button role="slider" aria-valuemax="1609766" aria-valuenow="274428"></button>'), v),
+    ).toBe(true);
+    expect(
+      tracksPlayback(knob('<div role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="17"></div>'), v),
+    ).toBe(true);
+    expect(tracksPlayback(knob('<input type="range" max="1610" value="274">'), v)).toBe(true);
+  });
+
+  it('does not take a volume control for one, nor anything that is not a slider', () => {
+    const v = video(274, 1610);
+    expect(tracksPlayback(knob('<div role="slider" aria-valuemax="100" aria-valuenow="80"></div>'), v)).toBe(false);
+    expect(tracksPlayback(knob('<button aria-valuemax="1610" aria-valuenow="274"></button>'), v)).toBe(false);
+    expect(tracksPlayback(knob('<div role="slider"></div>'), v)).toBe(false);
+  });
+
+  it('says no while the video has no length', () => {
+    expect(tracksPlayback(knob('<div role="slider" aria-valuemax="100" aria-valuenow="0"></div>'), video(0, NaN))).toBe(
+      false,
+    );
   });
 });
 

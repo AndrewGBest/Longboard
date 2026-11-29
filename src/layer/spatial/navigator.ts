@@ -8,8 +8,8 @@ import { scrollBy } from '../generic/scroll';
 import { boxOf } from './box';
 import { isLongSlider, isSidewaysSlider, isSlider, press, shouldZoom, ZOOM_ATTR, zoomTarget } from './controls';
 import { composedParent, deepClosest, deepContains, deepQueryAll } from './deep';
-import { MENU_ENTRY, pinnedNotices } from './dialogs';
-import { pickInitial, pickNext, type Rect } from './geometry';
+import { MENU_ENTRY, openMenuOf, pinnedNotices } from './dialogs';
+import { aligned, pickInitial, pickNext, type Rect } from './geometry';
 import { pageScrolls, paneWithMore, rowOf, scrollWithinList } from './scrolling';
 import {
   acrossTheWindow,
@@ -163,6 +163,8 @@ const RAPID_MS = 220;
  */
 export class SpatialNavigator {
   private current: Element | null = null;
+  /** What had the highlight before what has it now. */
+  private previous: Element | null = null;
   private zoomed: Element | null = null;
   /** Where focus last was in each sideways-scrolling row. */
   private readonly rowMemory = new WeakMap<Element, Element>();
@@ -336,6 +338,7 @@ export class SpatialNavigator {
     // reached at all.
     const rects = inner.map(toRect);
     const screen = view.innerWidth * view.innerHeight;
+    const pinned = new Map<Element, boolean>();
     const front = inner.filter((el, i) => {
       // A link that runs on from one line of text to the next is never a
       // backdrop: the box round both lines takes in the other links on
@@ -349,7 +352,15 @@ export class SpatialNavigator {
       // lay over the frame's lower edge and the player could not be reached.
       if (el instanceof HTMLIFrameElement || el instanceof HTMLMediaElement) return true;
       const mine = rects[i]!;
-      const onTop = rects.filter((other, j) => j !== i && covers(mine, other)).length;
+      // What is pinned to the screen is not "on" what scrolls under it, nor
+      // the other way about. (Seen on a film service: a row of cards
+      // scrolled half under the bar across the top, the bar's links lay
+      // inside two of the cards' boxes, and Up from the row below could
+      // reach only the third.)
+      const onTop = rects.filter(
+        (other, j) =>
+          j !== i && covers(mine, other) && isPinned(inner[j]!, view, pinned) === isPinned(el, view, pinned),
+      ).length;
       if (onTop === 0) return true;
       return onTop < 2 && (mine.right - mine.left) * (mine.bottom - mine.top) < screen * BACKDROP_SHARE;
     });
@@ -590,9 +601,40 @@ export class SpatialNavigator {
   }
 
   /** Focuses the first candidate inside `container`, reading order. */
-  focusFirstIn(container: Element): boolean {
-    const inside = this.candidates().filter((el) => deepContains(container, el));
+  focusFirstIn(container: Element, pass?: (el: Element) => boolean): boolean {
+    const all = this.candidates().filter((el) => deepContains(container, el));
+    // Passing over what `pass` names (a pop-up's close button), unless there is nothing else.
+    const rest = pass ? all.filter((el) => !pass(el)) : all;
+    const inside = rest.length ? rest : all;
     return this.focus(inside[pickInitial(inside.map(toRect))] ?? null);
+  }
+
+  /** How many looks in a row have found what has the highlight hidden. */
+  private hiddenLooks = 0;
+  /**
+   * Called now and then. When the page has hidden what has the highlight
+   * without removing it, and it stays hidden for two looks, the highlight
+   * goes back to what had it before, or to the nearest thing that shows.
+   * (Seen on a film service: its search field closes by being made
+   * invisible, and the ring stayed round the place where it had been.)
+   */
+  leaveHidden(): boolean {
+    const view = this.doc.defaultView;
+    const cur = this.focused;
+    if (!view || !cur || isVisible(cur, view)) {
+      this.hiddenLooks = 0;
+      return false;
+    }
+    if (++this.hiddenLooks < 2) return false;
+    this.hiddenLooks = 0;
+    const back = this.previous;
+    if (back?.isConnected && isVisible(back, view) && isOnScreen(back, view))
+      return this.focus(back, { scroll: false });
+    const r = cur.getBoundingClientRect();
+    const near = this.candidates(true).filter((el) => el !== cur && isOnScreen(el, view));
+    if (this.focusNearest({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }, near)) return true;
+    this.clear();
+    return true;
   }
 
   /**
@@ -846,6 +888,17 @@ export class SpatialNavigator {
     // Up and down inside a menu stay in the menu while it has an entry that
     // way. Seen on Steamboat's service: the player's menus lie over its control
     // row, and the row's buttons were nearer than the next entry.
+    // A menu that a button has opened holds the highlight until it is shut:
+    // past its last entry there is nothing, and above its first is only the
+    // button. (Seen on a film service: from the menu under "More" the
+    // highlight went on to the page lying beneath it.)
+    const popup = from.matches(MENU_ENTRY) ? openMenuOf(from, this.doc) : null;
+    if (popup) {
+      const peers = others.filter((el) => deepContains(popup.menu, el));
+      if (pickNext(toRect(from), peers.map(toRect), dir) !== -1) others = peers;
+      else if (dir === 'up' && others.includes(popup.trigger)) return this.focus(popup.trigger);
+      else return true;
+    }
     if ((dir === 'up' || dir === 'down') && from.matches(MENU_ENTRY)) {
       const home = from.getRootNode();
       const peers = others.filter((el) => el.getRootNode() === home && el.matches(MENU_ENTRY));
@@ -1045,16 +1098,24 @@ export class SpatialNavigator {
     if (!view) return target;
     const row = rowOf(target, view);
     if (!row || row === rowOf(from, view)) return target;
+    // What lies straight above or below and shows is where the eye goes.
+    // (Andrew, 2026-11-29: going up and down a film service's rows "will
+    // jump multiple titles ahead or behind instead of whats directly above
+    // or below it".) The row's own memory is for when nothing does.
+    const t = target.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    const shows = t.left >= Math.max(box.left, 0) - 4 && t.right <= Math.min(box.right, view.innerWidth) + 4;
+    if (shows && aligned(toRect(from), toRect(target), 'down')) return target;
     const inRow = candidates.filter((el) => deepContains(row, el));
     const remembered = this.rowMemory.get(row);
     if (remembered && inRow.includes(remembered)) return remembered;
     const rowLeft = row.getBoundingClientRect().left;
-    let first = target;
+    let first: Element | null = null;
     for (const el of inRow) {
       const r = el.getBoundingClientRect();
-      if (r.left >= rowLeft - 4 && r.left < first.getBoundingClientRect().left) first = el;
+      if (r.left >= rowLeft - 4 && (!first || r.left < first.getBoundingClientRect().left)) first = el;
     }
-    return first;
+    return first ?? target;
   }
 
   /**
@@ -1123,6 +1184,7 @@ export class SpatialNavigator {
    */
   focus(el: Element | null, how: { scroll?: boolean } = {}): boolean {
     if (!el) return false;
+    if (this.current && this.current !== el) this.previous = this.current;
     this.current?.removeAttribute(FOCUS_ATTR);
     this.zoomed?.removeAttribute(ZOOM_ATTR);
     this.zoomed = null;

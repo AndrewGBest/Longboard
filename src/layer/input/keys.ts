@@ -45,6 +45,13 @@ export function keyToAction(
         return { type: 'menu' };
       case 'd':
         return e.shiftKey ? { type: 'diagnostics' } : null;
+      // What a Windows Media Center remote sends for fast forward and rewind
+      // when its receiver is a keyboard (Microsoft's shortcuts for Media
+      // Center: Ctrl+Shift+F and Ctrl+Shift+B).
+      case 'f':
+        return e.shiftKey ? { type: 'seek', seconds: SEEK_STEP } : null;
+      case 'b':
+        return e.shiftKey ? { type: 'seek', seconds: -SEEK_STEP } : null;
       default:
         return null;
     }
@@ -92,10 +99,25 @@ export function keyToAction(
     case 'MediaPlay':
     case 'MediaPause':
       return { type: 'playPause' };
+    // Fast forward and rewind, under every name a remote's buttons arrive
+    // by. The first of each is what Linux makes of the usual codes (measured
+    // 2026-11-29: XF86AudioForward and XF86AudioRewind). The track keys are
+    // here because many remotes have only those two, drawn as double
+    // arrows, and a film has no next track to go to. The others are in the
+    // standard list of key names and cost nothing.
     case 'MediaFastForward':
+    case 'MediaTrackNext':
+    case 'MediaSkipForward':
+    case 'MediaStepForward':
       return { type: 'seek', seconds: SEEK_STEP };
     case 'MediaRewind':
+    case 'MediaTrackPrevious':
+    case 'MediaSkipBackward':
+    case 'MediaStepBackward':
       return { type: 'seek', seconds: -SEEK_STEP };
+    // Some remotes send "forward" as the browser's key. On a video it can only mean this.
+    case 'BrowserForward':
+      return mode === 'player' ? { type: 'seek', seconds: SEEK_STEP } : null;
     case 'Backspace':
     case 'Escape':
     case 'BrowserBack':
@@ -135,6 +157,10 @@ const OWN_REMOTE_KEYS = new Set([
   'MediaTrackPrevious',
   'MediaFastForward',
   'MediaRewind',
+  'MediaSkipForward',
+  'MediaSkipBackward',
+  'MediaStepForward',
+  'MediaStepBackward',
 ]);
 
 /**

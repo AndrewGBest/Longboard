@@ -3,6 +3,84 @@
 Newest first. Each entry says who decided and why, so a later session does not
 re-argue it without new information.
 
+## 2026-11-29, later: fast forward and rewind from a remote; what Back and the highlight do with things a page opens
+
+Andrew, of Netflix: the progress bar cannot be used to move through a
+film and his remote's fast forward and rewind buttons do nothing ("Add in
+handling for all the media players to support this method of control, try
+to cover all major ways remotes may communicate this"); a title's page
+opens with the highlight on its X; Back does not close it; going up and
+down the rows "will jump multiple titles ahead or behind instead of whats
+directly above or below it"; after search is closed the box stays where
+the field was; with "More" open, Back does not close it and the highlight
+goes to what lies beneath.
+
+**Measured** (the live site, Andrew's earlier sign-in, script under
+`--automation`; and this machine's keyboard handling under X):
+
+- Linux's codes for a remote's fast forward and rewind (XF86AudioForward,
+  XF86AudioRewind) reach the engine as the keys `MediaFastForward` and
+  `MediaRewind`; the track keys as `MediaTrackNext` and
+  `MediaTrackPrevious`; XF86Forward as `BrowserForward`.
+- Netflix's player skips ten seconds on its arrow keys, and so on the two
+  media keys, **only while the page's cursor is not on a control**. On its
+  progress knob the arrows slide the knob and the film stays where it was;
+  on any other button they do nothing. That is why the highlight on a
+  control made every skip key dead, and why the bar "could not be used".
+- A desktop's media controls (MPRIS) asking the engine to seek works
+  already, on a plain video and on Netflix: the engine moves the video
+  itself. KDE Plasma from 6.6 takes the fast forward and rewind keys for
+  itself and sends exactly that (KDE bug 514680; not measured here, there
+  is no Plasma on this machine).
+- A desktop's "next" and "previous" do nothing unless the page says it
+  handles them.
+- Netflix's page about a title ignores Escape; its "More" menu was not
+  closed by Back, which went to the page before instead.
+
+**Decided by Andrew:** going up or down goes to what is straight above or
+below. This replaces the rule that a row is entered at its first card or
+at the card last used in it, which is kept only for when nothing in the
+row lies straight above or below and shows.
+
+**Assumptions (the agent's):**
+
+- A skip key always goes to the player, never to the control under the
+  highlight: the page's cursor is put on what holds the video for the
+  press and back on the control afterwards. Arrows on a progress bar are
+  still tried on the bar first; a bar known to stand for the video's place
+  that takes them and moves nothing is not asked again.
+- The track keys skip, like fast forward and rewind: many remotes have
+  only those two, and a film has no next track. A site that wants them
+  (a playlist) is one where Settings can give them back ("none").
+- Ctrl+Shift+F and Ctrl+Shift+B skip: they are what a Windows Media
+  Center remote's keyboard receiver types (Microsoft's documented
+  shortcuts). Its play and pause shortcuts are **not** taken: Longboard
+  has one key that does both, and a remote's Pause would start a paused
+  film. Letter keys some media programs use (F, R) are not taken either:
+  sites give them other meanings.
+- Each page is told at its start that "next" and "previous" from the
+  desktop are handled, as skips. A site that handles them itself says so
+  later and replaces this; a site that switches them off (Netflix does)
+  also switches this off, and there the desktop's "seek" is what works.
+  This is the page's own standard interface (the Media Session API); no
+  request is made and nothing leaves the machine.
+- A pop-up is gone into at its first control that is not a close button,
+  when it has one. A close button is known by its name ("close",
+  "dismiss") or its cross: English and symbols only.
+- Back on a pop-up that Escape left open presses its close button. Back
+  with a menu open that a button says it has opened sends Escape, then
+  presses the button if it still says so. While such a menu is open the
+  highlight does not leave it.
+- When the page hides what has the highlight and it stays hidden for half
+  a second, the highlight goes to what had it before. Not in a player.
+
+**Not done, and why:** nothing reads a remote directly (HDMI-CEC, an
+infrared receiver): that is the system's job, and a second reader would
+fight the first. If the system does not turn a button into any key or
+media request, Longboard cannot see it. Settings, "Remote and keyboard
+buttons", can give "Skip forward" and "Skip back" to any button it does
+hear; one it does not hear there never reached Longboard.
+
 ## 2026-11-29: a row that cannot be scrolled is turned by its own arrow, found without a profile
 
 Andrew: "Netflix updated its site and broke navigation."

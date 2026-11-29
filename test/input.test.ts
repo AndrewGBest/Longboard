@@ -21,6 +21,20 @@ describe('keyToAction', () => {
     expect(keyToAction({ key: 'ArrowUp' }, 'player')).toEqual({ type: 'move', dir: 'up' });
   });
 
+  it('takes fast forward and rewind under every name a remote sends them by', () => {
+    for (const key of ['MediaFastForward', 'MediaTrackNext', 'MediaSkipForward', 'MediaStepForward'])
+      expect(keyToAction({ key }, 'player')).toEqual({ type: 'seek', seconds: 10 });
+    for (const key of ['MediaRewind', 'MediaTrackPrevious', 'MediaSkipBackward', 'MediaStepBackward'])
+      expect(keyToAction({ key }, 'player')).toEqual({ type: 'seek', seconds: -10 });
+    // What a Media Center remote's keyboard receiver types.
+    expect(keyToAction({ key: 'F', ctrlKey: true, shiftKey: true }, 'player')).toEqual({ type: 'seek', seconds: 10 });
+    expect(keyToAction({ key: 'B', ctrlKey: true, shiftKey: true }, 'player')).toEqual({ type: 'seek', seconds: -10 });
+    expect(keyToAction({ key: 'f', ctrlKey: true }, 'player')).toBeNull();
+    // The browser's "forward" key is a skip only on a video.
+    expect(keyToAction({ key: 'BrowserForward' }, 'player')).toEqual({ type: 'seek', seconds: 10 });
+    expect(keyToAction({ key: 'BrowserForward' }, 'browse')).toBeNull();
+  });
+
   it('knows the usual remote and media-keyboard buttons', () => {
     for (const key of ['GoBack', 'MediaStop', 'BrowserBack'])
       expect(keyToAction({ key }, 'player')).toEqual({ type: 'back' });

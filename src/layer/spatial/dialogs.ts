@@ -9,6 +9,48 @@ export const MENU_ENTRY =
   '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="radio"]';
 
 /**
+ * True for a control whose only job is to shut what it is in: it is named
+ * "close" or "dismiss", or shows nothing but a cross. English and the
+ * symbols only; a pop-up in another language keeps the old behaviour.
+ */
+export function isCloser(el: Element): boolean {
+  const name = (el.getAttribute('aria-label') ?? el.getAttribute('title') ?? el.textContent ?? '').trim();
+  return /^(close|dismiss)\b/i.test(name) || /^[x\u00d7\u2715\u2716\u2a2f]$/i.test(name);
+}
+
+/**
+ * The pop-up menu `el` is in, or has opened, with the button that opened
+ * it: a list that calls itself a menu and is tied to a control that says it
+ * is expanded. A list that is simply part of the page is not one.
+ */
+export function openMenuOf(el: Element, doc: Document): { menu: Element; trigger: Element } | null {
+  const expanded = (t: Element | null): t is Element => !!t && t.getAttribute('aria-expanded') === 'true';
+  const shows = (m: Element): boolean => {
+    const r = m.getBoundingClientRect();
+    return r.width >= 4 && r.height >= 4 && doc.defaultView?.getComputedStyle(m).visibility !== 'hidden';
+  };
+  const triggerOf = (menu: Element): Element | null => {
+    const named = menu.getAttribute('aria-labelledby');
+    const byName = named ? doc.getElementById(named.split(/\s+/)[0] ?? '') : null;
+    if (expanded(byName)) return byName;
+    if (menu.id) {
+      for (const t of doc.querySelectorAll('[aria-expanded="true"][aria-controls]'))
+        if ((t.getAttribute('aria-controls') ?? '').split(/\s+/).includes(menu.id)) return t;
+    }
+    return null;
+  };
+  const menu = el.closest('[role="menu"], [role="listbox"]');
+  if (menu && shows(menu)) {
+    const trigger = triggerOf(menu);
+    return trigger ? { menu, trigger } : null;
+  }
+  if (!expanded(el) || !el.hasAttribute('aria-haspopup')) return null;
+  for (const m of doc.querySelectorAll('[role="menu"], [role="listbox"]'))
+    if (shows(m) && triggerOf(m) === el) return { menu: m, trigger: el };
+  return null;
+}
+
+/**
  * The pop-up the page has put in front of everything, if any: the last
  * laid-out modal dialog. While one is open, only its controls can be reached.
  */

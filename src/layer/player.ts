@@ -199,6 +199,25 @@ export function isSeekBar(el: Element, view: Window): boolean {
 }
 
 /**
+ * True for a slider whose value follows the video: it stands where the
+ * video stands, as a share of the whole. That tells a player's progress
+ * knob, however small it is drawn, from its volume control. (On a film
+ * service the knob is a button thirteen pixels across that says it is a slider.)
+ */
+export function tracksPlayback(el: Element, video: HTMLVideoElement): boolean {
+  const range = el instanceof HTMLInputElement && el.type === 'range';
+  if (el.getAttribute('role') !== 'slider' && !range) return false;
+  const least = Number(el.getAttribute('aria-valuemin') ?? (range ? el.min : 0) ?? 0) || 0;
+  const most = Number(el.getAttribute('aria-valuemax') ?? (range ? el.max || 100 : NaN));
+  const now = Number(el.getAttribute('aria-valuenow') ?? (range ? el.value : NaN));
+  const length = video.duration;
+  if (!Number.isFinite(most) || !Number.isFinite(now) || most <= least || !Number.isFinite(length) || length <= 0)
+    return false;
+  // Within three hundredths of the whole, or two seconds: a knob is moved a few times a second, not every frame.
+  return Math.abs((now - least) / (most - least) - video.currentTime / length) <= Math.max(0.03, 2 / length);
+}
+
+/**
  * A full-picture hit area: something pressable laid over the whole player so
  * that a click anywhere on the picture plays or pauses. It is not a control
  * to land on (OK on the bare picture already plays and pauses), and a ring

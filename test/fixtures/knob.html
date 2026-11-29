@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longboard fixture: a player whose progress knob only slides</title>
+<!-- A made-up video player for testing. It imitates no real service. The video is recorded from a canvas when the page opens, so no media file is needed.
+     Its progress knob is a small button that says it is a slider and stands where the video stands. Sent the arrow keys it slides along and the video stays where it was.
+     The player itself skips five seconds on an arrow key, but only when the key is not on a control: on the knob or a button it does nothing. -->
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  #player { position: fixed; inset: 0; background: #000; }
+  #player video { width: 100%; height: 100%; }
+  #track { position: absolute; left: 40px; right: 40px; bottom: 90px; height: 3px; background: #888; }
+  #knob { position: absolute; top: -5px; width: 13px; height: 13px; padding: 0; border-radius: 50%; }
+  #row { position: absolute; left: 40px; bottom: 30px; }
+  #row button { width: 44px; height: 44px; }
+</style>
+</head>
+<body>
+<div id="player" tabindex="0">
+  <video id="v" playsinline></video>
+  <div id="track"><button id="knob" role="slider" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"></button></div>
+  <div id="row"><button id="play">p</button><button id="sound">s</button></div>
+</div>
+<script>
+  const state = (window.__s = { ready: false, skips: 0, slides: 0 });
+  (async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 320; canvas.height = 180;
+    const ctx = canvas.getContext('2d');
+    let frame = 0;
+    const paint = setInterval(() => { ctx.fillStyle = `hsl(${frame++ % 360} 60% 30%)`; ctx.fillRect(0, 0, 320, 180); }, 50);
+    const rec = new MediaRecorder(canvas.captureStream(20), { mimeType: 'video/webm' });
+    const parts = [];
+    rec.ondataavailable = (e) => parts.push(e.data);
+    rec.start();
+    await new Promise((r) => setTimeout(r, 4000));
+    rec.stop();
+    await new Promise((r) => (rec.onstop = r));
+    clearInterval(paint);
+    const video = document.getElementById('v');
+    video.src = URL.createObjectURL(new Blob(parts, { type: 'video/webm' }));
+    video.loop = true;
+    await new Promise((r) => (video.onloadedmetadata = r));
+    // A recording does not say how long it is until its end has been looked for.
+    if (!Number.isFinite(video.duration)) {
+      video.currentTime = 1e9;
+      await new Promise((r) => (video.onseeked = r));
+      video.currentTime = 0;
+      await new Promise((r) => (video.onseeked = r));
+    }
+    const knob = document.getElementById('knob');
+    const place = () => {
+      const share = video.currentTime / video.duration;
+      knob.setAttribute('aria-valuenow', String(Math.round(share * 1000)));
+      knob.style.left = `calc(${share * 100}% - 6px)`;
+    };
+    video.addEventListener('timeupdate', place);
+    knob.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      // Slides, and nothing more.
+      state.slides++;
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.target.closest('button')) return;
+      state.skips += e.key === 'ArrowRight' ? 1 : -1;
+      video.currentTime = Math.max(0, Math.min(video.duration - 0.2, video.currentTime + (e.key === 'ArrowRight' ? 0.3 : -0.3)));
+    });
+    video.muted = false;
+    // Slowly, so the short recording does not come round to its start again during a test: starting again is a seek too.
+    video.playbackRate = 0.2;
+    await video.play();
+    place();
+    state.ready = true;
+  })();
+</script>
+</body>
+</html>

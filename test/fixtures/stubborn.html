@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longboard fixture: things that do not close when asked</title>
+<!-- A made-up page for testing. It imitates no real service.
+     A card opens a pop-up that puts the cursor on its own close button and ignores Escape; closing it draws the card again.
+     "More" opens a menu that ignores Escape. "Find" shows a field that is made invisible, not removed, when it loses the cursor. -->
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  header { position: sticky; top: 0; height: 64px; background: #000; display: flex; gap: 12px; align-items: center; padding: 0 24px; }
+  header a, header button { color: #eee; height: 40px; }
+  #field { width: 300px; height: 40px; visibility: hidden; }
+  #menu { position: absolute; left: 100px; top: 64px; width: 200px; background: #222; visibility: hidden; }
+  #menu a { display: block; height: 44px; color: #eee; }
+  main { padding: 40px 24px; height: 1400px; }
+  .card { display: inline-block; width: 220px; height: 124px; background: #345; color: #eee; margin-right: 8px; }
+  #box { position: fixed; left: 10%; top: 10%; width: 80%; height: 80%; background: #223; display: none; }
+  #shut { position: absolute; right: 16px; top: 16px; width: 36px; height: 36px; }
+  #play, #add { position: absolute; top: 70%; height: 40px; }
+  #play { left: 40px; width: 100px; }
+  #add { left: 160px; width: 40px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="#home" id="home">Home</a>
+  <button id="more" aria-haspopup="true" aria-expanded="false">More</button>
+  <button id="find" aria-label="Find">Find</button>
+  <input id="field" type="search" aria-label="Find">
+</header>
+<div id="menu" role="menu" aria-labelledby="more">
+  <a href="#one" role="menuitem" id="m1">One</a>
+  <a href="#two" role="menuitem" id="m2">Two</a>
+</div>
+<main>
+  <a href="#c1" class="card" id="card1">Card 1</a><a href="#c2" class="card" id="card2">Card 2</a>
+</main>
+<div id="box" role="dialog" aria-modal="true" tabindex="-1">
+  <button id="shut" aria-label="close">&#215;</button>
+  <button id="play">Play</button>
+  <button id="add">+</button>
+</div>
+<script>
+  const state = (window.__s = { played: 0 });
+  const box = document.getElementById('box');
+  let opened = null;
+  const wire = (card) => (card.onclick = (e) => {
+    e.preventDefault();
+    opened = card;
+    box.style.display = 'block';
+    document.getElementById('shut').focus();
+  });
+  document.querySelectorAll('.card').forEach(wire);
+  document.getElementById('play').onclick = () => state.played++;
+  document.getElementById('shut').onclick = () => {
+    box.style.display = 'none';
+    // The card is drawn again, and the cursor put on the new one.
+    const again = opened.cloneNode(true);
+    opened.replaceWith(again);
+    wire(again);
+    again.focus();
+  };
+  const more = document.getElementById('more');
+  const menu = document.getElementById('menu');
+  more.onclick = () => {
+    const open = more.getAttribute('aria-expanded') !== 'true';
+    more.setAttribute('aria-expanded', String(open));
+    menu.style.visibility = open ? 'visible' : 'hidden';
+    if (open) document.getElementById('m1').focus();
+  };
+  const field = document.getElementById('field');
+  document.getElementById('find').onclick = () => {
+    field.style.visibility = 'visible';
+    field.focus();
+  };
+  field.onblur = () => (field.style.visibility = 'hidden');
+</script>
+</body>
+</html>

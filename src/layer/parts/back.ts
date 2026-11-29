@@ -3,7 +3,8 @@ import { playerIsOwnPage } from '../player';
 import { firstMatch } from '../profile/rules';
 import { press } from '../spatial/controls';
 import { deepActiveElement } from '../spatial/deep';
-import { MENU_ENTRY, openDialog } from '../spatial/dialogs';
+import { isCloser, MENU_ENTRY, openDialog, openMenuOf } from '../spatial/dialogs';
+import { deepContains } from '../spatial/deep';
 import type { LayerCore } from './core';
 import { isTextEntry } from './core';
 
@@ -65,10 +66,33 @@ export function createBack(
         return;
       }
     }
-    if (openDialog(core.doc)) {
+    const dialog = openDialog(core.doc);
+    if (dialog) {
       // The site closes its own pop-ups on Escape.
       core.pressKey('close');
       core.leaveDialog();
+      // Or does not: then its own close button is pressed for it. (Measured
+      // on a film service's page about a title, which Escape leaves open.)
+      core.view.setTimeout(() => {
+        if (openDialog(core.doc) !== dialog) return;
+        const closer = core.nav.candidates().find((el) => deepContains(dialog, el) && isCloser(el));
+        if (!closer) return;
+        press(closer);
+        core.leaveDialog();
+      }, 450);
+      return;
+    }
+    // A menu a button has opened is shut the same way, and the highlight
+    // goes back to the button. Not in a player, whose menus have their own rules below.
+    const at = core.nav.focused;
+    const popup = at && !core.inPlayer() ? openMenuOf(at, core.doc) : null;
+    if (popup) {
+      core.pressKey('close');
+      core.view.setTimeout(() => {
+        if (!popup.trigger.isConnected) return;
+        if (popup.trigger.getAttribute('aria-expanded') === 'true') press(popup.trigger);
+        core.nav.focus(popup.trigger);
+      }, 350);
       return;
     }
     if (core.hoverHost) {

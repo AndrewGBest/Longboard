@@ -59,6 +59,19 @@ export function startLayer(deps: LayerDeps): Layer {
     () => toldFront,
   );
 
+  // A desktop that takes a remote's track keys for itself (KDE Plasma does)
+  // passes them on as "next" and "previous" through its media controls, and
+  // the engine drops them unless the page has said it handles them. Said
+  // here, before the page's own scripts run, so a site that handles them
+  // itself replaces these when it says so. They skip, like the keys.
+  try {
+    const session = core.view.navigator.mediaSession;
+    session.setActionHandler('nexttrack', () => core.dispatch({ type: 'seek', seconds: 10 }));
+    session.setActionHandler('previoustrack', () => core.dispatch({ type: 'seek', seconds: -10 }));
+  } catch {
+    // No media session here (one of Longboard's own screens under test): nothing to say.
+  }
+
   // Tell the shell when video is playing so it can hold off the screensaver.
   let lastPlaying = false;
   let lastAwayAt = 0;

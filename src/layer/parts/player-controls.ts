@@ -1,6 +1,6 @@
 // A playing video: showing the player's controls and moving among them.
 import type { Direction } from '../../shared/actions';
-import { isSeekBar, playControl } from '../player';
+import { isSeekBar, playControl, tracksPlayback } from '../player';
 import { isSidewaysSlider } from '../spatial/controls';
 import { deepActiveElement } from '../spatial/deep';
 import type { LayerCore } from './core';
@@ -48,8 +48,36 @@ export function createPlayerControls(
       // keys: nothing lies beside a bar that spans the screen. (On Steamboat's
       // site the focused bar answers them with its own small steps.)
       const f = core.nav.focused;
-      if (f && (dir === 'left' || dir === 'right') && isSeekBar(f, core.view)) {
-        core.pressPlayerKey(dir === 'left' ? 'seekBack' : 'seekForward');
+      const video = core.mainVideo();
+      if (
+        f &&
+        (dir === 'left' || dir === 'right') &&
+        (isSeekBar(f, core.view) || (video && tracksPlayback(f, video)))
+      ) {
+        const key = dir === 'left' ? 'seekBack' : 'seekForward';
+        if (core.deafBars.has(f)) {
+          core.seekAtPlayer(key);
+          return;
+        }
+        core.pressPlayerKey(key, true);
+        // A bar that takes the key and moves nothing (on a film service the
+        // knob slides along and the film stays where it was) is not asked
+        // again: the key is pressed for the player, now and from then on.
+        // Only where the bar is known to stand for the video's place can a
+        // video that did not move be told from a bar that is something else.
+        if (video && tracksPlayback(f, video)) {
+          let heard = false;
+          const hear = (): void => {
+            heard = true;
+          };
+          video.addEventListener('seeking', hear, { once: true });
+          core.view.setTimeout(() => {
+            video.removeEventListener('seeking', hear);
+            if (heard || core.nav.focused !== f) return;
+            core.deafBars.add(f);
+            core.seekAtPlayer(key);
+          }, 500);
+        }
         return;
       }
       // Any other slider that lies sideways (a volume track) takes them as the keys they are.
