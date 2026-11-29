@@ -3,7 +3,7 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
-New in 0.3.31 (not released yet):
+New in 0.3.31:
 
 - **Rows that only their own arrows move** (Netflix's, since its site
   changed late in November 2026). Right at the last card showing in such a
