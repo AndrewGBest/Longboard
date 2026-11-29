@@ -2,16 +2,15 @@
 
 Update this at the end of every working session. Newest first.
 
-## Where things stand (rewritten 2026-11-24; brought up to 0.3.30 on 2026-11-26)
+## Where things stand (rewritten 2026-11-24; brought up to 0.3.31 on 2026-11-29)
 
 A summary, so nobody has to read the whole file to know. The entries below
 it are the record. **Headings up to 0.3.27 run up to a day ahead of the
 calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.30, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.31, for Intel/AMD and ARM, as AppImage (updates
   itself), a Flatpak file and tar.gz, with checksums and a build
-  attestation. **Built, not released:** 0.3.31 (below). Releases are made
-  only at Andrew's word.
+  attestation. Releases are made only at Andrew's word.
 - **Tested by Andrew at his TV with a remote:** general browsing, and a
   number of well-known services signed in. What he reported is answered up
   to 0.3.27; whether each fix holds on his TV is known only where an entry
@@ -33,7 +32,7 @@ calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
-## 2026-11-29: Netflix's rows after its site changed (0.3.31, not released)
+## 2026-11-29: Netflix's rows after its site changed (0.3.31, released)
 
 Andrew: "Netflix updated its site and broke navigation."
 
@@ -51,6 +50,13 @@ Andrew: "Netflix updated its site and broke navigation."
   turned it back. **Not tested:** by a person with a remote; playing
   anything; the site's search and its Shows, Movies and Games pages after
   the change; the scorecard of public sites was not re-run.
+- **0.3.31 is out** (Andrew: "Release it"; tag on 46b67bd). Before the
+  tag, "Build packages" passed for both processors on that same commit;
+  its x64 AppImage, unpacked here, passed the new scenario and turned a
+  row both ways on the live site. After: seven files on the release,
+  `SHA256SUMS.txt` matches the AppImage downloaded from the release page,
+  two attestations, marked immutable. `gh attestation verify` **not run**
+  (the `gh` here is too old).
 - **Seen and left:** Up from "More Info" on the first screen goes to the
   sound button at the far right, not to the bar above; opening a title's
   details puts the highlight on its close button. Once, Up from the first
