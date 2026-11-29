@@ -27,6 +27,20 @@ export function createDialogs(core: LayerCore): Omit<DialogsPart, 'openToggle' |
   let opener: Element | null = null;
   // Longboard's own screens put their way out first on purpose (the reader view starts on Close).
   const pass = core.hooks ? undefined : isCloser;
+  // A pop-up is often still being filled in when it is first seen, and
+  // what is first in it then is not what is first a moment later. (Seen on
+  // a film service's page about a title: the highlight went to a link in
+  // its text before its Play button was there.) Looked at once more, if
+  // the highlight is still where it was put.
+  const goIn = (dialog: Element): void => {
+    core.nav.focusFirstIn(dialog, pass);
+    // Never on Longboard's own screens: a question there starts on the answer that changes nothing.
+    if (core.hooks) return;
+    const chosen = core.nav.focused;
+    core.view.setTimeout(() => {
+      if (core.nav.focused === chosen && openDialog(core.doc) === dialog) core.nav.focusFirstIn(dialog, pass);
+    }, 900);
+  };
   const enterDialog = (): boolean => {
     const dialog = openDialog(core.doc);
     if (!dialog) {
@@ -40,7 +54,7 @@ export function createDialogs(core: LayerCore): Omit<DialogsPart, 'openToggle' |
     if (!core.frameTyping && !core.frameInside && !core.frameAsked && (!f || !deepContains(dialog, f))) {
       beforeDialog = f;
       met.add(dialog);
-      core.nav.focusFirstIn(dialog, pass);
+      goIn(dialog);
     } else if (!met.has(dialog)) {
       // The page put the cursor in the pop-up itself, and on its close
       // button: what the pop-up is for comes first, the way out is Back.
@@ -50,7 +64,7 @@ export function createDialogs(core: LayerCore): Omit<DialogsPart, 'openToggle' |
       met.add(dialog);
       if (f && pass?.(f) && !core.frameTyping && !core.frameInside && !core.frameAsked) {
         beforeDialog ??= opener;
-        core.nav.focusFirstIn(dialog, pass);
+        goIn(dialog);
       }
     }
     return true;
@@ -85,7 +99,9 @@ export function createDialogs(core: LayerCore): Omit<DialogsPart, 'openToggle' |
   // closes). Looked for twice a second, not in a player: its controls come
   // and go by themselves and have their own rules.
   const hiddenTimer = core.view.setInterval(() => {
-    if (core.pointerOn || core.frameTyping || core.inPlayer() || core.doc.hidden) return;
+    // Not on Longboard's own screens, which put the highlight where it belongs themselves:
+    // there this moved it off a question that was about to be shown again.
+    if (core.hooks || core.pointerOn || core.frameTyping || core.inPlayer() || core.doc.hidden) return;
     // The keyboard is up for a field that still has the cursor: nothing to do.
     if (core.oskOpen && deepActiveElement(core.doc) === core.nav.focused) return;
     if (core.nav.leaveHidden() && core.oskOpen) core.closeOsk();

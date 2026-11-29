@@ -63,6 +63,12 @@ reproduced on the live site first, by script, with his earlier sign-in.
   (`stubborn.html`, `knob.html`) and scenarios, 13 checks; the whole
   suite. One existing unit test changed with the row rule (a row is now
   entered straight below, not at its first card).
+- **Caught before release:** the first package build failed on ARM in "a
+  site asks to be allowed something". Not chance: the new look for a
+  hidden highlight also ran on Longboard's own screens and, about one run
+  in three, took the highlight off a question as it was shown again.
+  Now it runs on web pages only (6 runs of 6 pass), and so does the second
+  look into a pop-up.
 - **Not tested:** by a person with a remote; any other streaming site
   after these changes (they are general, so Prime Video, Disney+ and the
   rest are touched: the row rule, pop-ups, menus and the skip keys); the
