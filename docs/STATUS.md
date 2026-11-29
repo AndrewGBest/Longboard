@@ -10,7 +10,8 @@ calendar in places** (the agent's slip; the commit dates are right).
 
 - **Released:** 0.3.30, for Intel/AMD and ARM, as AppImage (updates
   itself), a Flatpak file and tar.gz, with checksums and a build
-  attestation. Releases are made only at Andrew's word.
+  attestation. **Built, not released:** 0.3.31 (below). Releases are made
+  only at Andrew's word.
 - **Tested by Andrew at his TV with a remote:** general browsing, and a
   number of well-known services signed in. What he reported is answered up
   to 0.3.27; whether each fix holds on his TV is known only where an entry
@@ -31,6 +32,30 @@ calendar in places** (the agent's slip; the commit dates are right).
   highlight could not get into (pointer mode gets out of it).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-11-29: Netflix's rows after its site changed (0.3.31, not released)
+
+Andrew: "Netflix updated its site and broke navigation."
+
+- **Found** on the live site (Andrew's earlier sign-in, script, arrows
+  only, nothing played): Right past the last card showing in a row went to
+  cards out of sight and slid the page to the left. Cause and fix in
+  DECISIONS, 2026-11-29. The top bar, the first screen's buttons, the
+  "who's watching" screen and a title's details all still move as before.
+- **Fixed** in the layer, for any site (`cutOffSideways`, `clipRowOf` in
+  `spatial/visibility.ts`; `rowArrow` in `spatial/scrolling.ts`; the press
+  in `parts/moving.ts`).
+- **Tested:** five unit tests; a new invented page (`cliprow.html`) and
+  scenario, 6 checks; on the live site, Right at a row's end turned it
+  twice with the highlight on the first new card each time, and Left
+  turned it back. **Not tested:** by a person with a remote; playing
+  anything; the site's search and its Shows, Movies and Games pages after
+  the change; the scorecard of public sites was not re-run.
+- **Seen and left:** Up from "More Info" on the first screen goes to the
+  sound button at the far right, not to the bar above; opening a title's
+  details puts the highlight on its close button. Once, Up from the first
+  row lost the highlight as the first screen's picture changed; not
+  reproduced.
 
 ## 2026-11-26: Longboard's own entry shows Home (0.3.30, released)
 

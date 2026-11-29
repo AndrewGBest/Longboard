@@ -14,6 +14,7 @@ import { pageScrolls, paneWithMore, rowOf, scrollWithinList } from './scrolling'
 import {
   acrossTheWindow,
   clippedAwayFrom,
+  cutOffSideways,
   isLaidOut,
   isOnScreen,
   isPinned,
@@ -568,6 +569,26 @@ export class SpatialNavigator {
     return this.focusFirstOnScreen(false);
   }
 
+  /**
+   * Focuses the card of a row that has just been turned: of those showing
+   * in it, the one at the end the row came in from. False when none shows.
+   */
+  focusShownIn(row: Element, from: 'left' | 'right'): boolean {
+    const view = this.doc.defaultView;
+    if (!view) return false;
+    const shown = this.candidates().filter((el) => deepContains(row, el) && !cutOffSideways(el, view));
+    let best: Element | null = null;
+    for (const el of shown) {
+      const x = el.getBoundingClientRect().left;
+      if (!best) best = el;
+      else {
+        const b = best.getBoundingClientRect().left;
+        if (from === 'left' ? x < b : x > b) best = el;
+      }
+    }
+    return best ? this.focus(best) : false;
+  }
+
   /** Focuses the first candidate inside `container`, reading order. */
   focusFirstIn(container: Element): boolean {
     const inside = this.candidates().filter((el) => deepContains(container, el));
@@ -791,6 +812,9 @@ export class SpatialNavigator {
         }
       }
     }
+    // A card cut off by a row that cannot be scrolled is not there until the
+    // row's own arrow brings it in.
+    if (view) others = others.filter((el) => !cutOffSideways(el, view));
     // Left and right stay in the page too. A pinned strip of tabs lies across
     // whatever row has scrolled under it, and would be "in the row". From a
     // sideways-scrolling row it is never a target (the row's own edge handling

@@ -146,6 +146,34 @@ export function clippedAwayFrom(el: Element, from: Element, view: Window, vertic
 }
 
 /**
+ * The nearest thing around `el` that cuts off what lies outside it sideways
+ * and cannot be scrolled (`overflow-x: clip`), or null. A row made this way
+ * is moved only by its own arrows.
+ */
+export function clipRowOf(el: Element, view: Window): Element | null {
+  for (let node = composedParent(el), i = 0; node && i < 40; node = composedParent(node), i++) {
+    if (view.getComputedStyle(node).overflowX !== 'clip') continue;
+    if (node.getBoundingClientRect().width >= 1) return node;
+  }
+  return null;
+}
+
+/**
+ * True when less than half of `el`'s width shows inside something that cuts
+ * it off sideways and cannot be scrolled. Focusing such a thing shows
+ * nothing of it, or drags the page sideways to try. (Seen on a film
+ * service's rows: Right went on to cards beyond the row's end, the
+ * highlight was nowhere to be seen and the page slid to the left.)
+ */
+export function cutOffSideways(el: Element, view: Window): boolean {
+  const row = clipRowOf(el, view);
+  if (!row) return false;
+  const r = el.getBoundingClientRect();
+  const box = row.getBoundingClientRect();
+  return Math.min(r.right, box.right) - Math.max(r.left, box.left) < r.width / 2;
+}
+
+/**
  * True for controls in a bar that stays put while the page scrolls (a fixed
  * or sticky header, a pinned tab strip). `cache` avoids restyling shared ancestors.
  */

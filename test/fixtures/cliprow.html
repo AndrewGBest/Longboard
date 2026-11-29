@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longboard fixture: rows that only their own arrows move</title>
+<!-- A made-up page for testing. It imitates no real service.
+     Each row cuts off the cards that lie beyond it with overflow-x: clip, which nothing can scroll: the cards are moved
+     four at a time by the row's own arrows, which are transparent until a pointer is over the row. The fifth card peeps in at the edge. -->
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  h2 { margin: 24px 36px 8px; font-size: 18px; }
+  section { position: relative; }
+  .row { overflow-x: clip; position: relative; height: 130px; }
+  .cards { display: flex; gap: 8px; padding-left: 36px; transition: transform 0.2s; }
+  .cards a { flex: 0 0 22%; height: 126px; background: #345; color: #eee; display: block; }
+  .arrow { position: absolute; top: 40px; width: 28px; height: 56px; opacity: 0; z-index: 1; }
+  section:hover .arrow { opacity: 1; }
+  .next { right: 20px; }
+  .prev { left: 20px; }
+  .prev[hidden] { display: none; }
+</style>
+</head>
+<body>
+<p><a href="#top" id="top">Top</a></p>
+<section id="one"><h2>First row</h2>
+  <button class="arrow prev" id="one-prev" hidden aria-label="Earlier">&lt;</button>
+  <button class="arrow next" id="one-next" aria-label="More">&gt;</button>
+  <div class="row"><div class="cards"></div></div>
+</section>
+<section id="two"><h2>Second row</h2>
+  <button class="arrow prev" id="two-prev" hidden aria-label="Earlier">&lt;</button>
+  <button class="arrow next" id="two-next" aria-label="More">&gt;</button>
+  <div class="row"><div class="cards"></div></div>
+</section>
+<script>
+  for (const section of document.querySelectorAll('section')) {
+    const cards = section.querySelector('.cards');
+    for (let i = 1; i <= 10; i++) {
+      const a = document.createElement('a');
+      a.href = '#' + section.id + '-' + i;
+      a.id = section.id + '-' + i;
+      a.textContent = 'Card ' + i;
+      cards.append(a);
+    }
+    let page = 0;
+    const turn = (by) => {
+      page = Math.max(0, Math.min(2, page + by));
+      const step = cards.children[1].getBoundingClientRect().left - cards.children[0].getBoundingClientRect().left;
+      cards.style.transform = 'translateX(' + -page * 4 * step + 'px)';
+      section.querySelector('.prev').hidden = page === 0;
+    };
+    section.querySelector('.next').onclick = () => turn(1);
+    section.querySelector('.prev').onclick = () => turn(-1);
+  }
+</script>
+</body>
+</html>

@@ -3,6 +3,15 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.31 (not released yet):
+
+- **Rows that only their own arrows move** (Netflix's, since its site
+  changed late in November 2026). Right at the last card showing in such a
+  row went on to cards that were out of sight: the highlight vanished and
+  the page slid to the left. Now Right at the last card showing presses
+  the row's own arrow and the highlight takes the first new card; Left at
+  the first does the same the other way.
+
 New in 0.3.30:
 
 - **Choosing Longboard in the TV's app list shows Home.** When Longboard

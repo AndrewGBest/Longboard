@@ -89,6 +89,45 @@ export default async function run() {
 
   // A made-up player whose progress bar is a track three pixels high with
   // buttons at either end. The bar must be reachable and movable with a remote.
+  await scenario('rows that only their own arrows move', { url: `${site.origin}/cliprow.html` }, async (app) => {
+    const page = await app.page(site.origin);
+    const { evaluate, focused } = page;
+    const press = (key, wait = 400) => page.press(key, wait);
+    const shown = () =>
+      evaluate(
+        '(() => { const r = document.querySelector("[data-longboard-focus]")?.getBoundingClientRect(); return !!r && r.left >= 0 && r.right <= innerWidth && scrollX === 0; })()',
+      );
+    await sleep(1200);
+    await press('ArrowDown');
+    for (let i = 0; i < 3; i++) await press('ArrowRight');
+    check('right goes along the cards that show', await focused(), 'one-4');
+    await press('ArrowRight', 2000);
+    check(
+      'right at the last card that shows turns the row by its own arrow, and the highlight takes the first new card',
+      [await focused(), await shown()],
+      ['one-5', true],
+    );
+    for (let i = 0; i < 3; i++) await press('ArrowRight');
+    await press('ArrowRight', 2000);
+    check('and again at the next end', [await focused(), await shown()], ['one-9', true]);
+    await press('ArrowRight');
+    await press('ArrowRight', 2000);
+    check(
+      'at the very end nothing more happens, and the page has not slid sideways',
+      [await focused(), await shown()],
+      ['one-10', true],
+    );
+    await press('ArrowLeft');
+    await press('ArrowLeft', 2000);
+    check('left at the first card that shows turns the row back', [await focused(), await shown()], ['one-8', true]);
+    await press('ArrowDown');
+    check(
+      'down goes to the row below, which has not moved',
+      [/^two-[1-4]$/.test(await focused()), await shown()],
+      [true, true],
+    );
+  });
+
   await scenario('a thin progress bar in a player', { url: `${site.origin}/scrub.html` }, async (app) => {
     const page = await app.page(site.origin);
     const { evaluate, focused } = page;

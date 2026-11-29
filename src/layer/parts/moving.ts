@@ -7,8 +7,8 @@ import { TopEdge } from '../input/top-edge';
 import { pageVideo, passedOver } from '../player';
 import { isSidewaysSlider, press } from '../spatial/controls';
 import { deepActiveElement, deepContains } from '../spatial/deep';
-import { edgeControl } from '../spatial/scrolling';
-import { isVisible } from '../spatial/visibility';
+import { edgeControl, rowArrow } from '../spatial/scrolling';
+import { clipRowOf, cutOffSideways, isVisible } from '../spatial/visibility';
 import type { LayerCore } from './core';
 import { BIG_FRAME_SHARE } from './core';
 
@@ -238,10 +238,30 @@ export function createMoving(
     // profile names it. A carousel that swaps slides leaves focus on something
     // no longer shown, so focus then moves to the new slide.
     const from = core.nav.focused;
-    const hit =
+    let hit =
       from && (dir === 'left' || dir === 'right')
         ? edgeControl(from, dir === 'left' ? core.rules.selectors.rowPrev : core.rules.selectors.rowNext, core.view)
         : null;
+    // With no profile to name it: a row that cuts its cards off and cannot
+    // be scrolled has more that way only through its own arrow.
+    let turned: Element | null = null;
+    if (!hit && from && (dir === 'left' || dir === 'right')) {
+      const row = clipRowOf(from, core.view);
+      const side = dir;
+      const more =
+        row &&
+        core.nav.candidates().some((el) => {
+          if (!deepContains(row, el) || !cutOffSideways(el, core.view)) return false;
+          const r = el.getBoundingClientRect();
+          const f = from.getBoundingClientRect();
+          return side === 'right' ? r.left > f.left : r.right < f.right;
+        });
+      const control = row && more ? rowArrow(row, dir, core.view) : null;
+      if (row && control) {
+        hit = { control, container: row };
+        turned = row;
+      }
+    }
     if (!hit) {
       // Nothing to move to: scroll, and take up whatever comes into view.
       // Sideways only inside something that scrolls sideways itself; a page
@@ -286,7 +306,10 @@ export function createMoving(
     const settle = (again: boolean): void => {
       core.edgeTimer = core.view.setTimeout(() => {
         const f = core.nav.focused;
-        if (!f || !isVisible(f, core.view)) core.nav.focusFirstIn(hit.container);
+        if (turned) {
+          if (!f || !isVisible(f, core.view) || cutOffSideways(f, core.view))
+            core.nav.focusShownIn(turned, dir === 'right' ? 'left' : 'right');
+        } else if (!f || !isVisible(f, core.view)) core.nav.focusFirstIn(hit.container);
         if (again) settle(false);
       }, 700);
     };

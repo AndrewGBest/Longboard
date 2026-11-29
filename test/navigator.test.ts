@@ -5,7 +5,8 @@ import { compareWithTabStops } from '../src/layer/diagnostics/referee';
 import { ZOOM_ATTR } from '../src/layer/spatial/controls';
 import { coveredByScreen, coveringLayer, openDialog } from '../src/layer/spatial/dialogs';
 import { FOCUS_ATTR, SpatialNavigator } from '../src/layer/spatial/navigator';
-import { edgeControl, scrollWithinList } from '../src/layer/spatial/scrolling';
+import { edgeControl, rowArrow, scrollWithinList } from '../src/layer/spatial/scrolling';
+import { clipRowOf, cutOffSideways } from '../src/layer/spatial/visibility';
 
 // jsdom has no layout engine, so each element's rectangle is read from data-rect="left,top,width,height".
 function installLayout(): void {
@@ -376,6 +377,63 @@ describe('carousels', () => {
     const nav = new SpatialNavigator(document, { skip: ['.arrow'] });
     nav.focusFirstIn(document.getElementById('hero')!);
     expect(nav.focused?.id).toBe('s2');
+  });
+});
+
+// A row that cuts its cards off and cannot be scrolled, as one film service's are: only its own arrows move it.
+describe('a row that cuts its cards off', () => {
+  const wide = (id: string, x: number): string => `<a href="#" id="${id}" data-rect="${x},100,220,120">x</a>`;
+  beforeEach(() => {
+    Object.defineProperty(window, 'innerWidth', { value: 960, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 540, configurable: true });
+    document.body.innerHTML = `
+      <section id="section" data-rect="0,60,960,180">
+        <button id="back" tabindex="-1" data-rect="0,0,0,0">p</button>
+        <button id="on" data-rect="912,130,28,56">n</button>
+        <div id="row" style="overflow-x: clip" data-rect="0,100,960,120">
+          ${wide('c1', 36)}${wide('c2', 261)}${wide('c3', 485)}${wide('c4', 710)}${wide('c5', 934)}${wide('c6', 1159)}
+        </div>
+      </section>
+      <a href="#" id="below" data-rect="1000,300,220,120">x</a>`;
+  });
+  const at = (id: string): Element => document.getElementById(id)!;
+
+  it('knows the row, and which cards are cut off', () => {
+    expect(clipRowOf(at('c1'), window)?.id).toBe('row');
+    expect(clipRowOf(at('below'), window)).toBeNull();
+    expect(['c4', 'c5', 'c6', 'below'].map((id) => cutOffSideways(at(id), window))).toEqual([false, true, true, false]);
+  });
+
+  it('does not move on to a card that is cut off', () => {
+    const nav = new SpatialNavigator(document, { skip: ['#on', '#back'] });
+    nav.focus(at('c3'));
+    nav.move('right');
+    expect(nav.focused?.id).toBe('c4');
+    expect(nav.move('right')).toBe(false);
+    expect(nav.focused?.id).toBe('c4');
+  });
+
+  it("finds the row's arrow at the end pressed, and none at the end that has none", () => {
+    expect(rowArrow(at('row'), 'right', window)?.id).toBe('on');
+    expect(rowArrow(at('row'), 'left', window)).toBeNull();
+  });
+
+  it('takes no card-sized button, nor one above the row, for the arrow', () => {
+    at('on').setAttribute('data-rect', '700,130,250,56');
+    expect(rowArrow(at('row'), 'right', window)).toBeNull();
+    at('on').setAttribute('data-rect', '912,20,28,56');
+    expect(rowArrow(at('row'), 'right', window)).toBeNull();
+  });
+
+  it('after the row has turned, takes the card at the end it came in from', () => {
+    ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].forEach((id, i) =>
+      at(id).setAttribute('data-rect', `${-862 + i * 224.5},100,220,120`),
+    );
+    const nav = new SpatialNavigator(document, { skip: ['#on', '#back'] });
+    expect(nav.focusShownIn(at('row'), 'left')).toBe(true);
+    expect(nav.focused?.id).toBe('c5');
+    expect(nav.focusShownIn(at('row'), 'right')).toBe(true);
+    expect(nav.focused?.id).toBe('c6');
   });
 });
 

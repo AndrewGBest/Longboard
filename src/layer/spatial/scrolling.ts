@@ -49,6 +49,35 @@ export function edgeControl(
   return null;
 }
 
+/**
+ * The arrow of a row that cuts its cards off and cannot be scrolled, found
+ * without a profile: a button no wider than a quarter of the row, level
+ * with it, lying at the end of it that `dir` points to. Asked only when a
+ * card of the row is known to lie hidden that way.
+ */
+export function rowArrow(row: Element, dir: 'left' | 'right', view: Window): Element | null {
+  const box = row.getBoundingClientRect();
+  if (box.width < 1 || box.height > view.innerHeight) return null;
+  const margin = box.width * 0.15;
+  let best: Element | null = null;
+  let bestGap = Infinity;
+  let holder: Element | null = row;
+  for (let i = 0; holder && i < 4 && !best; i++, holder = holder.parentElement) {
+    if (holder.getBoundingClientRect().height > view.innerHeight * 1.2) break;
+    for (const control of holder.querySelectorAll('button, [role="button"]')) {
+      const r = control.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4 || r.width > box.width / 4 || (control as HTMLButtonElement).disabled) continue;
+      if (r.bottom <= box.top || r.top >= box.bottom) continue;
+      const middle = (r.left + r.right) / 2;
+      const gap = dir === 'right' ? box.right - middle : middle - box.left;
+      if (gap > margin || gap < -margin || Math.abs(gap) >= bestGap) continue;
+      best = control;
+      bestGap = Math.abs(gap);
+    }
+  }
+  return best;
+}
+
 /** How far a pane must still be able to scroll for a key to scroll it and not leave it. */
 const PANE_ROOM = 8;
 

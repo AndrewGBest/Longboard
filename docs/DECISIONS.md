@@ -3,6 +3,31 @@
 Newest first. Each entry says who decided and why, so a later session does not
 re-argue it without new information.
 
+## 2026-11-29: a row that cannot be scrolled is turned by its own arrow, found without a profile
+
+Andrew: "Netflix updated its site and broke navigation."
+
+- **Measured** on the live site, signed in by Andrew earlier, by script
+  under `--automation`, arrows only: each row cuts its cards off with
+  `overflow-x: clip` (which, unlike `hidden`, nothing can scroll) and is
+  moved four cards at a time by a button at each end that is transparent
+  until a pointer is over the row. Longboard went on to the cards cut off;
+  showing them scrolled the window sideways instead.
+- **Assumptions (the agent's):**
+  - A card less than half inside such a row is not a target, from anywhere.
+    Only `clip` is treated so: a row with `overflow: hidden` is scrolled by
+    focusing, as before, and nothing is changed for it.
+  - The arrow is found by where it is, not by a profile: a button no wider
+    than a quarter of the row, level with it, within 15% of the row's width
+    of the end pressed, and only when a card is known to lie cut off that
+    way. A profile's `scrollNext` and `scrollPrevious` still come first.
+    A profile for this one site was not written: it would need the same
+    change in the program to have any effect, and the site's markup changes
+    often.
+- **Cost:** a row made this way whose arrows are not buttons, or lie
+  elsewhere, now stops at its last card showing. Pointer mode reaches the
+  rest.
+
 ## 2026-11-26: Longboard's own entry shows Home when it is already running
 
 Andrew: "When I open the longboard app on my plasma bigscreen linux tv, it
