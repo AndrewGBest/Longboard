@@ -129,6 +129,9 @@ export function createMoving(
 
   core.edgeTimer = undefined;
   core.scrollTimer = undefined;
+  /** The row whose own arrow has just been pressed and is still sliding, and when to stop waiting for it. */
+  let turning: { row: Element; until: number } | null = null;
+  const TURN_MOST_MS = 1500;
   const topEdge = new TopEdge();
   const moveInPage = (dir: Direction): void => {
     // A slider takes left and right itself, as the keys they are.
@@ -141,6 +144,14 @@ export function createMoving(
     ) {
       core.pressKey(dir === 'left' ? 'seekBack' : 'seekForward');
       return;
+    }
+    // A row its own arrow is turning is left to finish. (Measured on a film
+    // service: moving the highlight on while the row was still sliding made
+    // the site drop the rest of the slide and jump to its end.)
+    if (turning && (dir === 'left' || dir === 'right')) {
+      const f = core.nav.focused;
+      if (Date.now() < turning.until && f && deepContains(turning.row, f)) return;
+      turning = null;
     }
     if (dir !== 'up') topEdge.reset();
     const cameFrom = core.nav.focused;
@@ -303,17 +314,39 @@ export function createMoving(
     core.view.clearTimeout(core.edgeTimer);
     // Twice: the new slide can still be sliding in at the first look, and
     // what was picked then may itself be put away when it settles.
-    const settle = (again: boolean): void => {
+    const settle = (again: boolean, wait = 700): void => {
       core.edgeTimer = core.view.setTimeout(() => {
         const f = core.nav.focused;
         if (turned) {
+          turning = null;
           if (!f || !isVisible(f, core.view) || cutOffSideways(f, core.view))
             core.nav.focusShownIn(turned, dir === 'right' ? 'left' : 'right');
         } else if (!f || !isVisible(f, core.view)) core.nav.focusFirstIn(hit.container);
         if (again) settle(false);
-      }, 700);
+      }, wait);
     };
-    settle(true);
+    if (!turned || !from) {
+      settle(true);
+      return;
+    }
+    // The row slides for as long as the site likes: the highlight waits
+    // until the card it was on has stopped moving, up to a second and a half.
+    const row = turned;
+    turning = { row, until: Date.now() + TURN_MOST_MS };
+    const began = Date.now();
+    let lastLeft = from.getBoundingClientRect().left;
+    let still = 0;
+    const watch = (): void => {
+      core.edgeTimer = core.view.setTimeout(() => {
+        const left = from.isConnected ? from.getBoundingClientRect().left : NaN;
+        still = Math.abs(left - lastLeft) < 1 ? still + 1 : 0;
+        lastLeft = left;
+        const waited = Date.now() - began;
+        if (Number.isNaN(left) || waited >= TURN_MOST_MS || (waited >= 240 && still >= 2)) settle(true, 0);
+        else watch();
+      }, 60);
+    };
+    watch();
   };
 
   const onPlayerControl = (): boolean => {

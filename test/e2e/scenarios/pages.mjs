@@ -120,6 +120,13 @@ export default async function run() {
     await press('ArrowLeft');
     await press('ArrowLeft', 2000);
     check('left at the first card that shows turns the row back', [await focused(), await shown()], ['one-8', true]);
+    // Pressed again while the row is still sliding: the row is left to finish, and the press is not kept.
+    await press('ArrowRight', 120);
+    await press('ArrowRight', 120);
+    await press('ArrowRight', 120);
+    await press('ArrowRight', 2000);
+    check('presses made while the row is sliding move nothing', [await focused(), await shown()], ['one-9', true]);
+    await press('ArrowLeft', 2000);
     await press('ArrowDown');
     check(
       'down goes to the row below, which has not moved',

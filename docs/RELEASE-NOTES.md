@@ -3,6 +3,13 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.32 (not released yet):
+
+- **A row that is sliding is left to finish.** On Netflix, pressing Right
+  or Left again while a row was still sliding made the row jump to its end
+  in place of sliding there. The highlight now waits until the row has
+  stopped; a press made meanwhile does nothing.
+
 New in 0.3.31:
 
 - **Rows that only their own arrows move** (Netflix's, since its site

@@ -10,7 +10,8 @@ calendar in places** (the agent's slip; the commit dates are right).
 
 - **Released:** 0.3.31, for Intel/AMD and ARM, as AppImage (updates
   itself), a Flatpak file and tar.gz, with checksums and a build
-  attestation. Releases are made only at Andrew's word.
+  attestation. **Built, not released:** 0.3.32 (below). Releases are made
+  only at Andrew's word.
 - **Tested by Andrew at his TV with a remote:** general browsing, and a
   number of well-known services signed in. What he reported is answered up
   to 0.3.27; whether each fix holds on his TV is known only where an entry
@@ -31,6 +32,31 @@ calendar in places** (the agent's slip; the commit dates are right).
   highlight could not get into (pointer mode gets out of it).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-11-29, later: a row jumped when pressed again mid-slide (0.3.32, not released)
+
+Andrew: "Sometimes when horizontally going though the lists the animation
+can do a big jump rather than a smooth movement, is that a issue on our
+side we can fix?"
+
+- **Measured** on the live Netflix page, frame by frame (Andrew's earlier
+  sign-in, script, arrows only). Presses 0.9 s apart: the row slides for
+  about 0.7 s, smoothly. Presses 0.25 s apart: the press that came while
+  the row was sliding moved the highlight to a card still in motion, and
+  the site dropped the last 190 pixels of the slide and jumped to its end.
+  So it was ours: moving focus mid-slide.
+- **Fixed** (`parts/moving.ts`): once a row's own arrow has been pressed,
+  Left and Right in that row do nothing until the card the highlight was
+  on has stopped moving (looked at every 60 ms; at most 1.5 s), and only
+  then does the highlight take the first new card. Measured again at
+  0.25 s: the whole slide runs, no jump. **Assumption (the agent's):**
+  presses made meanwhile are dropped, not kept for afterwards.
+- **Tested:** one more check in the invented-page scenario, which fails
+  without the change. **Not tested:** by a person with a remote; whether
+  this is the jump Andrew saw (he did not say which site; Netflix is the
+  agent's reading). The frame stalls seen in the measurement (80 ms or so
+  at the start of a slide) are on a machine drawing without a graphics
+  card and say nothing about his TV.
 
 ## 2026-11-29: Netflix's rows after its site changed (0.3.31, released)
 
