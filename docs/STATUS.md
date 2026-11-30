@@ -2,16 +2,15 @@
 
 Update this at the end of every working session. Newest first.
 
-## Where things stand (rewritten 2026-11-24; brought up to 0.3.31 on 2026-11-29)
+## Where things stand (rewritten 2026-11-24; brought up to 0.3.33 on 2026-11-29)
 
 A summary, so nobody has to read the whole file to know. The entries below
 it are the record. **Headings up to 0.3.27 run up to a day ahead of the
 calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.31, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.33, for Intel/AMD and ARM, as AppImage (updates
   itself), a Flatpak file and tar.gz, with checksums and a build
-  attestation. **Built, not released:** 0.3.32 and 0.3.33 (below). Releases are made
-  only at Andrew's word.
+  attestation. Releases are made only at Andrew's word.
 - **Tested by Andrew at his TV with a remote:** general browsing, and a
   number of well-known services signed in. What he reported is answered up
   to 0.3.27; whether each fix holds on his TV is known only where an entry
@@ -33,7 +32,7 @@ calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
-## 2026-11-29, evening: Netflix's player and pop-ups; a remote's fast forward and rewind (0.3.33, not released)
+## 2026-11-29, evening: Netflix's player and pop-ups; a remote's fast forward and rewind (0.3.33, released)
 
 Andrew reported seven things, all of Netflix; what was measured and what
 was decided is in DECISIONS (2026-11-29, later). All seven were
@@ -69,12 +68,21 @@ reproduced on the live site first, by script, with his earlier sign-in.
   in three, took the highlight off a question as it was shown again.
   Now it runs on web pages only (6 runs of 6 pass), and so does the second
   look into a pop-up.
+- **0.3.33 is out** (Andrew: "build push release"), with 0.3.32's change
+  in it; 0.3.32 was never tagged. Before the tag, "Build packages" passed
+  for both processors on the tagged commit; its x64 AppImage, unpacked
+  here, passed the two new scenarios and the one that had failed, and on
+  the live site opened a title's page on Play, closed it with Back and
+  skipped from the progress knob. After: seven files on the release,
+  `SHA256SUMS.txt` matches the AppImage downloaded from the release page,
+  two attestations, marked immutable. `gh attestation verify` **not run**
+  (the `gh` here is too old).
 - **Not tested:** by a person with a remote; any other streaming site
   after these changes (they are general, so Prime Video, Disney+ and the
   rest are touched: the row rule, pop-ups, menus and the skip keys); the
   scorecard of public sites.
 
-## 2026-11-29, later: a row jumped when pressed again mid-slide (0.3.32, not released)
+## 2026-11-29, later: a row jumped when pressed again mid-slide (0.3.32, released with 0.3.33)
 
 Andrew: "Sometimes when horizontally going though the lists the animation
 can do a big jump rather than a smooth movement, is that a issue on our
