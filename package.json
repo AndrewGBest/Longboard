@@ -82,7 +82,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
-    "jsdom": "^26.0.0",
+    "jsdom": "^31.0.1",
     "prettier": "3.10.1",
     "typescript": "^5.7.0",
     "typescript-eslint": "^8.74.0",
