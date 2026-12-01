@@ -48,10 +48,11 @@ export function keyToAction(
       // What a Windows Media Center remote sends for fast forward and rewind
       // when its receiver is a keyboard (Microsoft's shortcuts for Media
       // Center: Ctrl+Shift+F and Ctrl+Shift+B).
+      // Only while a video is watched: elsewhere they are the page's own.
       case 'f':
-        return e.shiftKey ? { type: 'seek', seconds: SEEK_STEP } : null;
+        return e.shiftKey && mode === 'player' ? { type: 'seek', seconds: SEEK_STEP } : null;
       case 'b':
-        return e.shiftKey ? { type: 'seek', seconds: -SEEK_STEP } : null;
+        return e.shiftKey && mode === 'player' ? { type: 'seek', seconds: -SEEK_STEP } : null;
       default:
         return null;
     }

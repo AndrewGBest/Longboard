@@ -30,6 +30,9 @@ describe('keyToAction', () => {
     expect(keyToAction({ key: 'F', ctrlKey: true, shiftKey: true }, 'player')).toEqual({ type: 'seek', seconds: 10 });
     expect(keyToAction({ key: 'B', ctrlKey: true, shiftKey: true }, 'player')).toEqual({ type: 'seek', seconds: -10 });
     expect(keyToAction({ key: 'f', ctrlKey: true }, 'player')).toBeNull();
+    // Elsewhere they are the page's own shortcuts.
+    expect(keyToAction({ key: 'F', ctrlKey: true, shiftKey: true }, 'browse')).toBeNull();
+    expect(keyToAction({ key: 'B', ctrlKey: true, shiftKey: true }, 'text')).toBeNull();
     // The browser's "forward" key is a skip only on a video.
     expect(keyToAction({ key: 'BrowserForward' }, 'player')).toEqual({ type: 'seek', seconds: 10 });
     expect(keyToAction({ key: 'BrowserForward' }, 'browse')).toBeNull();
