@@ -3,6 +3,21 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.34 (not released yet):
+
+- **A remote can no longer lose its Back button in Settings.** While
+  Settings waited for a button, Back on many remotes (which send the
+  browser's Back key) was taken as the button and given the job. Every
+  Back key now cancels, Back and OK can never be given another job, the
+  wait has a Cancel row and ends by itself after ten seconds, and "Put
+  every setting back" also takes away buttons given jobs.
+- **Back no longer presses a "Close account" button.** Since 0.3.33 Back
+  presses a pop-up's close button when the site ignores Escape. It took
+  any button whose name began with "Close" or "Dismiss"; now only one
+  named just that, or a cross.
+- **Ctrl+Shift+F and Ctrl+Shift+B are the page's own** except while a
+  video is watched, where they still skip (for Media Center remotes).
+
 New in 0.3.33:
 
 - **A remote's fast forward and rewind buttons** skip in a player however
