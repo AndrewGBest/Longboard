@@ -60,6 +60,14 @@ export function extensionsPage(st: Settings): Node[] {
         }),
       );
     else items.push(note(`"${x.name}" (${x.version}) has no page of its own.`));
+    if (x.held)
+      items.push(
+        note(
+          `Version ${x.held.version} of "${x.name}" is out, and was not taken: it would also be able to ${x.held.adds
+            .map((a) => a.charAt(0).toLowerCase() + a.slice(1))
+            .join('; ')}. To take it, remove "${x.name}" and add it again from the store, which asks you first.`,
+        ),
+      );
     items.push(
       sure(`ext-remove-${i}`, `Remove "${x.name}"`, `Press again to remove "${x.name}"`, () =>
         tell({ kind: 'extension', op: 'remove', id: x.id }),

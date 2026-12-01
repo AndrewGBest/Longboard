@@ -15,6 +15,15 @@ New in 0.3.34 (not released yet):
   presses a pop-up's close button when the site ignores Escape. It took
   any button whose name began with "Close" or "Dismiss"; now only one
   named just that, or a cross.
+- **Extensions get only what they asked for.** An extension can read
+  cookies only if it asked to, is told which pages are open only if it
+  asked to see them, cannot send a tab to an address you could not open
+  yourself, and none of this works from a script it puts into a website.
+  Before, every extension could read every site's cookies whatever it
+  said. Updates to extensions are now checked as a first install is (the
+  extension's own signature, nothing unpacked outside its folder), and an
+  update that would be able to do more is not taken: Settings says what it
+  would add.
 - **Ctrl+Shift+F and Ctrl+Shift+B are the page's own** except while a
   video is watched, where they still skip (for Media Center remotes).
 

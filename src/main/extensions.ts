@@ -13,8 +13,21 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { dirname, join, resolve, sep } from 'node:path';
 import AdmZip from 'adm-zip';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
-import { loadAllExtensions, uninstallExtension, updateExtensions } from 'electron-chrome-web-store';
-import { extensionFacts, extensionName, isExtensionId, type ExtensionFacts } from '../shared/extensions';
+import { loadAllExtensions, uninstallExtension } from 'electron-chrome-web-store';
+import {
+  extensionFacts,
+  extensionName,
+  isExtensionId,
+  isNewer,
+  mayUse,
+  ownPagesOnly,
+  permissionFor,
+  seesPages,
+  updatesFromAnswer,
+  widerAbilities,
+  withoutPages,
+  type ExtensionFacts,
+} from '../shared/extensions';
 import { openCrx } from './crx';
 
 /** A manifest value as text; anything that is not text counts as missing. */
@@ -35,6 +48,8 @@ export interface DownloadedExtension extends InstalledExtension {
 export interface ExtensionHooks {
   /** An extension asks for a page to be opened. */
   open: (url: string) => Electron.WebContents;
+  /** Whether an address may be opened at all (the lock, the harmful-site lists, the kinds of address). */
+  allowed: (url: string) => boolean;
   window: () => Electron.BaseWindow;
   note: (line: string) => void;
 }
@@ -57,11 +72,95 @@ export class Extensions {
       selectTab: () => undefined,
       removeTab: () => undefined,
     });
+    this.guard();
     // After the library's own preload: gives `browser` what it gave `chrome` (src/extension/preload.ts).
     const fill = join(__dirname, 'extension-preload.js');
     session.registerPreloadScript({ id: 'longboard-extension-worker', type: 'service-worker', filePath: fill });
     session.registerPreloadScript({ id: 'longboard-extension-page', type: 'frame', filePath: fill });
   }
+
+  /**
+   * Puts Longboard's own rules on the interfaces the library gives every
+   * extension (shared/extensions.ts): cookies only for an extension that
+   * asked for them; which pages are open only for one that asked to see
+   * them; addresses only where the person could open them; and none of it
+   * from a script an extension puts into a website, nor from a page
+   * claiming to be an extension it is not. The library keeps its handlers
+   * in a table this reaches into: if a new version of the library keeps
+   * them elsewhere, this says so and turns every extension interface it
+   * cannot guard off, rather than leave them open.
+   */
+  private guard(): void {
+    type Handler = { callback: (event: ExtEvent, ...args: unknown[]) => unknown; permission?: string };
+    type ExtEvent = {
+      type: string;
+      sender?: { getURL?: () => string; scope?: string };
+      extension?: { id: string; manifest: unknown };
+    };
+    const ctx = (this.api as unknown as { ctx?: { router?: Record<string, unknown> } }).ctx;
+    const router = ctx?.router;
+    const handlers = router?.['handlers'];
+    const sendEvent = router?.['sendEvent'];
+    const listeners = router?.['listeners'];
+    if (!(handlers instanceof Map) || typeof sendEvent !== 'function' || !(listeners instanceof Map)) {
+      this.hooks.note('extensions: the interfaces could not be guarded, so extensions are not loaded');
+      this.unguarded = true;
+      return;
+    }
+    const own = (event: ExtEvent): boolean => {
+      const id = event.extension?.id;
+      if (!id || !isExtensionId(id)) return false;
+      const where = event.type === 'frame' ? (event.sender?.getURL?.() ?? '') : (event.sender?.scope ?? '');
+      return where.startsWith(`chrome-extension://${id}/`);
+    };
+    const allowedUrl = (event: ExtEvent, url: unknown): boolean =>
+      typeof url !== 'string' ||
+      url === '' ||
+      url.startsWith(`chrome-extension://${event.extension?.id ?? '-'}/`) ||
+      this.hooks.allowed(url);
+    for (const [name, handler] of handlers as Map<string, Handler>) {
+      const needs = permissionFor(name);
+      if (!needs && !ownPagesOnly(name)) continue;
+      const original = handler.callback;
+      handler.callback = async (event: ExtEvent, ...args: unknown[]) => {
+        if (ownPagesOnly(name) && !own(event)) throw new Error(`${name} is only for an extension's own pages`);
+        if (needs && !mayUse(event.extension?.manifest, needs))
+          throw new Error(`${name} needs the "${needs}" permission`);
+        // An address an extension sends a tab to is checked as one the person typed would be.
+        if (name === 'tabs.update' || name === 'tabs.create' || name === 'windows.create') {
+          const props = args.find((a) => a && typeof a === 'object') as { url?: unknown } | undefined;
+          const urls = Array.isArray(props?.url) ? props.url : [props?.url];
+          if (!urls.every((u) => allowedUrl(event, u))) throw new Error('that address may not be opened');
+        }
+        const result = await original(event, ...args);
+        return seesPages(event.extension?.manifest) ? result : withoutPages(result);
+      };
+    }
+    // Events tell every listening extension about pages and cookies: each is told only what it may know.
+    const send = (sendEvent as (target: string | undefined, name: string, ...args: unknown[]) => void).bind(router);
+    (router as Record<string, unknown>)['sendEvent'] = (
+      target: string | undefined,
+      name: string,
+      ...args: unknown[]
+    ) => {
+      if (!ownPagesOnly(name)) return send(target, name, ...args);
+      const ids = target
+        ? [target]
+        : [
+            ...new Set(
+              ((listeners as Map<string, { extensionId: string }[]>).get(name) ?? []).map((l) => l.extensionId),
+            ),
+          ];
+      for (const id of ids) {
+        const manifest: unknown = this.session.extensions.getExtension(id)?.manifest;
+        const needs = permissionFor(name);
+        if (needs && !mayUse(manifest, needs)) continue;
+        send(id, name, ...(seesPages(manifest) ? args : args.map(withoutPages)));
+      }
+    };
+  }
+  /** Set when the library's interfaces could not be guarded: then no extension is loaded. */
+  private unguarded = false;
 
   private describe(extension: { id: string; name: string; version: string; manifest: unknown }): InstalledExtension {
     return {
@@ -75,6 +174,7 @@ export class Extensions {
   /** Loads the extensions installed in earlier runs. Never throws. */
   async load(): Promise<void> {
     try {
+      if (this.unguarded) return;
       if (existsSync(this.folder)) await loadAllExtensions(this.session, this.folder);
     } catch (err) {
       this.hooks.note(`extensions: could not be loaded (${String(err).slice(0, 160)})`);
@@ -172,6 +272,9 @@ export class Extensions {
       const version = text(manifest['version']);
       if (!/^[0-9.]{1,40}$/.test(version)) throw new Error('the extension has no version');
       const path = join(home, `${version}_0`);
+      // The version in use is never written over: an update must be another version.
+      if (this.session.extensions.getAllExtensions().some((e) => e.path === path))
+        throw new Error('that version is the one in use');
       rmSync(path, { recursive: true, force: true });
       renameSync(fresh, path);
       return path;
@@ -183,6 +286,7 @@ export class Extensions {
 
   /** Switches on an extension that was downloaded, after the person agreed. */
   async enable(downloaded: DownloadedExtension): Promise<void> {
+    if (this.unguarded) throw new Error('extensions cannot be used with this version of the extension library');
     const extension = await this.session.extensions.loadExtension(downloaded.path);
     const manifest = extension.manifest as { manifest_version?: number; background?: { service_worker?: string } };
     if (manifest.manifest_version === 3 && manifest.background?.service_worker) {
@@ -204,12 +308,83 @@ export class Extensions {
     if (isExtensionId(id)) await uninstallExtension(id, { session: this.session, extensionsPath: this.folder });
   }
 
-  /** Asks the store for newer versions of what is installed. Never throws. */
+  /** Newer versions that would be able to do more than the version installed: not taken, and said in Settings. */
+  private readonly held = new Map<string, { version: string; adds: string[] }>();
+  /** An update that was not taken because it would be able to do more, for Settings to say. */
+  heldUpdate(id: string): { version: string; adds: string[] } | null {
+    return this.held.get(id) ?? null;
+  }
+
+  /**
+   * Asks the store's update service which installed extensions have newer
+   * versions, then fetches each through the same checked path as a first
+   * install (signed by the extension's own key, nothing unpacked outside its
+   * folder). A newer version that would be able to do more than the one
+   * installed is not taken: Settings says what it would add, and the person
+   * takes it by adding the extension again, which asks them as a first
+   * install does. Never throws.
+   */
   async update(): Promise<void> {
+    if (this.unguarded) return;
     try {
-      if (this.ids().length) await updateExtensions(this.session);
+      const installed = this.session.extensions.getAllExtensions().filter((e) => isExtensionId(e.id));
+      if (!installed.length) return;
+      const chrome = process.versions.chrome ?? '';
+      const response = await this.session.fetch('https://update.googleapis.com/service/update2/json', {
+        method: 'POST',
+        credentials: 'omit',
+        cache: 'no-store',
+        headers: {
+          'content-type': 'application/json',
+          'X-Goog-Update-Interactivity': 'bg',
+          'X-Goog-Update-AppId': installed.map((e) => e.id).join(','),
+          'X-Goog-Update-Updater': `chromiumcrx-${chrome}`,
+        },
+        body: JSON.stringify({
+          request: {
+            acceptformat: 'crx3',
+            app: installed.map((e) => ({ appid: e.id, updatecheck: {} })),
+            os: { platform: process.platform, arch: process.arch },
+            prodversion: chrome,
+            protocol: '3.1',
+            requestid: crypto.randomUUID(),
+          },
+        }),
+      });
+      if (!response.ok) throw new Error(`the update service answered ${response.status}`);
+      for (const found of updatesFromAnswer(await response.text())) {
+        const old = installed.find((e) => e.id === found.id);
+        if (!old || !isNewer(old.version, found.version)) continue;
+        try {
+          await this.replace(old, found.version);
+        } catch (err) {
+          this.hooks.note(`extensions: ${old.id} could not be updated (${String(err).slice(0, 160)})`);
+        }
+      }
     } catch (err) {
       this.hooks.note(`extensions: could not be updated (${String(err).slice(0, 160)})`);
     }
+  }
+
+  private async replace(old: Electron.Extension, announced: string): Promise<void> {
+    const path = await this.fetchAndUnpack(old.id);
+    const manifest = JSON.parse(readFileSync(join(path, 'manifest.json'), 'utf8')) as Record<string, unknown>;
+    const version = text(manifest['version']);
+    if (!isNewer(old.version, version)) {
+      rmSync(path, { recursive: true, force: true });
+      return;
+    }
+    const adds = widerAbilities(old.manifest, manifest);
+    if (adds.length) {
+      rmSync(path, { recursive: true, force: true });
+      this.held.set(old.id, { version: version || announced, adds });
+      this.hooks.note(`extensions: ${old.id} ${version} would be able to do more; not taken`);
+      return;
+    }
+    this.session.extensions.removeExtension(old.id);
+    await this.session.extensions.loadExtension(path);
+    rmSync(old.path, { recursive: true, force: true });
+    this.held.delete(old.id);
+    this.hooks.note(`extensions: ${old.id} updated to ${version}`);
   }
 }

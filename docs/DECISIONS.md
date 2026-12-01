@@ -3,6 +3,49 @@
 Newest first. Each entry says who decided and why, so a later session does not
 re-argue it without new information.
 
+## 2026-12-01: what an extension may do is what its manifest asked for; updates go through Longboard's own checks
+
+From the review of 2026-12-01, chosen by Andrew ("Gate APIs, verify
+updates").
+
+**Found** (read in the installed libraries, then shown by an end-to-end
+check on the invented extension):
+
+- electron-chrome-extensions 4.10.0 gives every extension `chrome.cookies`
+  and the tab interfaces with no permission asked for
+  (`dist/cjs/index.js`, the cookie handlers have no `permission`). An
+  extension that declared nothing could read every site's cookies,
+  HttpOnly ones too, and `tabs.update` loaded any address as the browser,
+  past the lock and the harmful-site lists. The install prompt said such an
+  extension could do "Nothing on the pages you open".
+- electron-chrome-web-store 0.13.0's `updateExtensions` checks only that
+  an update's key matches the extension's id, never the signature, fetches
+  from whatever address the answer names, and unpacks with no path check.
+
+**Decided:**
+
+- Cookies need "cookies" in the manifest; the frame-by-frame navigation
+  interface needs "webNavigation"; which pages are open (address, title,
+  icon), in answers and in change notices, needs "tabs" or access to sites.
+  These are Chrome's own rules.
+- Cookies, tabs, windows and navigation answer only an extension's own
+  pages and worker, never a script it puts into a website, nor a caller
+  claiming another extension's id.
+- An address an extension sends a tab to is checked as one the person
+  typed would be (`blockReason`).
+- Updates: the same question to the same Google update service as before
+  (installed ids, system, processor, a random request id; the library also
+  sent a session id, which is dropped), then each newer version is fetched
+  through the first-install path (`crx.ts`: signed by the extension's own
+  key, nothing unpacked outside its folder).
+- **Assumption (the agent's):** a newer version that would be able to do
+  more than the installed one is not taken. Settings names what it would
+  add and says to remove the extension and add it again, which asks as a
+  first install does (with the PIN when the lock is on). No new screen.
+- The guard reaches into the library's handler table. If a later version
+  of the library keeps it elsewhere, the guard says so and no extension is
+  loaded, rather than running unguarded.
+
 ## 2026-11-29, later: fast forward and rewind from a remote; what Back and the highlight do with things a page opens
 
 Andrew, of Netflix: the progress bar cannot be used to move through a

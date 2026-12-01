@@ -202,9 +202,13 @@ export function createChromeState(core: Core): Omit<ChromeStatePart, 'offeredSea
             downloads: core.downloadsDir(),
             dataFolder: core.dataDir,
             httpsOnly: core.config.httpsOnly === true,
-            extensions: core.extensions
-              .list()
-              .map((e) => ({ id: e.id, name: e.name, version: e.version, opens: e.options ?? e.popup })),
+            extensions: core.extensions.list().map((e) => ({
+              id: e.id,
+              name: e.name,
+              version: e.version,
+              opens: e.options ?? e.popup,
+              held: core.extensions.heldUpdate(e.id),
+            })),
             extensionUpdates: core.config.extensionUpdates !== false,
             voiceModel: core.voice.modelReady(),
             passwords: {

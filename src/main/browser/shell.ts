@@ -14,6 +14,7 @@ import { parseSites, type SiteSettings } from '../../shared/sites';
 import { readJson } from '../store';
 import { parseApps, type WebApp } from '../../shared/apps';
 import { Extensions } from '../extensions';
+import { blockReason } from '../navigation';
 import { PRODUCT } from '../../shared/product';
 import type { Core } from './core';
 import { SCREENS_URL } from './core';
@@ -135,6 +136,7 @@ export function createShell(
       return core.page;
     },
     window: () => win,
+    allowed: (url) => !blockReason(url, core.navRules()),
     note: (line) => console.log(`[longboard] ${line}`),
   });
 

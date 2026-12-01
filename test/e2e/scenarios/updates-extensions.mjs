@@ -196,6 +196,31 @@ export default async function run() {
         ),
         true,
       );
+      // The fixture extension asks for no permissions: it gets no cookies, and is not told which pages are open.
+      check(
+        'an extension that did not ask for cookies cannot read them',
+        // The library turns a refusal into an empty answer.
+        await own.evaluate('chrome.cookies.getAll({}).then((c) => (Array.isArray(c) ? "read" : "refused"))'),
+        'refused',
+      );
+      check(
+        'nor is it told the addresses or titles of the pages open',
+        await own.evaluate(
+          'chrome.tabs.query({}).then((t) => [t.length > 0, t.some((x) => "url" in x || "title" in x)], () => "refused")',
+        ),
+        [true, false],
+      );
+      check(
+        'nor can it send a tab to an address the person could not open',
+        [
+          await own.evaluate(
+            'chrome.tabs.update({ url: "data:text/html,hello" }).then((t) => (t ? "opened" : "refused"))',
+          ),
+          // The tab still shows the extension's own page.
+          await own.evaluate('location.protocol').catch(() => 'gone'),
+        ],
+        ['refused', 'chrome-extension:'],
+      );
       await own.press('ArrowRight', 300);
       await own.press('ArrowRight', 300);
       check(

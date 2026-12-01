@@ -118,3 +118,98 @@ export function extensionName(manifest: unknown): string {
   const name = text(m['name'], 80);
   return /^__MSG_.+__$/.test(name) ? text(m['short_name'], 80).replace(/^__MSG_.+__$/, '') : name;
 }
+
+// What an extension may use of the interfaces the extension library gives
+// every extension. The library hands every one of them the cookie and tab
+// interfaces whatever its manifest says (seen in electron-chrome-extensions
+// 4.10: no permission is asked for), so these are Longboard's own rules,
+// as Chrome's are: what the person was told at install is what it gets.
+
+/** The permissions and site access a manifest asks for, optional ones included (the install prompt names those too). */
+function asked(manifest: unknown): { permissions: Set<string>; hosts: boolean } {
+  const m = manifest && typeof manifest === 'object' ? (manifest as Record<string, unknown>) : {};
+  const permissions = [...list(m['permissions']), ...list(m['optional_permissions'])];
+  const hosts =
+    list(m['host_permissions']).length > 0 ||
+    list(m['optional_host_permissions']).length > 0 ||
+    permissions.some((p) => p.includes('://') || p === '<all_urls>');
+  return { permissions: new Set(permissions), hosts };
+}
+
+/**
+ * The permission one of the library's interfaces needs, or null for one
+ * any extension may use. Cookies need "cookies"; frame-by-frame navigation
+ * needs "webNavigation". The tab interfaces are for every extension, but
+ * what they say about pages is not (seesPages).
+ */
+export function permissionFor(name: string): string | null {
+  if (name.startsWith('cookies.')) return 'cookies';
+  if (name.startsWith('webNavigation.')) return 'webNavigation';
+  return null;
+}
+
+/** True when an extension's manifest asks for `permission`. */
+export function mayUse(manifest: unknown, permission: string): boolean {
+  return asked(manifest).permissions.has(permission);
+}
+
+/** True when an extension may be told which pages are open: it asked for "tabs" or for access to sites. */
+export function seesPages(manifest: unknown): boolean {
+  const a = asked(manifest);
+  return a.permissions.has('tabs') || a.hosts;
+}
+
+/** Interfaces that only an extension's own pages and worker may call, never a script it puts into a website. */
+export function ownPagesOnly(name: string): boolean {
+  return /^(cookies|tabs|windows|webNavigation)\./.test(name);
+}
+
+/** What the tab and window interfaces say, with every page's address, title and icon taken out. */
+export function withoutPages(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutPages);
+  if (!value || typeof value !== 'object') return value;
+  const out: Record<string, unknown> = { ...(value as Record<string, unknown>) };
+  for (const key of ['url', 'pendingUrl', 'title', 'favIconUrl']) delete out[key];
+  if (Array.isArray(out['tabs'])) out['tabs'] = out['tabs'].map(withoutPages);
+  return out;
+}
+
+/** True when version `b` is later than version `a` (dotted numbers, as extensions use). */
+export function isNewer(a: string, b: string): boolean {
+  const x = a.split('.').map((n) => Number(n) || 0);
+  const y = b.split('.').map((n) => Number(n) || 0);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (y[i] ?? 0) - (x[i] ?? 0);
+    if (d !== 0) return d > 0;
+  }
+  return false;
+}
+
+/**
+ * The newer versions the store's update service says exist, from its
+ * answer (JSON after a ")]}'" line). Only well-formed ids and versions are
+ * kept; anything else in the answer is ignored. Never throws.
+ */
+export function updatesFromAnswer(text: string): { id: string; version: string }[] {
+  const body = text.startsWith(")]}'") ? text.slice(text.indexOf('\n') + 1) : text;
+  try {
+    const apps = (JSON.parse(body) as { response?: { app?: unknown } })?.response?.app;
+    if (!Array.isArray(apps)) return [];
+    const out: { id: string; version: string }[] = [];
+    for (const a of apps as Record<string, unknown>[]) {
+      const check = a?.['updatecheck'] as Record<string, unknown> | undefined;
+      const version = (check?.['manifest'] as Record<string, unknown> | undefined)?.['version'];
+      if (check?.['status'] !== 'ok' || !isExtensionId(a['appid']) || typeof version !== 'string') continue;
+      if (/^[0-9]{1,9}(\.[0-9]{1,9}){0,3}$/.test(version)) out.push({ id: a['appid'], version });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/** What a new version of an extension would be able to do that the one installed cannot, in the install prompt's words. */
+export function widerAbilities(installed: unknown, update: unknown): string[] {
+  const before = new Set(extensionFacts(installed).can);
+  return extensionFacts(update).can.filter((c) => !before.has(c) && c !== 'Nothing on the pages you open');
+}

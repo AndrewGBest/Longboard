@@ -5,6 +5,14 @@ import {
   extensionOfPage,
   isExtensionId,
   storeExtensionId,
+  permissionFor,
+  mayUse,
+  seesPages,
+  ownPagesOnly,
+  withoutPages,
+  isNewer,
+  updatesFromAnswer,
+  widerAbilities,
 } from '../src/shared/extensions';
 import { blockReason } from '../src/main/navigation';
 
@@ -101,5 +109,95 @@ describe("an extension's own pages", () => {
         onlySites: [],
       }),
     ).toBeNull();
+  });
+});
+
+describe("what an extension may use of the library's interfaces", () => {
+  const none = { manifest_version: 3, name: 'x', version: '1' };
+  const cookies = { ...none, permissions: ['cookies'] };
+  const tabs = { ...none, permissions: ['tabs'] };
+  const sites = { ...none, host_permissions: ['https://example.com/*'] };
+
+  it('cookies only for an extension that asked for them, and frames only with webNavigation', () => {
+    expect(permissionFor('cookies.getAll')).toBe('cookies');
+    expect(permissionFor('webNavigation.getAllFrames')).toBe('webNavigation');
+    expect(permissionFor('tabs.query')).toBeNull();
+    expect(mayUse(none, 'cookies')).toBe(false);
+    expect(mayUse(cookies, 'cookies')).toBe(true);
+    expect(mayUse({ ...none, optional_permissions: ['cookies'] }, 'cookies')).toBe(true);
+    expect(mayUse(null, 'cookies')).toBe(false);
+  });
+
+  it('which pages are open only for one that asked for tabs or for sites', () => {
+    expect(seesPages(none)).toBe(false);
+    expect(seesPages(cookies)).toBe(false);
+    expect(seesPages(tabs)).toBe(true);
+    expect(seesPages(sites)).toBe(true);
+    expect(seesPages({ ...none, permissions: ['<all_urls>'] })).toBe(true);
+  });
+
+  it("cookies, tabs, windows and frames are for the extension's own pages only", () => {
+    for (const n of ['cookies.getAll', 'tabs.query', 'tabs.update', 'windows.getAll', 'webNavigation.getFrame'])
+      expect(ownPagesOnly(n), n).toBe(true);
+    for (const n of ['runtime.sendMessage', 'contextMenus.create', 'notifications.create'])
+      expect(ownPagesOnly(n), n).toBe(false);
+  });
+
+  it('takes addresses, titles and icons out of tabs, windows and change notices', () => {
+    const tab = {
+      id: 3,
+      url: 'https://bank.example/',
+      pendingUrl: 'x',
+      title: 'My account',
+      favIconUrl: 'i',
+      active: true,
+    };
+    expect(withoutPages(tab)).toEqual({ id: 3, active: true });
+    expect(withoutPages([tab])).toEqual([{ id: 3, active: true }]);
+    expect(withoutPages({ id: 1, focused: true, tabs: [tab] })).toEqual({
+      id: 1,
+      focused: true,
+      tabs: [{ id: 3, active: true }],
+    });
+    expect(withoutPages(7)).toBe(7);
+    expect(withoutPages(undefined)).toBeUndefined();
+  });
+});
+
+describe('updates', () => {
+  it('compares versions number by number', () => {
+    expect(isNewer('1.2.3', '1.2.4')).toBe(true);
+    expect(isNewer('1.10', '1.9')).toBe(false);
+    expect(isNewer('2', '2.0.0.1')).toBe(true);
+    expect(isNewer('3.1', '3.1')).toBe(false);
+  });
+
+  it('reads the update service answer, keeping only well-formed ids and versions', () => {
+    const id = 'a'.repeat(32);
+    const answer = `)]}'\n${JSON.stringify({
+      response: {
+        app: [
+          { appid: id, updatecheck: { status: 'ok', manifest: { version: '1.4.0' } } },
+          { appid: 'b'.repeat(32), updatecheck: { status: 'noupdate' } },
+          { appid: 'not-an-id', updatecheck: { status: 'ok', manifest: { version: '1.0' } } },
+          { appid: 'c'.repeat(32), updatecheck: { status: 'ok', manifest: { version: '1; rm -rf' } } },
+        ],
+      },
+    })}`;
+    expect(updatesFromAnswer(answer)).toEqual([{ id, version: '1.4.0' }]);
+    expect(updatesFromAnswer('<html>')).toEqual([]);
+    expect(updatesFromAnswer(")]}'\n{}")).toEqual([]);
+  });
+
+  it('says what a newer version could do that the installed one cannot', () => {
+    const old = { manifest_version: 3, name: 'x', version: '1', host_permissions: ['https://a.example/*'] };
+    expect(widerAbilities(old, { ...old, version: '2' })).toEqual([]);
+    expect(widerAbilities(old, { ...old, version: '2', permissions: ['cookies'] })).toEqual([
+      'Read and change what sites have stored about you',
+    ]);
+    expect(widerAbilities(old, { ...old, version: '2', host_permissions: ['<all_urls>'] })).toEqual([
+      'Read and change every page you open',
+    ]);
+    expect(widerAbilities({ name: 'x' }, { name: 'x' })).toEqual([]);
   });
 });

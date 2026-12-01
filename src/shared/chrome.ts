@@ -127,7 +127,14 @@ export interface ChromeState {
     dataFolder: string;
     httpsOnly: boolean;
     /** The extensions installed; `opens` is the page of its own that can be shown, if it has one. */
-    extensions: Array<{ id: string; name: string; version: string; opens: string | null }>;
+    extensions: Array<{
+      id: string;
+      name: string;
+      version: string;
+      opens: string | null;
+      /** A newer version not taken because it would be able to do more: what it would add. */
+      held: { version: string; adds: string[] } | null;
+    }>;
     extensionUpdates: boolean;
     /** Whether the speech model has been fetched. */
     voiceModel: boolean;
