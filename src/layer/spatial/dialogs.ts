@@ -9,13 +9,22 @@ export const MENU_ENTRY =
   '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="radio"]';
 
 /**
- * True for a control whose only job is to shut what it is in: it is named
- * "close" or "dismiss", or shows nothing but a cross. English and the
- * symbols only; a pop-up in another language keeps the old behaviour.
+ * True for a control whose only job is to shut what it is in: its whole
+ * name is "close" or "dismiss", alone or with one word for the thing shut
+ * ("Close dialog"), or it shows nothing but a cross. A name that goes on
+ * ("Close account", "Dismiss all notifications") is something else, and
+ * Back presses what this says yes to. English and the symbols only.
  */
 export function isCloser(el: Element): boolean {
-  const name = (el.getAttribute('aria-label') ?? el.getAttribute('title') ?? el.textContent ?? '').trim();
-  return /^(close|dismiss)\b/i.test(name) || /^[x\u00d7\u2715\u2716\u2a2f]$/i.test(name);
+  const named = (attr: string): string | null => {
+    const v = el.getAttribute(attr)?.trim();
+    return v ? v : null;
+  };
+  const name = (named('aria-label') ?? named('title') ?? el.textContent ?? '').trim().replace(/\s+/g, ' ');
+  return (
+    /^(close|dismiss)( (dialog|window|this|panel|popup|pop-up|modal|overlay|message|banner|notice))?$/i.test(name) ||
+    /^[x\u00d7\u2715\u2716\u2a2f]$/i.test(name)
+  );
 }
 
 /**

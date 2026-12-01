@@ -471,6 +471,19 @@ describe('ways out of what a page has opened', () => {
       false,
       false,
     ]);
+    // A name that goes on is another action, and Back must never press it.
+    document.body.innerHTML =
+      '<button id="h">Close account</button><button id="i" aria-label="Close all tabs">.</button>' +
+      '<button id="j">Dismiss all notifications</button><button id="k" aria-label="Close dialog">.</button>' +
+      '<button id="l" aria-label="" title="Close">.</button><button id="m">  Close  </button>';
+    expect(['h', 'i', 'j', 'k', 'l', 'm'].map((id) => isCloser(document.getElementById(id)!))).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
   });
 
   it('goes into a pop-up at what it is for, not at its close button', () => {
