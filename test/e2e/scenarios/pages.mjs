@@ -217,9 +217,9 @@ export default async function run() {
     await press('ArrowRight', 900);
     await press('ArrowLeft', 900);
     check(
-      'after that left and right go straight to the player, and the highlight stays on the knob',
+      'a second such press marks the knob, and after that left and right go straight to the player',
       [await focused(), await evaluate('__s.slides'), await evaluate('__s.skips')],
-      ['knob', 1, 2],
+      ['knob', 2, 2],
     );
     await press('ArrowDown');
     check('down goes to the buttons', ['play', 'sound'].includes(await focused()), true);

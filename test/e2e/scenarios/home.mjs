@@ -190,6 +190,12 @@ export default async function run() {
       true,
     );
     await chrome.press('Escape', 400);
+    check(
+      'Back from About goes back to the menu it was opened from',
+      (await chrome.focused()) !== null && (await chrome.evaluate('!!document.getElementById("menu-about")')),
+      true,
+    );
+    await chrome.press('Escape', 400);
 
     // A link, then Back, then Back again from the first page.
     await page.evaluate('location.href = "/article.html"; 0');
