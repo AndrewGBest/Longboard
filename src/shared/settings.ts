@@ -109,7 +109,7 @@ export const LANGUAGE_CHOICES: readonly { code: string | null; name: string }[] 
 export const BUTTON_ACTIONS: readonly { action: string; words: string }[] = [
   { action: 'back', words: 'Back' },
   { action: 'menu', words: 'Menu' },
-  { action: 'pointer', words: 'Pointer on and off' },
+  { action: 'pointer', words: 'Pointer mode on and off' },
   { action: 'playPause', words: 'Play or pause' },
   { action: 'seekBack', words: 'Skip back' },
   { action: 'seekForward', words: 'Skip forward' },

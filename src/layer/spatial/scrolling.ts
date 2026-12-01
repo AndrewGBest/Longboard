@@ -1,7 +1,7 @@
 // The things on a page that scroll by themselves: a row that scrolls
 // sideways and its arrows, a pane or list that scrolls up and down, and the
 // page when it has turned its own scrolling off.
-import { composedParent } from './deep';
+import { composedParent, deepContains } from './deep';
 
 /**
  * The sideways-scrolling strip an element sits in, if any: the nearest
@@ -17,6 +17,11 @@ export function rowOf(el: Element, view: Window): Element | null {
     if (node.scrollWidth > node.clientWidth + 8 && view.getComputedStyle(node).overflowX !== 'visible') return node;
   }
   return null;
+}
+
+/** A control that says it cannot be used now: disabled, or marked so for assistive technology. */
+function isOff(control: Element): boolean {
+  return (control as HTMLButtonElement).disabled === true || control.getAttribute('aria-disabled') === 'true';
 }
 
 /**
@@ -38,7 +43,7 @@ export function edgeControl(
       try {
         for (const control of node.querySelectorAll(sel)) {
           const r = control.getBoundingClientRect();
-          if (r.width < 4 || r.height < 4 || (control as HTMLButtonElement).disabled) continue;
+          if (r.width < 4 || r.height < 4 || isOff(control)) continue;
           return node.getBoundingClientRect().height > maxHeight ? null : { control, container: node };
         }
       } catch {
@@ -66,8 +71,10 @@ export function rowArrow(row: Element, dir: 'left' | 'right', view: Window): Ele
     if (holder.getBoundingClientRect().height > view.innerHeight * 1.2) break;
     for (const control of holder.querySelectorAll('button, [role="button"]')) {
       const r = control.getBoundingClientRect();
-      if (r.width < 4 || r.height < 4 || r.width > box.width / 4 || (control as HTMLButtonElement).disabled) continue;
+      if (r.width < 4 || r.height < 4 || r.width > box.width / 4 || isOff(control)) continue;
       if (r.bottom <= box.top || r.top >= box.bottom) continue;
+      // A card's own button (add to list, like) is not the row's arrow, even on the last card cut off.
+      if (deepContains(row, control) && control.parentElement?.closest('a[href], [role="link"], li, article')) continue;
       const middle = (r.left + r.right) / 2;
       const gap = dir === 'right' ? box.right - middle : middle - box.left;
       if (gap > margin || gap < -margin || Math.abs(gap) >= bestGap) continue;

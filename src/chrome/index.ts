@@ -34,7 +34,8 @@ ipcRenderer.on('longboard:chrome-state', (_event, next: ChromeState) => {
   // Settings opens on its first page each time; coming back from choosing a PIN it is where it was.
   if (next.panel !== 'settings' && next.panel !== 'pin') ui.settingsPage = 'main';
   if (next.panel !== 'pin' || ui.state?.panel !== 'pin') ui.pinDigits = '';
-  if (next.panel !== 'settings') ui.confirming = null;
+  // A "press again" lasts as long as its panel is open.
+  if (next.panel !== ui.state?.panel) ui.confirming = null;
   // The "add as an app" panel starts from the page's own name each time it opens.
   if (next.panel === 'addApp' && ui.state?.panel !== 'addApp')
     ui.draft = { name: next.page?.title || next.page?.site || '', ownSession: false, launcher: true };

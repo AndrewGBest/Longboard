@@ -57,6 +57,12 @@ const CODE_CHECKS = [
   [3, /Cobalt\/|Starboard\//, 'names the TV engine outside the one module that may'],
   // Rule 3: what a view says it is, is decided in one module (IDENTITY_MODULE above).
   [3, /setUserAgent\(|userAgent:\s|User-Agent/, 'sets a user agent outside the one module that may'],
+  // Rule 3: the other ways of saying what a browser is. None is used anywhere; the identity module sets only the user agent.
+  [
+    3,
+    /setUserAgentOverride|userAgentMetadata|Sec-CH-UA|defineProperty\(\s*navigator|navigator\.__defineGetter__/i,
+    "changes what the browser says it is by a way other than the identity module's user agent",
+  ],
   // Rule 5: blocking refuses requests; it never skips advertising inside a stream.
   [5, /skipAd|sponsorblock/i, 'skips advertising inside a video'],
   // Rule 12
@@ -64,7 +70,7 @@ const CODE_CHECKS = [
   // Rule 13
   [
     13,
-    /contextIsolation:\s*false|sandbox:\s*false|nodeIntegration:\s*true|webSecurity:\s*false|exposeInMainWorld|allowRunningInsecureContent|certificate-error|setCertificateVerifyProc|ignore-certificate-errors/,
+    /contextIsolation:\s*false|sandbox:\s*false|nodeIntegration:\s*true|webSecurity:\s*false|exposeInMainWorld|allowRunningInsecureContent|certificate-error|setCertificateVerifyProc|ignore-certificate-errors|appendSwitch\(\s*['"]no-sandbox/,
     'weakens the shell sandbox',
   ],
 ];

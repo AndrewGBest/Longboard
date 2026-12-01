@@ -134,8 +134,11 @@ necessary, not sufficient.
 | `src/main/` | Shell: starting up, sessions, profile store, ad blocking, updates |
 | `src/main/browser/` | The window and everything in it, one subject per file (ARCHITECTURE.md 2.1) |
 | `src/preload/` | Boots the layer in the isolated world |
-| `src/layer/` | Navigation engine, profile interpreter, generic mode, pointer, player |
-| `src/chrome/` | Home, menu, on-screen keyboard, profile editor |
+| `src/layer/` | Navigation engine, profile interpreter, generic mode, pointer, player, on-screen keyboard |
+| `src/chrome/` | Longboard's own screens: Home, menu, Settings, the profile editor's panels |
+| `src/phone/` | The page a phone opens for typing from a phone |
+| `src/voice/` | The page that hears speech, in a view of its own |
+| `src/extension/` | What extensions' own pages and workers are given |
 | `src/platform/` | Per-OS code |
 | `src/shared/` | Types and the profile schema |
 | `profiles/` | Built-in profiles and the template |

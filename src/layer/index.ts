@@ -47,7 +47,7 @@ export function startLayer(deps: LayerDeps): Layer {
 
   /** What the shell has said: this view is the one in front, or is behind another. */
   let toldFront: boolean | undefined;
-  const stopPads = startPolling(
+  startPolling(
     core.view,
     core.mode,
     core.dispatch,
@@ -75,7 +75,9 @@ export function startLayer(deps: LayerDeps): Layer {
   // Tell the shell when video is playing so it can hold off the screensaver.
   let lastPlaying = false;
   let lastAwayAt = 0;
-  const playbackTimer = core.view.setInterval(() => {
+  /** What carries the player mark now. */
+  let marked: Element | null = null;
+  core.view.setInterval(() => {
     // Minimised or behind another window: nothing to look after. Playback
     // was paused on the way out, and the shell must hear that it stopped.
     if (core.doc.hidden) {
@@ -88,8 +90,14 @@ export function startLayer(deps: LayerDeps): Layer {
     const v = core.mainVideo();
     const playing = !!v && !v.paused && !v.ended;
     if (v && core.inPlayer() && !core.pointerOn) core.watchNativeVideo();
-    // Mark the player so the stylesheet can hide controls the site has disabled.
-    if (v && core.inPlayer()) playerScope(v, core.playerRoots).setAttribute('data-longboard-player', '');
+    // Mark the player so the stylesheet can hide controls the site has
+    // disabled, and take the mark off again when the video is left: without
+    // a profile the player can be the whole of a page made of one app, and
+    // its disabled buttons (a form's Submit) must come back.
+    const scope = v && core.inPlayer() ? playerScope(v, core.playerRoots) : null;
+    if (marked && marked !== scope) marked.removeAttribute('data-longboard-player');
+    if (scope && scope !== marked) scope.setAttribute('data-longboard-player', '');
+    marked = scope;
     // Focus left over from the page behind must not carry into the player, and
     // the ring must not sit on the picture unless the user is on a control.
     // (onPlayerControl drops focus that is outside the player. Focus on a
@@ -103,11 +111,10 @@ export function startLayer(deps: LayerDeps): Layer {
     }
   }, 2000);
 
-  const stopGuard = core.options.automation
-    ? installPurchaseGuard(core.doc, core.rules.selectors.purchaseControls, () =>
-        core.overlay.toast('Blocked: automation mode never activates purchase or sign-up controls'),
-      )
-    : (): void => undefined;
+  if (core.options.automation)
+    installPurchaseGuard(core.doc, core.rules.selectors.purchaseControls, () =>
+      core.overlay.toast('Blocked: automation mode never activates purchase or sign-up controls'),
+    );
 
   return {
     dispatch: core.dispatch,
@@ -239,26 +246,5 @@ export function startLayer(deps: LayerDeps): Layer {
     candidates: () => core.nav.candidates(),
     focusFirstIn: (container) => core.nav.focusFirstIn(container),
     focus: (el) => core.nav.focus(el),
-    stop: () => {
-      core.view.removeEventListener('keydown', core.onKey, true);
-      core.view.removeEventListener('blur', core.reclaim);
-      core.doc.removeEventListener('focusin', core.onFocusIn, true);
-      core.view.removeEventListener('mousemove', core.onPointer);
-      core.view.removeEventListener('mousedown', core.onMouseDown, true);
-      core.view.clearInterval(playbackTimer);
-      core.view.clearInterval(core.searchPoll);
-      core.view.clearInterval(core.controlsTimer);
-      core.view.clearInterval(core.keepAlive);
-      core.view.clearInterval(core.reclaimTimer);
-      core.view.clearTimeout(core.refocusTimer);
-      core.view.clearTimeout(core.followTimer);
-      core.view.clearInterval(core.coverTimer);
-      core.view.clearTimeout(core.dialogTimer);
-      core.view.clearTimeout(core.hoverTimer);
-      core.view.clearTimeout(core.edgeTimer);
-      core.view.clearTimeout(core.scrollTimer);
-      stopPads();
-      stopGuard();
-    },
   };
 }

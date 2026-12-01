@@ -50,6 +50,12 @@ export interface MovingPart {
   scrollTimer: number | undefined;
   /** Counts presses of Up at the top of a page: the second opens the menu. */
   topEdge: TopEdge;
+  /**
+   * Up had nowhere to go at the top of a website. The second such press
+   * opens the menu; the first says so, the first three times only.
+   * Says which it was.
+   */
+  upAtTop: (at: number) => 'hint' | 'menu' | 'wait';
   /** An arrow on a page being browsed: moves the highlight, or failing that scrolls, turns a carousel or leaves the frame. */
   moveInPage: (dir: Direction) => void;
   /**
@@ -133,6 +139,16 @@ export function createMoving(
   let turning: { row: Element; until: number } | null = null;
   const TURN_MOST_MS = 1500;
   const topEdge = new TopEdge();
+  let hintsShown = 0;
+  const upAtTop = (at: number): 'hint' | 'menu' | 'wait' => {
+    const edge = topEdge.up(at);
+    if (edge === 'menu') core.send({ kind: 'menu' });
+    else if (edge === 'hint' && hintsShown < 3) {
+      hintsShown += 1;
+      core.overlay.toast('Press Up again for the menu');
+    }
+    return edge;
+  };
   const moveInPage = (dir: Direction): void => {
     // A slider takes left and right itself, as the keys they are.
     const slider = core.nav.focused;
@@ -299,12 +315,7 @@ export function createMoving(
       // Up at the very top of a website: pressed again, it opens the menu,
       // which a remote may have no key for. Not on Longboard's own screens.
       if (dir === 'up' && !core.hooks) {
-        const edge = topEdge.up(Date.now());
-        if (edge === 'menu') {
-          core.send({ kind: 'menu' });
-          return;
-        }
-        if (edge === 'hint') core.overlay.toast('Press Up again for the menu');
+        if (upAtTop(Date.now()) === 'menu') return;
       }
       // Nowhere to go: say so, rather than seeming not to have heard the key.
       if (from) core.overlay.feedback(dir);
@@ -367,6 +378,7 @@ export function createMoving(
     hoverIfStillCollapsed,
     opensMenuFirst,
     topEdge,
+    upAtTop,
     moveInPage,
     onPlayerControl,
   };

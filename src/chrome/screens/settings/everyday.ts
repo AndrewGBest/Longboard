@@ -53,7 +53,9 @@ export function displayPage(st: Settings): Node[] {
     el('h2', { text: 'Size of every site' }),
     el('div', { cls: 'pair' }, [
       button('set-size-down', 'Smaller', set('pageSize', step(-1)), at === 0),
-      button('set-size-reset', `${Math.round(st.pageSize * 100)}%`, set('pageSize', null)),
+      Object.assign(button('set-size-reset', `${Math.round(st.pageSize * 100)}%`, set('pageSize', null)), {
+        ariaLabel: `Usual size (now ${Math.round(st.pageSize * 100)}%)`,
+      }),
       button('set-size-up', 'Bigger', set('pageSize', step(1)), at === PAGE_SIZES.length - 1),
     ]),
     note('Each site can also be made bigger or smaller from the menu.'),

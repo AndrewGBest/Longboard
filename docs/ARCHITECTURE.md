@@ -1,7 +1,7 @@
 # Longboard: architecture
 
-Labels as in DESIGN.md. Sections 2 to 5, 8 and 10 describe what is built
-(roadmap phases 0 to 3); sections 6 and 7 are still design. `docs/STATUS.md`
+Labels as in DESIGN.md. The sections describe what is built (ad blocking in
+section 6 and app entries in section 7 included, since 0.2). `docs/STATUS.md`
 says what has been checked and how.
 
 ## 1. Shape
@@ -47,7 +47,10 @@ Carried over from Tropic Video and kept:
 - the user agent is Chromium's own, without the toolkit's tokens and with
   `Longboard/<version>` at the end; for a site
   whose profile says `view.device: "tv"` Longboard instead says the engine
-  TV apps run on, with itself as the device (`src/main/useragent.ts`, Hard rule 3).
+  TV apps run on, with itself as the device, and for one whose profile says
+  `"tv-browser"` it adds the plain words for a television with a browser
+  (`src/main/useragent.ts`, Hard rule 3). Only a reviewed profile (catalogue
+  or built in) may choose either.
 
 These match Electron's own security checklist [Sourced: Electron].
 
@@ -65,8 +68,9 @@ domains. Longboard loads anything, so the allowlist is replaced by:
 - `file:` and other local schemes blocked in the page view;
 - pop-ups open in the same view;
 - certificate errors cannot be clicked through;
-- a commitment to ship each new ECS stable release promptly, checked by a
-  scheduled job. This is the main ongoing cost of being a browser.
+- a commitment to ship each new ECS stable release promptly. Nothing checks
+  for one automatically (Dependabot leaves the engine out); it is looked for
+  by hand. This is the main ongoing cost of being a browser.
 
 Longboard has no Safe Browsing service, and may not use Google's (its
 terms forbid a key in open-source code). In its place, from 0.3.29: three
@@ -184,8 +188,8 @@ keyboard as drawn).
 
 ## 4. Chrome views
 
-Home, the menu, the on-screen keyboard and the profile editor are Longboard's
-own page, served from an address of Longboard's own (`longboard://screens/`,
+Home, the menu, Settings and the profile editor's panels are Longboard's
+own page (the on-screen keyboard is drawn by the layer, inside each page), served from an address of Longboard's own (`longboard://screens/`,
 answered only in that view's session) in a separate view from the website.
 They use the same navigation engine, so Longboard's own interface is the first
 and best-tested user of it.
@@ -270,10 +274,12 @@ layer.
 
 ## 8. Portability **[Decision, 2026-11-18]**
 
-Linux x86_64 only at first, built so other systems can follow:
+Linux only, on Intel/AMD and ARM (CI builds and tests both), built so other
+systems can follow:
 
-- everything OS-specific sits behind `src/platform/` (paths, launcher
-  entries, power management, packaging hooks);
+- most OS-specific code sits behind `src/platform/` (paths, launcher
+  entries, packaging hooks); keeping the screen awake and two checks for the
+  desktop's on-screen keyboard are still in `src/main/browser/`;
 - no Linux-only assumptions in the layer or the chrome views;
 - packaging config kept per target;
 - CI builds one target now; the matrix is where others get added.
@@ -288,8 +294,11 @@ Whether protected video actually plays on each is unverified.
 | `src/main/` | Shell: starting up, sessions, the profile store, ad blocking, updates |
 | `src/main/browser/` | The window and everything in it, in parts (section 2.1) |
 | `src/preload/` | Boots the layer in the isolated world |
-| `src/layer/` | Navigation engine, profile interpreter, generic mode, pointer, player |
-| `src/chrome/` | Home, menu, keyboard, editor |
+| `src/layer/` | Navigation engine, profile interpreter, generic mode, pointer, player, on-screen keyboard |
+| `src/chrome/` | Longboard's own screens: Home, menu, Settings, the profile editor's panels |
+| `src/phone/` | The page a phone opens for typing from a phone |
+| `src/voice/` | The page that hears speech, in a view of its own |
+| `src/extension/` | What extensions' own pages and workers are given |
 | `src/platform/` | Per-OS code |
 | `src/shared/` | Types and the profile schema |
 | `profiles/` | Built-in profiles and the template |
@@ -305,8 +314,9 @@ Whether protected video actually plays on each is unverified.
   grid of cards, a long article, a form, a video page, a page with pop-ups.
 - **End to end:** the real app driven over the DevTools protocol against the
   fixtures, as Tropic Video does now.
-- **Generic mode scorecard:** a fixed list of real public sites tried by
-  hand each release, with what worked recorded in STATUS.md. Generic mode is
+- **Generic mode scorecard:** a fixed list of real public sites, tried by
+  script (`npm run scorecard`), with results in `docs/SCORECARD.md`. It is
+  not run for every release; SCORECARD.md says when it last was. Generic mode is
   the part most likely to disappoint, so it gets measured.
 
 ## Sources

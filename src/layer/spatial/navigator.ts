@@ -144,8 +144,18 @@ function covers(outer: Rect, inner: Rect): boolean {
 const BACKDROP_SHARE = 0.4;
 
 /** The box of `el` as a person sees it (box.ts), which is what moves are scored on. */
+/**
+ * Boxes measured during one move, so that a box asked for again in the same
+ * move is not measured again (each measurement reads the element's style).
+ * Emptied whenever something scrolls during the move.
+ */
+let measured: Map<Element, Rect> | null = null;
 function toRect(el: Element): Rect {
-  return boxOf(el);
+  const known = measured?.get(el);
+  if (known) return known;
+  const box = boxOf(el);
+  measured?.set(el, box);
+  return box;
 }
 
 /** Where a page's footer is, by its own markup. A held Down stops short of it. */
@@ -448,8 +458,9 @@ export class SpatialNavigator {
       const r = el.getBoundingClientRect();
       // Not yet near the screen: looked at when it is.
       if (r.bottom < above || r.top > below) continue;
-      this.looked.add(el);
+      // Too small to look at yet (a card still loading): left for a later look.
       if (r.width < 10 || r.height < 10) continue;
+      this.looked.add(el);
       // Inside a real control it is that control's cursor.
       if (deepClosest(el, known)) continue;
       fresh.push(el);
@@ -682,12 +693,18 @@ export class SpatialNavigator {
     // What came up only because the highlight rested here, and closed when
     // the highlight stepped into it, is passed over.
     const few = this.withoutFleeting(near);
-    const moved =
-      this.besideSlider(dir, near) ??
-      (few ? this.step(dir, few) : null) ??
-      this.step(dir, near) ??
-      this.step(dir, this.candidates()) ??
-      false;
+    measured = new Map();
+    let moved: boolean;
+    try {
+      moved =
+        this.besideSlider(dir, near) ??
+        (few ? this.step(dir, few) : null) ??
+        this.step(dir, near) ??
+        this.step(dir, this.candidates()) ??
+        false;
+    } finally {
+      measured = null;
+    }
     const now = this.focused;
     if (now && now !== before) {
       this.arrival = before && beforeBox ? { from: before, fromBox: beforeBox, known: this.knownHere } : null;
@@ -722,6 +739,11 @@ export class SpatialNavigator {
    * on screen, the highlight goes back to that (or to what now stands in its
    * place), and what it opened is remembered as fleeting. Says whether it did.
    */
+  /** True when comeBack might do something: cheap, so the candidates need not be gathered for nothing. */
+  mightComeBack(): boolean {
+    return this.arrival !== null && this.lostBox() !== null;
+  }
+
   comeBack(all: readonly Element[], given?: Element): boolean {
     const view = this.doc.defaultView;
     const a = this.arrival;
@@ -799,6 +821,7 @@ export class SpatialNavigator {
       if (view && view.scrollY > view.innerHeight / 2) {
         if (!this.focusFirstOnScreen(false) && (dir === 'up' || dir === 'down')) {
           view.scrollBy({ top: (dir === 'down' ? 0.8 : -0.8) * view.innerHeight, behavior: 'instant' });
+          measured?.clear();
         }
         return true;
       }
@@ -897,12 +920,22 @@ export class SpatialNavigator {
       const peers = others.filter((el) => deepContains(popup.menu, el));
       if (pickNext(toRect(from), peers.map(toRect), dir) !== -1) others = peers;
       else if (dir === 'up' && others.includes(popup.trigger)) return this.focus(popup.trigger);
-      else return true;
+      // Nowhere in the menu that way: nothing happens (the ring says so), and nothing beneath is reached.
+      else return false;
     }
     if ((dir === 'up' || dir === 'down') && from.matches(MENU_ENTRY)) {
+      // Within the list the entry says it belongs to. Without one, only a
+      // menu's entries keep together: radio buttons or options of one group
+      // with no list round them do not, or Down from the last of one group
+      // jumped over the fields and buttons to the first of the next.
+      const group = from.closest('[role="menu"], [role="menubar"], [role="listbox"], [role="radiogroup"]');
       const home = from.getRootNode();
-      const peers = others.filter((el) => el.getRootNode() === home && el.matches(MENU_ENTRY));
-      if (pickNext(toRect(from), peers.map(toRect), dir) !== -1) others = peers;
+      const peers = group
+        ? others.filter((el) => deepContains(group, el) && el.matches(MENU_ENTRY))
+        : from.matches('[role^="menuitem"]')
+          ? others.filter((el) => el.getRootNode() === home && el.matches('[role^="menuitem"]'))
+          : [];
+      if (peers.length && pickNext(toRect(from), peers.map(toRect), dir) !== -1) others = peers;
     }
     // A group a profile names: movement along it stays in it while it has a
     // member that way, and a row's end is its end (left and right never leave
@@ -1048,6 +1081,7 @@ export class SpatialNavigator {
       }
       if (pane && !deepContains(pane, target) && !firstTime) {
         pane.scrollBy({ top: (dir === 'down' ? 0.8 : -0.8) * pane.clientHeight, behavior: 'instant' });
+        measured?.clear();
         const inside = this.candidates(true).filter(
           (el) => el !== from && deepContains(pane, el) && shownIn(el, pane, view) >= 0.99,
         );

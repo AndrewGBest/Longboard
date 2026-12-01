@@ -83,6 +83,12 @@ export function render(): void {
     // The layer keeps the highlight inside an open modal dialog.
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
+    // Named by its heading, so a screen reader says which panel opened.
+    const title = panel.querySelector('h1');
+    if (title) {
+      title.id ||= 'panel-title';
+      panel.setAttribute('aria-labelledby', title.id);
+    }
     parts.push(panel);
   }
   drawnPanel = s.panel;

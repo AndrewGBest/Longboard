@@ -154,7 +154,7 @@ export default async function run() {
         ),
         await chrome.focused(),
       ],
-      [true, '110%', 'menu-zoom-in'],
+      [true, 'Usual size (now 110%)', 'menu-zoom-in'],
     );
     check('the choice is saved for the site', JSON.parse(readFileSync(join(app.userData, 'sites.json'), 'utf8')), {
       '127.0.0.1': { zoom: 1.1 },
@@ -169,7 +169,7 @@ export default async function run() {
           '(document.getElementById("menu-zoom-reset")?.ariaLabel ?? document.getElementById("menu-zoom-reset")?.textContent)',
         ),
       ],
-      [widthBefore, '100%'],
+      [widthBefore, 'Usual size (now 100%)'],
     );
     await chrome.press('Escape', 400);
     check(
@@ -270,7 +270,21 @@ export default async function run() {
       ),
       'Remove 127.0.0.1 from Home',
     );
-    for (let i = 0; i < 6 && (await chrome.focused()) !== 'menu-remove-tile'; i++) await chrome.press('ArrowDown');
+    check(
+      'taking a tile off Home is not where the highlight starts',
+      (await chrome.focused()) !== 'menu-remove-tile',
+      true,
+    );
+    for (let i = 0; i < 30 && (await chrome.focused()) !== 'menu-remove-tile'; i++) await chrome.press('ArrowDown');
+    await chrome.press('Enter', 500);
+    check(
+      'and asks for a second press',
+      [
+        await chrome.evaluate('document.getElementById("menu-remove-tile")?.textContent ?? ""'),
+        await chrome.evaluate('document.querySelectorAll("#tiles .tile").length'),
+      ],
+      ['Press again to remove 127.0.0.1', 1],
+    );
     await chrome.press('Enter', 500);
     check(
       'removing it takes the tile, the saved entry and the icon away',

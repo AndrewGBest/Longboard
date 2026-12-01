@@ -136,6 +136,8 @@ export function createFrames(core: LayerCore): Omit<FramesPart, 'frameInside' | 
       });
     }
   };
+  /** The wait after scrolling past a frame, before the highlight takes up what came into view. Its own, not the moving part's. */
+  let frameScrollTimer: number | undefined;
   const frameExit = (how: Direction | 'back'): void => {
     const el =
       core.frameInside ?? (core.doc.activeElement instanceof HTMLIFrameElement ? core.doc.activeElement : null);
@@ -161,9 +163,7 @@ export function createFrames(core: LayerCore): Omit<FramesPart, 'frameInside' | 
     // advertisement's frame: the highlight went back into the frame each
     // time, and the menu could not be had without a key for it.)
     if (how === 'up' && !core.hooks && core.view.scrollY <= 0) {
-      const edge = core.topEdge.up(Date.now());
-      if (edge === 'menu') core.send({ kind: 'menu' });
-      else if (edge === 'hint') core.overlay.toast('Press Up again for the menu');
+      core.upAtTop(Date.now());
       return;
     }
     // A frame as big as the screen with the rest of the page out of sight
@@ -174,8 +174,8 @@ export function createFrames(core: LayerCore): Omit<FramesPart, 'frameInside' | 
     if (!core.hooks && (how === 'up' || how === 'down')) {
       const scrolled = scrollBy(core.doc, el, how, false, core.pinnedLayer());
       if (scrolled) {
-        core.view.clearTimeout(core.scrollTimer);
-        core.scrollTimer = core.view.setTimeout(() => {
+        core.view.clearTimeout(frameScrollTimer);
+        frameScrollTimer = core.view.setTimeout(() => {
           const f = core.nav.focused;
           if (!f || core.nav.focusIsOffScreen() || !deepContains(scrolled, f)) core.nav.focusOnScreen(how, scrolled);
         }, 350);

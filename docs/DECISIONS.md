@@ -3,6 +3,169 @@
 Newest first. Each entry says who decided and why, so a later session does not
 re-argue it without new information.
 
+## Index
+
+Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
+
+- [2026-12-01: the review's findings on screens, navigation, tests and the repository](#2026-12-01-the-reviews-findings-on-screens-navigation-tests-and-the-repository)
+- [2026-12-01: the review's smaller security and rule findings](#2026-12-01-the-reviews-smaller-security-and-rule-findings)
+- [2026-12-01: a new version is installed only when its build record holds](#2026-12-01-a-new-version-is-installed-only-when-its-build-record-holds)
+- [2026-12-01: outlines from a signed-in session may be committed once checked (rule 10)](#2026-12-01-outlines-from-a-signed-in-session-may-be-committed-once-checked-rule-10)
+- [2026-12-01: the Rogers test of 2026-11-23 was run with rules 2 and 3 waived by Andrew](#2026-12-01-the-rogers-test-of-2026-11-23-was-run-with-rules-2-and-3-waived-by-andrew)
+- [2026-12-01: what an extension may do is what its manifest asked for; updates go through Longboard's own checks](#2026-12-01-what-an-extension-may-do-is-what-its-manifest-asked-for-updates-go-through-longboards-own-checks)
+- [2026-11-29, later: fast forward and rewind from a remote; what Back and the highlight do with things a page opens](#2026-11-29-later-fast-forward-and-rewind-from-a-remote-what-back-and-the-highlight-do-with-things-a-page-opens)
+- [2026-11-29: a row that cannot be scrolled is turned by its own arrow, found without a profile](#2026-11-29-a-row-that-cannot-be-scrolled-is-turned-by-its-own-arrow-found-without-a-profile)
+- [2026-11-26: Longboard's own entry shows Home when it is already running](#2026-11-26-longboards-own-entry-shows-home-when-it-is-already-running)
+- [2026-11-25: in an app made for TVs, every Back is the app's own](#2026-11-25-in-an-app-made-for-tvs-every-back-is-the-apps-own)
+- [2026-11-24: a warning before sites on public lists of harmful sites](#2026-11-24-a-warning-before-sites-on-public-lists-of-harmful-sites)
+- [2026-11-24: tabs are kept for the next start](#2026-11-24-tabs-are-kept-for-the-next-start)
+- [2026-11-24: the package's fuses, and testing the package itself](#2026-11-24-the-packages-fuses-and-testing-the-package-itself)
+- [2026-11-24: how the project is kept: tools, GitHub settings, and the shape of the code](#2026-11-24-how-the-project-is-kept-tools-github-settings-and-the-shape-of-the-code)
+- [2026-11-23, evening: the second use of rule 3's exception, a larger layout for browsers on TVs](#2026-11-23-evening-the-second-use-of-rule-3s-exception-a-larger-layout-for-browsers-on-tvs)
+- [2026-11-23: the front page, the website, and a second TV layout found but not built](#2026-11-23-the-front-page-the-website-and-a-second-tv-layout-found-but-not-built)
+- [2026-11-23: a big player in a long page is a stop on the way, not the whole page](#2026-11-23-a-big-player-in-a-long-page-is-a-stop-on-the-way-not-the-whole-page)
+- [2026-11-23: an idle pointer has left; a new site is covered; a notice's X comes first](#2026-11-23-an-idle-pointer-has-left-a-new-site-is-covered-a-notices-x-comes-first)
+- [2026-11-23: Back out of an empty search box tells the site Escape](#2026-11-23-back-out-of-an-empty-search-box-tells-the-site-escape)
+- [2026-11-23: where it is measured to be better, Longboard may say it is another browser (Andrew)](#2026-11-23-where-it-is-measured-to-be-better-longboard-may-say-it-is-another-browser-andrew)
+- [2026-11-23: Longboard says no to picture sizes and frame rates it cannot play](#2026-11-23-longboard-says-no-to-picture-sizes-and-frame-rates-it-cannot-play)
+- [2026-11-23: the TV statement also says the chip and the year](#2026-11-23-the-tv-statement-also-says-the-chip-and-the-year)
+- [2026-11-23: a key reaching the page behind the menu is passed to the menu](#2026-11-23-a-key-reaching-the-page-behind-the-menu-is-passed-to-the-menu)
+- [2026-11-23: a player in a frame is watched full screen and driven by the remote](#2026-11-23-a-player-in-a-frame-is-watched-full-screen-and-driven-by-the-remote)
+- [2026-11-22: Longboard corrects the engine's answer about AC-3 sound; the name omission is withdrawn](#2026-11-22-longboard-corrects-the-engines-answer-about-ac-3-sound-the-name-omission-is-withdrawn)
+- [2026-11-22: a profile may ask for Longboard's name to be left out (withdrawn the same day)](#2026-11-22-a-profile-may-ask-for-longboards-name-to-be-left-out-withdrawn-the-same-day)
+- [2026-11-22: cursor keys on the keyboard; where Up lands in a player](#2026-11-22-cursor-keys-on-the-keyboard-where-up-lands-in-a-player)
+- [2026-11-22: a thin slider is a target](#2026-11-22-a-thin-slider-is-a-target)
+- [2026-11-21: the Flatpak may write to the desktop's app list folder](#2026-11-21-the-flatpak-may-write-to-the-desktops-app-list-folder)
+- [2026-11-21: handing a Steam library back to the program that asked](#2026-11-21-handing-a-steam-library-back-to-the-program-that-asked)
+- [2026-11-21: Longboard says its own name to every site](#2026-11-21-longboard-says-its-own-name-to-every-site)
+- [2026-11-21: with such a profile, the site is never opened in its ordinary form](#2026-11-21-with-such-a-profile-the-site-is-never-opened-in-its-ordinary-form)
+- [2026-11-21: a site's front page opens at its interface for TVs](#2026-11-21-a-sites-front-page-opens-at-its-interface-for-tvs)
+- [2026-11-21: Longboard may say it is a TV, to a site whose profile asks](#2026-11-21-longboard-may-say-it-is-a-tv-to-a-site-whose-profile-asks)
+- [2026-11-21: what the highlight does when the page takes its place away](#2026-11-21-what-the-highlight-does-when-the-page-takes-its-place-away)
+- [2026-11-21: the highlight goes inside frames](#2026-11-21-the-highlight-goes-inside-frames)
+- [2026-11-21: a page of offers may be looked at by a scripted run](#2026-11-21-a-page-of-offers-may-be-looked-at-by-a-scripted-run)
+- [2026-11-21: notices pinned to the screen, and typing into a frame](#2026-11-21-notices-pinned-to-the-screen-and-typing-into-a-frame)
+- [2026-11-20: signing in for the survey is done by a person, in a window no script can see](#2026-11-20-signing-in-for-the-survey-is-done-by-a-person-in-a-window-no-script-can-see)
+- [2026-11-20: three more general rules, no profile](#2026-11-20-three-more-general-rules-no-profile)
+- [2026-11-20: adult sites are tested like any others](#2026-11-20-adult-sites-are-tested-like-any-others)
+- [2026-11-20: what a survey of 63 sites found, and what was changed](#2026-11-20-what-a-survey-of-63-sites-found-and-what-was-changed)
+- [2026-11-19: suggestions under a search field, and a top bar that never ran out](#2026-11-19-suggestions-under-a-search-field-and-a-top-bar-that-never-ran-out)
+- [2026-11-19: Android TV is a second shell, on GeckoView](#2026-11-19-android-tv-is-a-second-shell-on-geckoview)
+- [2026-11-19: six buttons must be enough to reach the menu](#2026-11-19-six-buttons-must-be-enough-to-reach-the-menu)
+- [2026-11-19: the Tab order is a referee, not the way to move](#2026-11-19-the-tab-order-is-a-referee-not-the-way-to-move)
+- [2026-11-19: search results in generic mode, and no profile for Google](#2026-11-19-search-results-in-generic-mode-and-no-profile-for-google)
+- [2026-11-19: 64-bit ARM (Andrew: "get to work on arm support")](#2026-11-19-64-bit-arm-andrew-get-to-work-on-arm-support)
+- [2026-11-19: extensions gone over (Andrew: "spend time on it"), and the store's terms ("check it")](#2026-11-19-extensions-gone-over-andrew-spend-time-on-it-and-the-stores-terms-check-it)
+- [2026-11-19: speaking to Longboard (Andrew: "build both")](#2026-11-19-speaking-to-longboard-andrew-build-both)
+- [2026-11-19: typing from a phone (Andrew: "build both", of phone and voice)](#2026-11-19-typing-from-a-phone-andrew-build-both-of-phone-and-voice)
+- [2026-11-19: search suggestions (Andrew: "build and ship off")](#2026-11-19-search-suggestions-andrew-build-and-ship-off)
+- [2026-11-19: saved passwords (Andrew: "yes")](#2026-11-19-saved-passwords-andrew-yes)
+- [2026-11-19: Andrew answers the nine open decisions](#2026-11-19-andrew-answers-the-nine-open-decisions)
+- [2026-11-19: the design gone over against the major browsers](#2026-11-19-the-design-gone-over-against-the-major-browsers)
+- [2026-11-19: a release to test updates; extensions from the Chrome Web Store](#2026-11-19-a-release-to-test-updates-extensions-from-the-chrome-web-store)
+- [2026-11-18: the Hard rules gone over for a whole browser; automatic updates](#2026-11-18-the-hard-rules-gone-over-for-a-whole-browser-automatic-updates)
+- [2026-11-18: Andrew asks for Do Not Track, privacy features, a PIN, reader view, desktop site, and icons](#2026-11-18-andrew-asks-for-do-not-track-privacy-features-a-pin-reader-view-desktop-site-and-icons)
+- [2026-11-18: Andrew on Apple and manual switches; features to stand beside the major browsers](#2026-11-18-andrew-on-apple-and-manual-switches-features-to-stand-beside-the-major-browsers)
+- [2026-11-18: a page that is not in front stands still, and the menu for a remote](#2026-11-18-a-page-that-is-not-in-front-stands-still-and-the-menu-for-a-remote)
+- [2026-11-18: what Settings left out](#2026-11-18-what-settings-left-out)
+- [2026-11-18: the engine says it can play AC-3 (settled on 2026-11-22: see that entry)](#2026-11-18-the-engine-says-it-can-play-ac-3-settled-on-2026-11-22-see-that-entry)
+- [2026-11-18: Settings, the ad-blocking override, and editing the list](#2026-11-18-settings-the-ad-blocking-override-and-editing-the-list)
+- [2026-11-18: phase 5, ad blocking](#2026-11-18-phase-5-ad-blocking)
+- [2026-11-18: gaps closed by the agent after Andrew said "keep going"](#2026-11-18-gaps-closed-by-the-agent-after-andrew-said-keep-going)
+- [2026-11-18: Andrew on ad-blocking defaults, permissions and downloads](#2026-11-18-andrew-on-ad-blocking-defaults-permissions-and-downloads)
+- [2026-11-18: Andrew's answers after the first autonomous session](#2026-11-18-andrews-answers-after-the-first-autonomous-session)
+- [2026-11-18: phase 4 choices made by the agent (the profile editor)](#2026-11-18-phase-4-choices-made-by-the-agent-the-profile-editor)
+- [2026-11-18: protected playback is not asked about on Linux](#2026-11-18-protected-playback-is-not-asked-about-on-linux)
+- [2026-11-18: phase 4 choices made by the agent (web apps)](#2026-11-18-phase-4-choices-made-by-the-agent-web-apps)
+- [2026-11-18: phase 3 choices made by the agent (profiles)](#2026-11-18-phase-3-choices-made-by-the-agent-profiles)
+- [2026-11-18: phase 2 choices made by the agent (generic mode, pointer mode)](#2026-11-18-phase-2-choices-made-by-the-agent-generic-mode-pointer-mode)
+- [2026-11-18: phase 0 and phase 1 choices made by the agent](#2026-11-18-phase-0-and-phase-1-choices-made-by-the-agent)
+- [2026-11-18: ad blocking, verified sites, profile licence, profiles repo](#2026-11-18-ad-blocking-verified-sites-profile-licence-profiles-repo)
+- [2026-11-18: project interview](#2026-11-18-project-interview)
+- [2026-11-18: name screening](#2026-11-18-name-screening)
+- [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-01: the review's findings on screens, navigation, tests and the repository
+
+Andrew, 2026-12-01: "Handle all the medium and low findings yourself".
+The agent's choices (assumptions), with the review's evidence.
+
+**Done:**
+
+- Two presses for everything that removes or clears: an app and its
+  sign-ins, a tile on Home, the history, the recent sites, saved copies,
+  the profile editor's marks, and Quit. Taking a tile off Home is now the
+  last row of the menu, never where the highlight starts.
+- The player mark that hides disabled buttons comes off when the video is
+  left.
+- The "cannot reach" page has "Try again now" and, for a name that cannot
+  be found, "Search for it instead"; such a name is tried three more times,
+  not for ever. The hint names Up twice as well as Menu.
+- The panel keeps 5% clear on the right and at the bottom (DESIGN §7, §11).
+  An off switch has an outline, and on the highlighted row a dark track
+  (was 1.9:1 against the row).
+- Back from About, Tabs, History or Downloads returns to the menu or
+  Settings it was opened from.
+- Up twice for the menu: the second press counts within two seconds, not
+  four, and the hint is shown the first three times only.
+- Every panel is named by its heading for a screen reader; the size
+  buttons say "Usual size (now 110%)". "Pointer mode" everywhere; "generic
+  mode" is said in plain words on screen.
+- Navigation: boxes measured once per move; Left and Right in an open menu
+  do nothing rather than reach what lies beneath; radio buttons and options
+  keep together only within their own group; the row arrow is never a
+  card's own button and never one marked off; a slider named for volume is
+  never the progress bar, and the tolerance is at most 6% of the video; a
+  bar is taken to move nothing only after two presses; Back's waits are
+  cancelled by the next key; frames have their own scroll wait; the unused
+  `Layer.stop()` is gone.
+- Tests: the harness lets the engine choose a free debugging port, stops a
+  copy that will not close, and gives up on a second copy after thirty
+  seconds; every built-in profile is checked against its outline; the
+  extension unpacking check is a tested function.
+- Build: `dist/` is emptied before each build; source maps are left out of
+  the package.
+- Rule checker: also catches other ways of changing the identity
+  (`setUserAgentOverride`, `Sec-CH-UA`, overriding `navigator`) and the
+  shell switching the sandbox off.
+- Workflows: every job has a time limit; checkouts keep no credentials;
+  Pages write access is on the job that publishes only; CI runs once per
+  branch at a time; a release carries its build record as a file
+  (`Longboard.intoto.jsonl`).
+- Documentation: the website, README, SECURITY.md, LEGAL-GUARDRAILS.md,
+  DESIGN.md, ARCHITECTURE.md, PROFILES.md, the maps in CLAUDE.md and
+  ARCHITECTURE.md, an index for this file, and STATUS's summary.
+
+**Left, and why:**
+
+- **The `core` object** (all parts in one object that TypeScript is told is
+  complete): replacing it touches every part of the shell and the layer,
+  for no behaviour a person would see. The parts that shared a timer or
+  could leave a flag set no longer do.
+- **Splitting `step()`** into named passes: the same; it is tested by its
+  behaviour, not its shape.
+- **Packaged end-to-end runs on every push**: "Build packages" is run on the
+  commit before each release, and the release runs it again; adding it to
+  CI would double CI's time.
+- **End-to-end runs with the sandbox on**: Electron's sandbox needs its
+  helper to be set-uid root or unprivileged user namespaces, which the CI
+  machines restrict. Left to the package, which runs with it.
+- **Fixed waits in tests** (131): each is changed when it is found to be
+  timing-sensitive, as the cover check was today, not all at once.
+- **Libraries bundled into `dist/` and shipped again in `node_modules/`**
+  (about 6 MB): leaving them out would also leave out their licence texts,
+  which MIT and MPL-2.0 ask to be shipped.
+- **The minimatch alert** (build-time only): fixing it needs a new major
+  version of electron-builder.
+- **The stale `steam-hand-back` branch**: deleting a branch on GitHub is
+  Andrew's to say.
+- **Signed commits and tags**: needs a key of Andrew's.
+- **Release cadence**: how often to release is Andrew's to decide.
+- **A first-run check of the remote, and controller buttons in Settings**:
+  features, not fixes; the README and website no longer claim the second.
+- **The on-screen keyboard for a screen reader**: it is drawn inside a
+  closed shadow root in each page; reaching it is a larger change.
+
 ## 2026-12-01: the review's smaller security and rule findings
 
 Andrew, 2026-12-01: "Handle all the medium and low findings yourself".
@@ -1717,7 +1880,7 @@ and key mappings as not in Settings). Each row is **an assumption** on how.
 | Downloads folder | A folder chooser in Settings, driven with the arrows; `--downloads=` on the command line still wins | It needed a folder picker; this is one, small. Hidden folders are not shown. The folder must exist and be writable |
 | Key mappings | Settings waits for a button press and gives that button the chosen job. The arrows, OK, Escape and plain letters and digits cannot be reassigned. Controller buttons are still `config.json` only | Pressing the button is the only way that works for a remote whose key names nobody knows. The protected keys are the ones the screen cannot be used without. Mappings take effect at once in every open page |
 
-## 2026-11-18: the engine says it can play AC-3 (open, Andrew's to decide)
+## 2026-11-18: the engine says it can play AC-3 (settled on 2026-11-22: see that entry)
 
 A report from the session that made the Apple TV profile (and Sapling TV, an
 app built from Longboard's source) said protected playback on tv.apple.com
@@ -1809,7 +1972,7 @@ Andrew, in chat: "start phase 5, ad blocking". How it was built; each row is
 | Before a list has arrived | Nothing is refused, and the menu says so | First start, or no network. The alternative, shipping a list, breaks rule 1 |
 | Verified sites before the catalogue has arrived | A copy of `verified-sites.json` ships with Longboard and is used until the catalogue's own has been fetched | Otherwise a verified site would start with blocking on at first launch, which rule 5 forbids. It is the project's own file, not third-party material |
 | Where the switch is | The menu, per site, with the count of refused requests or the reason it is off. Pressing it keeps the choice and reloads the page | DESIGN.md asks for a switch on every site. A reload is what makes the page match the switch |
-| "Settings" | `"adBlocking": false` and `"filterLists"` in `config.json`; disclosure in the About panel. No settings screen | There is no settings screen for anything yet. **For Andrew:** Hard rule 12 says both background requests are "disclosed in Settings". They are disclosed in the About panel, because there is no Settings. The agent did not reword the rule; either the wording or the app should change |
+| "Settings" | `"adBlocking": false` and `"filterLists"` in `config.json`; disclosure in the About panel. No settings screen | There is no settings screen for anything yet. (**Superseded:** Settings exists since 0.2; every background request is disclosed and switched there.) **For Andrew:** Hard rule 12 says both background requests are "disclosed in Settings". They are disclosed in the About panel, because there is no Settings. The agent did not reword the rule; either the wording or the app should change |
 | The top-level page | Never refused, whatever a list says | The person asked for it. A list could otherwise stop a site opening at all |
 | Which page a request belongs to | The page in front in the view the request came from, for both the on/off decision and "is this another site's request" | Simple and predictable. A request from inside an embedded frame is judged against the top page, not the frame |
 | Rule checks | `onBeforeRequest` and the library may appear only in `src/main/adblock.ts`; that file may not mention redirects, headers or injection; the wrapper packages are banned | The old check banned the words "adblock" everywhere "until the ad-blocking phase" |
@@ -2003,7 +2166,7 @@ and can be reversed.
 | How the chrome screens talk to the shell | Their preload draws them from the isolated world and uses IPC itself. The page has no script and no `contextBridge` API | Keeps Hard rule 13 true for every view, not only the website's, and lets the rule check keep banning `exposeInMainWorld` outright |
 | Plain http | Opened, like https | A general browser has to open the devices and old sites on a home network. Typed host names still get https first |
 | What is never opened | `file:`, `data:`, `javascript:`, `blob:`, internal pages, and any address with a user name or password in it | ARCHITECTURE.md section 2; the last is a common disguise for a look-alike site |
-| Search engine | Superseded: see "Andrew's answers after the first autonomous session" at the top | The agent had picked DuckDuckGo |
+| Search engine | Superseded: see "Andrew's answers after the first autonomous session" (2026-11-18), above | The agent had picked DuckDuckGo |
 | Permissions | Full screen granted. Protected playback asked once per site and remembered. Everything else refused without asking | ARCHITECTURE.md section 2 names those two as the ones that make sense on a TV. The decision is a tested pure function |
 | Home tiles | A letter and the site's name; no icons yet | Hard rule 6 wants icons to come from the site at run time, and fetching them when Home opens would contact every listed site again. Needs a cache filled at visit time; not built |
 | What goes on Home | Addresses the person typed or opened from a tile; one tile per site, twelve at most. Searches and links followed inside a site do not | "Recently opened sites" in DESIGN.md 4.1, read as sites the person went to on purpose. It is not a history |
@@ -2070,7 +2233,7 @@ them can be reversed.
 |---|---|---|
 | Licence | GPL-3.0 for the app | Same as Tropic Video, which Andrew chose |
 | Shell | castLabs Electron | Already proven to play Prime Video in Tropic Video |
-| Distribution | GitHub Releases: AppImage, Flatpak bundle, tarball | Same as Tropic Video; Flathub's policy on AI-written code ruled it out earlier |
+| Distribution | GitHub Releases: AppImage, Flatpak bundle, tarball | Same as Tropic Video; Flathub's policy on AI-written code ruled it out earlier (that policy changed in September 2026: see ROADMAP.md) |
 | Telemetry | None | Carried over |
 
 ## 2026-11-18: name screening

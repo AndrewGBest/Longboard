@@ -113,8 +113,6 @@ export interface Layer {
   setRules: (next: SiteRules) => void;
   /** Under automation: may the pointer click at this point? Says so on screen when not. */
   mayClickAt: (x: number, y: number) => 'yes' | 'no' | 'frame';
-  /** Takes the layer's listeners and timers away. */
-  stop: () => void;
 }
 
 /** Everything the parts share. It is filled in part by part, in the order startLayer lists them. */

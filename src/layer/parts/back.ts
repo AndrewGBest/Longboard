@@ -73,7 +73,8 @@ export function createBack(
       core.leaveDialog();
       // Or does not: then its own close button is pressed for it. (Measured
       // on a film service's page about a title, which Escape leaves open.)
-      core.view.setTimeout(() => {
+      core.view.clearTimeout(core.followTimer);
+      core.followTimer = core.view.setTimeout(() => {
         if (openDialog(core.doc) !== dialog) return;
         const closer = core.nav.candidates().find((el) => deepContains(dialog, el) && isCloser(el));
         if (!closer) return;
@@ -88,7 +89,8 @@ export function createBack(
     const popup = at && !core.inPlayer() ? openMenuOf(at, core.doc) : null;
     if (popup) {
       core.pressKey('close');
-      core.view.setTimeout(() => {
+      core.view.clearTimeout(core.followTimer);
+      core.followTimer = core.view.setTimeout(() => {
         if (!popup.trigger.isConnected) return;
         if (popup.trigger.getAttribute('aria-expanded') === 'true') press(popup.trigger);
         core.nav.focus(popup.trigger);

@@ -81,7 +81,7 @@ export type ActionName = (typeof ACTION_NAMES)[number];
 export interface UserConfig {
   /** TV scale override; the --zoom option still wins. */
   zoom?: number;
-  /** Ask the browser to decode video on the graphics chip. Off unless set; see the README. */
+  /** Ask the browser to decode video on the graphics chip. Off unless set; Settings, Size and video, has the switch. */
   hardwareDecode?: boolean;
   /** Set to false to stop the daily download of the profile catalogue. */
   catalogue?: boolean;
@@ -142,7 +142,7 @@ export interface UserConfig {
   search?: string;
   /** Key (as written by the user, "Ctrl+" normalised) to action. */
   keys: Record<string, ActionName>;
-  /** Gamepad button number (standard mapping, 0 to 16) to action. */
+  /** Gamepad button number (0 to 31; the standard mapping names 0 to 16) to action. */
   buttons?: Record<string, ActionName>;
 }
 

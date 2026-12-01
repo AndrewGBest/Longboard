@@ -8,6 +8,7 @@ import {
   isLoadFailure,
   noticePageUrl,
   offlinePageUrl,
+  retriesFor,
   startingPageUrl,
   retryDelaySeconds,
 } from '../src/main/navigation';
@@ -143,6 +144,26 @@ describe('load failures', () => {
     const page = decode(offlinePageUrl('<img onerror=x> "&', 5));
     expect(page).not.toMatch(/<img|onerror=x>/i);
     expect(decode(offlinePageUrl('', 5))).toContain('no details');
+  });
+
+  it('gives the highlight something to press, web addresses only', () => {
+    const page = decode(
+      offlinePageUrl('ERR_NAME_NOT_RESOLVED', null, {
+        retry: 'https://exampel.com/',
+        search: 'https://search.example/?q=exampel.com',
+      }),
+    );
+    expect(page).toContain('<a href="https://exampel.com/">Try again now</a>');
+    expect(page).toContain('Search for it instead');
+    expect(page).toContain('not being tried again');
+    expect(page).not.toMatch(/<script/i);
+    expect(decode(offlinePageUrl('x', 5, { retry: 'javascript:alert(1)' }))).not.toContain('href=');
+    expect(decode(offlinePageUrl('x', 5, { retry: 'https://a.example/"><script>' }))).not.toMatch(/<script/i);
+  });
+
+  it('stops trying a site name that cannot be found after three tries, and keeps trying otherwise', () => {
+    expect(retriesFor(-105)).toBe(3);
+    expect(retriesFor(-106)).toBe(Number.POSITIVE_INFINITY);
   });
 });
 

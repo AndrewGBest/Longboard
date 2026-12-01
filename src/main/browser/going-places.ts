@@ -6,7 +6,7 @@
 import { powerSaveBlocker, type WebContents } from 'electron';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { siteKey, siteName } from '../../shared/address';
+import { searchUrl, siteKey, siteName } from '../../shared/address';
 import { addRecent, titleRecent } from '../../shared/home';
 import {
   blockReason,
@@ -17,6 +17,7 @@ import {
   isLoadFailure,
   noticePageUrl,
   offlinePageUrl,
+  retriesFor,
   retryDelaySeconds,
 } from '../navigation';
 import { readJson, writeJson } from '../store';
@@ -417,8 +418,16 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
         return;
       }
       retryAttempt += 1;
+      const more = retryAttempt <= retriesFor(code);
       const wait = retryDelaySeconds(retryAttempt);
-      void core.page.loadURL(offlinePageUrl(description, wait));
+      const name = siteName(url);
+      void core.page.loadURL(
+        offlinePageUrl(description, more ? wait : null, {
+          retry: url,
+          ...(code === -105 && name ? { search: searchUrl(name, core.config.search) } : {}),
+        }),
+      );
+      if (!more) return;
       core.retryTimer = setTimeout(() => {
         // Only while the notice is still what is shown: the person may have moved on.
         if (!core.page.isDestroyed() && core.page.getURL().startsWith('data:'))

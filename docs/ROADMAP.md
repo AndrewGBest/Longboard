@@ -55,8 +55,14 @@ Then, as they are asked for:
 
 ## Known and open
 
-- Not on Flathub: its policy on AI-written code ruled it out (DECISIONS.md,
-  "Distribution"), so the Flatpak is a file that does not update itself.
+- Not on Flathub, so the Flatpak is a file that does not update itself.
+  Flathub banned AI-written submissions in May 2026 and replaced the ban
+  with a disclosure rule in September 2026, under which a manifest still may
+  not be AI-written (news reports, not Flathub's own text:
+  [GamingOnLinux, May](https://www.gamingonlinux.com/2026/05/flathub-moves-to-ban-nearly-all-apps-and-submissions-made-with-generative-ai/),
+  [GamingOnLinux, October](https://www.gamingonlinux.com/2026/10/flathub-walked-back-their-generative-ai-ban-replaced-with-a-disclosure-policy/)).
+  Longboard's manifest and code are written by an agent; a submission would
+  need Andrew to read Flathub's current rules himself first.
 - A cable company's streaming site refuses playback on Linux
   ([issue 1](https://github.com/AndrewGBest/Longboard/issues/1)). Nothing
   Longboard may do changes that (Hard rule 2).

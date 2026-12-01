@@ -29,8 +29,10 @@ Said plainly, so nobody has to find out the hard way:
   before using it. From 0.3.28 a release also carries `SHA256SUMS.txt` and
   a build attestation, which says the files were built by this
   repository's release workflow from the tagged commit:
-  `gh attestation verify <file> -R AndrewGBest/Longboard`. Releases are
-  immutable: once published, the tag and the files cannot be changed.
+  `gh attestation verify <file> -R AndrewGBest/Longboard`. From 0.3.28
+  releases are immutable: once published, the tag and the files cannot be
+  changed. From 0.3.34 the AppImage checks the attestation before it
+  installs a new version of itself.
 - **There is no Safe Browsing service.** From 0.3.29 Longboard asks
   before opening a site on one of three public lists of harmful sites
   (named in the README), fetched whole twice a day and matched on the

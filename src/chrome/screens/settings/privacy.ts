@@ -146,9 +146,9 @@ export function privacyPage(st: Settings): Node[] {
       set('clearOnExit', st.clearOnExit ? null : true),
     ),
     el('h2', { text: 'Clear' }),
-    once('clear-history', `Clear the history (${st.visits})`, 'clearHistory', 'history'),
-    once('clear-home', 'Clear the recently opened sites on Home', 'clearHome', 'home'),
-    once('clear-cache', 'Clear saved copies of pages and pictures', 'clearCache', 'trash'),
+    twice('clear-history', `Clear the history (${st.visits})`, 'Press again to clear the history', 'clearHistory'),
+    twice('clear-home', 'Clear the recently opened sites on Home', 'Press again to clear them', 'clearHome'),
+    twice('clear-cache', 'Clear saved copies of pages and pictures', 'Press again to clear them', 'clearCache'),
     twice(
       'clear-data',
       'Sign out of every site and clear what sites have stored',

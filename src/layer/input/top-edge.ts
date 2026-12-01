@@ -3,8 +3,12 @@
 
 /** A second press sooner than this is the same press held down, or a slip. */
 export const SECOND_PRESS_MIN_MS = 250;
-/** A second press later than this is a new thought; the hint is shown again. */
-export const SECOND_PRESS_MAX_MS = 4000;
+/**
+ * A second press later than this is a new thought. Four seconds opened the
+ * menu for someone pressing Up a few times to reach the top; two still
+ * leaves time to read the hint.
+ */
+export const SECOND_PRESS_MAX_MS = 2000;
 
 /** Remembers when Up last ran out at the top, to tell a second press from a held key. */
 export class TopEdge {

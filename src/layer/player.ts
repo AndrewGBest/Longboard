@@ -207,14 +207,19 @@ export function isSeekBar(el: Element, view: Window): boolean {
 export function tracksPlayback(el: Element, video: HTMLVideoElement): boolean {
   const range = el instanceof HTMLInputElement && el.type === 'range';
   if (el.getAttribute('role') !== 'slider' && !range) return false;
-  const least = Number(el.getAttribute('aria-valuemin') ?? (range ? el.min : 0) ?? 0) || 0;
+  if (/volume|sound|loud/i.test(`${el.getAttribute('aria-label') ?? ''} ${el.getAttribute('title') ?? ''}`))
+    return false;
+  const least = Number(el.getAttribute('aria-valuemin') ?? (range ? el.min : 0)) || 0;
   const most = Number(el.getAttribute('aria-valuemax') ?? (range ? el.max || 100 : NaN));
   const now = Number(el.getAttribute('aria-valuenow') ?? (range ? el.value : NaN));
   const length = video.duration;
   if (!Number.isFinite(most) || !Number.isFinite(now) || most <= least || !Number.isFinite(length) || length <= 0)
     return false;
-  // Within three hundredths of the whole, or two seconds: a knob is moved a few times a second, not every frame.
-  return Math.abs((now - least) / (most - least) - video.currentTime / length) <= Math.max(0.03, 2 / length);
+  // Within three hundredths of the whole or two seconds, whichever is more,
+  // but never more than six hundredths: a knob is moved a few times a
+  // second, and on a short clip two seconds would be a fifth of it.
+  const near = Math.min(Math.max(0.03, 2 / length), 0.06);
+  return Math.abs((now - least) / (most - least) - video.currentTime / length) <= near;
 }
 
 /**

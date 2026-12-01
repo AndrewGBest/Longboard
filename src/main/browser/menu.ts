@@ -27,6 +27,10 @@ export function createMenu(core: Core): MenuPart {
   const menu = (action: MenuAction): void =>
     HOME_CHANGES.includes(action) ? core.withPinForHome(() => menuNow(action)) : menuNow(action);
   const menuNow = (action: MenuAction): void => {
+    // A list or About opened from the menu or Settings: Back returns there,
+    // not all the way out. Opened any other way (a shortcut), Back closes it.
+    if (action === 'about' || action === 'tabs' || action === 'history' || action === 'downloads')
+      core.panelBack = core.panel === 'menu' || core.panel === 'settings' ? core.panel : null;
     switch (action) {
       case 'open':
         // Home's own Menu button, for a remote without a menu key.
@@ -34,6 +38,16 @@ export function createMenu(core: Core): MenuPart {
         break;
       case 'close':
         core.capturing = null;
+        if (
+          core.panelBack &&
+          (core.panel === 'about' || core.panel === 'tabs' || core.panel === 'history' || core.panel === 'downloads')
+        ) {
+          core.panel = core.panelBack;
+          core.panelBack = null;
+          core.layout();
+          break;
+        }
+        core.panelBack = null;
         // Leaving the choosing of a new PIN goes back to Settings, where it was started.
         core.panel =
           core.panel === 'pin' && core.pinFor && ('set' in core.pinFor || core.pinFor.back === 'settings')

@@ -42,7 +42,7 @@ export default async function run() {
         await chrome.evaluate(
           '(document.getElementById("panel")?.ariaLabel ?? document.getElementById("panel")?.textContent)',
         )
-      ).includes('No profile for this site: generic mode'),
+      ).includes('No profile for this site: the highlight finds its own way'),
       true,
     );
     check('and offers nothing to export', await chrome.evaluate('!!document.getElementById("menu-export")'), false);
@@ -764,6 +764,7 @@ export default async function run() {
     await chrome.press('Enter', 500); // can be selected
     await page.press('ArrowDown', 100).catch(() => undefined);
     await reach('edit-discard');
+    await chrome.press('Enter', 400);
     await chrome.press('Enter', 700);
     check(
       '"Finish without saving" writes nothing',

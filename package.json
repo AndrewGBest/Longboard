@@ -30,6 +30,8 @@
     },
     "files": [
       "dist/**",
+      "!dist/**/*.map",
+      "!**/node_modules/**/*.map",
       "profiles/**",
       "assets/**",
       "package.json"

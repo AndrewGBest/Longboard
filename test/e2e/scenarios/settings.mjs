@@ -358,7 +358,7 @@ export default async function run() {
       check(
         'Bigger makes everything bigger, for every site',
         [await text('set-size-reset'), file().pageSize],
-        ['110%', 1.1],
+        ['Usual size (now 110%)', 1.1],
       );
       await open('set-decode');
       check(

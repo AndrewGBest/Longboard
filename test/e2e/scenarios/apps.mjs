@@ -129,6 +129,17 @@ export default async function run() {
     // Removing it.
     await own.press('ContextMenu', 500);
     await reach('menu-remove-app');
+    await chrome.press('Enter', 500);
+    check(
+      'removing an app asks for a second press first',
+      [
+        await chrome.evaluate(
+          '(document.getElementById("menu-remove-app")?.textContent ?? "").startsWith("Press again to remove")',
+        ),
+        JSON.parse(readFileSync(join(app.userData, 'apps.json'), 'utf8')).apps.length,
+      ],
+      [true, 1],
+    );
     await chrome.press('Enter', 900);
     check(
       'removing the app takes away the tile, the entry and the icon',

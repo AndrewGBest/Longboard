@@ -10,7 +10,7 @@
 // Extensions run in the session everything shares. A private tab, and an app
 // that keeps its own sign-ins, have none.
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+import { dirname, join } from 'node:path';
 import AdmZip from 'adm-zip';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
 import { loadAllExtensions, uninstallExtension } from 'electron-chrome-web-store';
@@ -29,6 +29,7 @@ import {
   type ExtensionFacts,
 } from '../shared/extensions';
 import { openCrx } from './crx';
+import { entryPath } from './unpack';
 
 /** A manifest value as text; anything that is not text counts as missing. */
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -256,8 +257,8 @@ export class Extensions {
     try {
       for (const entry of entries) {
         // A name that would land outside the extension's own folder is refused, and the whole extension with it.
-        const to = resolve(fresh, entry.entryName);
-        if (!to.startsWith(fresh + sep)) throw new Error('the extension has a file that points outside itself');
+        const to = entryPath(fresh, entry.entryName);
+        if (!to) throw new Error('the extension has a file that points outside itself');
         if (entry.isDirectory) mkdirSync(to, { recursive: true });
         else {
           mkdirSync(dirname(to), { recursive: true });

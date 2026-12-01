@@ -5,6 +5,7 @@ import { badge, button, el, heading, icon, note, row } from '../parts';
 import { addressField } from './home';
 import { render } from './render';
 import { tell, ui } from './ui';
+import { sure } from './settings/rows';
 
 /** The site in front, at the top of the menu: its icon, the page's title, and whether the page was sent privately. */
 function siteBlock(page: NonNullable<ChromeState['page']>): HTMLElement {
@@ -18,6 +19,12 @@ function siteBlock(page: NonNullable<ChromeState['page']>): HTMLElement {
 }
 
 /** The menu. What it offers depends on whether a website or Home is in front; `ui.menuPage` says which of its two pages. */
+/** Gives a button whose text is only a number the words a screen reader says for it. */
+const named = (b: HTMLButtonElement, words: string): HTMLButtonElement => {
+  b.setAttribute('aria-label', words);
+  return b;
+};
+
 export function menuPanel(s: ChromeState): Node[] {
   const act = (action: MenuAction) => (): void => tell({ kind: 'menu', action });
   const page = s.page;
@@ -53,8 +60,8 @@ export function menuPanel(s: ChromeState): Node[] {
         page.profile
           ? `Profile: ${page.profile}`
           : page.profileOff
-            ? "This site's profile is switched off: generic mode"
-            : 'No profile for this site: generic mode',
+            ? "This site's profile is switched off: the highlight finds its own way"
+            : 'No profile for this site: the highlight finds its own way',
       ),
       row(
         'menu-edit',
@@ -127,31 +134,6 @@ export function menuPanel(s: ChromeState): Node[] {
   }
   if (onPage) items.push(row('menu-home', 'Home', act('home'), { icon: 'home' }));
   else if (page) items.push(row('menu-resume', `Back to ${page.site}`, act('resume'), { icon: 'back' }));
-  if (!onPage && ui.menuFor) {
-    const tileFor = ui.menuFor;
-    items.push(
-      tileFor.kind === 'recent'
-        ? row(
-            'menu-remove-tile',
-            `Remove ${tileFor.name} from Home`,
-            () => tell({ kind: 'removeRecent', url: tileFor.url }),
-            { icon: 'trash' },
-          )
-        : tileFor.kind === 'saved'
-          ? row(
-              'menu-remove-tile',
-              `Take "${tileFor.name}" off Home`,
-              () => tell({ kind: 'removeSaved', url: tileFor.url }),
-              { icon: 'trash' },
-            )
-          : row(
-              'menu-remove-tile',
-              `Remove the app "${tileFor.name}"`,
-              () => tell({ kind: 'removeApp', id: tileFor.id }),
-              { icon: 'trash' },
-            ),
-    );
-  }
   if (page && onPage) {
     items.push(
       el('div', { cls: 'pair nav' }, [
@@ -163,7 +145,10 @@ export function menuPanel(s: ChromeState): Node[] {
       ]),
       el('div', { cls: 'pair' }, [
         button('menu-zoom-out', 'Smaller', act('zoomOut')),
-        button('menu-zoom-reset', `${page.zoomPercent}%`, act('zoomReset')),
+        named(
+          button('menu-zoom-reset', `${page.zoomPercent}%`, act('zoomReset')),
+          `Usual size (now ${page.zoomPercent}%)`,
+        ),
         button('menu-zoom-in', 'Bigger', act('zoomIn')),
       ]),
       row('menu-pointer', 'Pointer mode', act('pointer'), { icon: 'pointer', on: page.pointer }),
@@ -180,7 +165,12 @@ export function menuPanel(s: ChromeState): Node[] {
     // On the first page: making an app of a site is one of the main things the menu is for (DECISIONS.md, 2026-11-19).
     items.push(
       page.app
-        ? row('menu-remove-app', `Remove the app "${page.app.name}"`, act('removeApp'), { icon: 'trash' })
+        ? sure(
+            'menu-remove-app',
+            `Remove the app "${page.app.name}"`,
+            `Press again to remove "${page.app.name}" and its sign-ins`,
+            act('removeApp'),
+          )
         : row('menu-add-app', 'Add this site as an app', act('addApp'), {
             icon: 'apps',
             chevron: true,
@@ -231,11 +221,46 @@ export function menuPanel(s: ChromeState): Node[] {
         { icon: s.lock.unlocked ? 'lock' : 'unlock' },
       ),
     );
+  // Taking a tile off Home is last, never where the highlight starts, and asks twice.
+  if (!onPage && ui.menuFor) {
+    const tileFor = ui.menuFor;
+    items.push(
+      tileFor.kind === 'recent'
+        ? sure('menu-remove-tile', `Remove ${tileFor.name} from Home`, `Press again to remove ${tileFor.name}`, () =>
+            tell({ kind: 'removeRecent', url: tileFor.url }),
+          )
+        : tileFor.kind === 'saved'
+          ? sure(
+              'menu-remove-tile',
+              `Remove "${tileFor.name}" from Home`,
+              `Press again to remove "${tileFor.name}"`,
+              () => tell({ kind: 'removeSaved', url: tileFor.url }),
+            )
+          : sure(
+              'menu-remove-tile',
+              `Remove the app "${tileFor.name}"`,
+              `Press again to remove "${tileFor.name}" and its sign-ins`,
+              () => tell({ kind: 'removeApp', id: tileFor.id }),
+            ),
+    );
+  }
   items.push(
     row('menu-settings', 'Settings', act('settings'), { icon: 'settings', chevron: true }),
     el('div', { cls: 'pair' }, [
       button('menu-about', 'About and help', act('about'), false, 'info'),
-      button('menu-quit', `Quit ${PRODUCT.name}`, act('quit'), false, 'power'),
+      button(
+        'menu-quit',
+        ui.confirming === 'menu-quit' ? 'Press again to quit' : `Quit ${PRODUCT.name}`,
+        () => {
+          if (ui.confirming === 'menu-quit') act('quit')();
+          else {
+            ui.confirming = 'menu-quit';
+            render();
+          }
+        },
+        false,
+        ui.confirming === 'menu-quit' ? 'warn' : 'power',
+      ),
     ]),
   );
   return items;

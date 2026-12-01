@@ -40,6 +40,8 @@ export function createPlayerControls(
     if (core.doc.hidden) return;
     if (Date.now() - core.lastControlKeyAt < CONTROLS_LINGER_MS && core.onPlayerControl()) revealControls();
   }, 1000);
+  /** How many presses a progress bar has taken without the video moving. */
+  const deafMisses = new WeakMap<Element, number>();
   const moveInPlayer = (dir: Direction): void => {
     core.lastControlKeyAt = Date.now();
     revealControls();
@@ -74,7 +76,10 @@ export function createPlayerControls(
           core.view.setTimeout(() => {
             video.removeEventListener('seeking', hear);
             if (heard || core.nav.focused !== f) return;
-            core.deafBars.add(f);
+            // Twice before it is taken for one that only slides: a player can be slow to answer once.
+            const misses = (deafMisses.get(f) ?? 0) + 1;
+            deafMisses.set(f, misses);
+            if (misses >= 2) core.deafBars.add(f);
             core.seekAtPlayer(key);
           }, 500);
         }
@@ -94,8 +99,12 @@ export function createPlayerControls(
         // player the highlight goes straight to it.
         const from = core.nav.focused;
         core.leavingPlayer = true;
-        const out = core.nav.move(dir, true);
-        core.leavingPlayer = false;
+        let out: boolean;
+        try {
+          out = core.nav.move(dir, true);
+        } finally {
+          core.leavingPlayer = false;
+        }
         if (out && core.nav.focused !== from) return;
       }
       core.overlay.feedback(dir);

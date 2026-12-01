@@ -20,22 +20,27 @@ rules list in [CLAUDE.md](../CLAUDE.md); the numbers match.
 | 9 | No reverse engineering of services' apps | The only inputs are pages served to a browser |
 | 10 | Credentials are the user's business | An agent or script never types, reads or handles passwords or codes; they are never logged; nothing from a signed-in session is committed. Changed 2026-11-18: Longboard may keep a password when the person asks, encrypted with the system's keyring, on the machine only. Built 2026-11-19: kept only when asked, only with a real keyring, filled only on a press, never in a scripted run |
 | 11 | Automation never spends money | Agent- or script-driven runs use the automation flag, which blocks purchase and sign-up controls |
-| 12 | Privacy by default | No telemetry. Changed 2026-11-18 from a fixed list of two background requests to a test every such request must pass: disclosed in Settings, can be turned off there, added only by a recorded decision. Today there are six of Longboard's own (the profile index, the filter lists, the check for a new version, the check for newer versions of extensions when any are installed, search suggestions, which are off unless turned on, and the speech model, fetched once and only when agreed to) and one the engine makes that cannot be turned off (the Widevine component) |
+| 12 | Privacy by default | No telemetry. Changed 2026-11-18 from a fixed list of two background requests to a test every such request must pass: disclosed in Settings, can be turned off there, added only by a recorded decision. As of 2026-12-01 they are, of Longboard's own: the profile index, the filter lists, the harmful-site lists, the check for a new version and, before installing one, its build record, the check for newer versions of extensions when any are installed, the icons of sites on Home, search suggestions (off unless turned on), and the speech model (fetched once and only when agreed to). The list kept current is the text Settings shows (`src/shared/about.ts`) and one the engine makes that cannot be turned off (the Widevine component) |
 | 13 | Least privilege in the shell | Sandboxed, isolated pages; nothing exposed to them (an extension the person added runs in the pages it asked for, as extensions do; its interfaces exist only in its own pages and workers); no way past a certificate error. Stricter than mainstream browsers on the last point, on purpose |
 | 14 | Stay current | A browser on an old engine is unsafe. The project updates the engine promptly, and each copy looks for a new release daily and, as an AppImage, installs it |
 
 ## With rule 4 gone
 
 Removing the rule did not change what Longboard does. As of 2026-11-18 it
-still changes no response, puts no script or style into a page, and sends a
-site's player ordinary key presses rather than driving its video directly.
-Those are now how it is built, not promises, and changing any of them is an
-ordinary recorded decision.
+still changes no response and sends a site's player ordinary key presses
+rather than driving its video directly. It does now put things into pages,
+each by a recorded decision: a stylesheet for the highlight and bigger
+focused cards (`src/layer/ui/tv.css`), and, in the page's own world, the
+corrections that make the page tell the truth about what this engine can
+play (`audio-truth`, `video-truth`; ARCHITECTURE.md). Changing any of these
+is an ordinary recorded decision.
 
 What remains forbidden, by the rules that are left:
 
 - Anything touching DRM, including getting round a quality or output limit (rule 2).
-- Claiming to be another device, system or browser (rule 3).
+- Claiming to be another device, system or browser, except in the measured
+  and recorded cases rule 3 now allows; never another maker's device, and
+  never to get past DRM, a paywall or a region limit (rule 3).
 - Skipping or hiding advertising inside a video stream, and defeating a
   site's detection of ad blocking (rule 5).
 
@@ -92,6 +97,15 @@ software and at least two live LONGBOARD registrations whose goods the agent
 could not read. Before a public release: look both up on the USPTO register,
 search the Canadian register, and be ready to rename. Sources are in
 DECISIONS.md.
+
+**Not done properly yet (2026-12-01).** Releases have been public since
+0.1.0. A web search on 2026-12-01 found no LONGBOARD registration for
+software in the results it gave: a dead magazine mark (US serial 74371989),
+LONGBOARD PHARMACEUTICALS (serial 90232106) and LONGBOARD THERAPY
+(serial 85884840), none for software. That is not a register search. The
+search itself (USPTO Trademark Search, classes 9 and 42; the Canadian
+Trademarks Database) needs a person at those sites, and is Andrew's, or a
+lawyer's.
 
 ## The notice
 

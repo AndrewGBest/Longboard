@@ -2,34 +2,43 @@
 
 Update this at the end of every working session. Newest first.
 
-## Where things stand (rewritten 2026-11-24; brought up to 0.3.33 on 2026-11-29)
+## Where things stand (rewritten 2026-12-01, at 0.3.34)
 
 A summary, so nobody has to read the whole file to know. The entries below
-it are the record. **Headings up to 0.3.27 run up to a day ahead of the
-calendar in places** (the agent's slip; the commit dates are right).
+it are the record, newest first. A heading says what was true when it was
+written: "not released" in an old heading may since have been released
+(the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
+the calendar in places** (the agent's slip; the commit dates are right).
 
 - **Released:** 0.3.33, for Intel/AMD and ARM, as AppImage (updates
   itself), a Flatpak file and tar.gz, with checksums and a build
   attestation. **Built, not released:** 0.3.34 (below). Releases are made
   only at Andrew's word.
 - **Tested by Andrew at his TV with a remote:** general browsing, and a
-  number of well-known services signed in. What he reported is answered up
-  to 0.3.27; whether each fix holds on his TV is known only where an entry
-  below says he said so.
+  number of well-known services signed in. His reports are answered up to
+  0.3.33 (Netflix's player, pop-ups, menus and rows, and a remote's fast
+  forward and rewind); whether each fix holds on his TV is known only
+  where an entry below says he said so.
 - **Tested by the agent signed in** (Andrew signed in himself; scripts
-  under `--automation`): Netflix, Prime Video, Disney+, Apple TV,
-  Sportsnet+, TSN play; Rogers Xfinity Stream does not (issue 1).
-- **Tested by script signed out:** the 68-site survey (today's run below);
-  the end-to-end suite on invented pages (624 checks, run against the
-  source and against the package); 649 unit tests.
+  under `--automation`): Netflix (again on 2026-11-29), Prime Video,
+  Disney+, Apple TV, Sportsnet+, TSN play; Rogers Xfinity Stream does not
+  (issue 1).
+- **Tested by script signed out:** the end-to-end suite on invented pages,
+  against the source and against the package; the unit tests (each entry
+  below gives the counts of its day). The 68-site survey was last run at
+  0.3.27.
 - **Never tested by anyone:** an ARM TV box; Kinoite with Plasma
   Bigscreen after 0.3.18; the Steam hand-back signed in; anybody's TV but
-  Andrew's.
+  Andrew's; a remote's fast forward and rewind on his TV.
 - **Open, known:** the stuck menu Andrew saw once (safeguards added, cause
   never reproduced); YouTube's TV app asking who is watching at each
   start; small pictures on two sports services on the test machine; a
   full-screen advertisement laid over a weather site, seen once, that the
-  highlight could not get into (pointer mode gets out of it).
+  highlight could not get into (pointer mode gets out of it); the review's
+  findings left on purpose (DECISIONS, 2026-12-01).
+- **Waiting on Andrew:** whether hiding Cobalt-only media features for
+  YouTube's TV app counts as working round a resolution limit (DECISIONS,
+  rule 2); a proper trademark search (LEGAL-GUARDRAILS, "The name").
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 

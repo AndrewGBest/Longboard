@@ -95,12 +95,16 @@ function noticePage(
   paragraphs: readonly string[],
   detail?: { label: string; value: string },
   calm = false,
+  actions: readonly { label: string; href: string }[] = [],
 ): string {
+  // Links the highlight can land on: the page is otherwise only words, and a
+  // remote with no Menu key had nothing to press. Web addresses only.
+  const links = actions.filter((a) => /^https?:\/\//i.test(a.href));
   const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Longboard: ${escapeHtml(title)}</title>
+<title>${escapeHtml(PRODUCT.name)}: ${escapeHtml(title)}</title>
 <style>
   html, body { height: 100%; margin: 0; background: #0b0e13; color: #f1f3f6; font: 3.2vh/1.45 system-ui, sans-serif; }
   main { box-sizing: border-box; height: 100%; max-width: 72vw; margin: 0 auto; padding: 5vh 0; display: flex; flex-direction: column; justify-content: center; gap: 1.8vh; }
@@ -111,6 +115,9 @@ function noticePage(
   p.detail { margin-top: 1vh; padding: 1.6vh 2.4vh; border-radius: 1.6vh; background: #141920; font-size: 2.5vh; }
   code { font: 2.5vh ui-monospace, monospace; color: #5fd6c4; overflow-wrap: anywhere; }
   .hint { margin-top: 2vh; color: #8d97a6; font-size: 2.5vh; }
+  .actions { display: flex; flex-wrap: wrap; gap: 2vh; margin-top: 1vh; }
+  .actions a { padding: 1.6vh 3vh; border-radius: 1.6vh; background: #1d242e; color: #f1f3f6; text-decoration: none; font-weight: 600; }
+  .actions a:focus { outline: .5vh solid #5fd6c4; }
   kbd { display: inline-block; padding: .3vh 1.2vh; margin: 0 .4vh; border-radius: .8vh; background: #1d242e; color: #b7bfcb; font: 600 2.2vh/1.3 system-ui, sans-serif; }
 </style>
 </head>
@@ -120,7 +127,8 @@ function noticePage(
   <h1>${escapeHtml(heading)}</h1>
 ${paragraphs.map((p) => `  <p>${escapeHtml(p)}</p>`).join('\n')}
 ${detail ? `  <p class="detail">${escapeHtml(detail.label)}: <code>${escapeHtml(detail.value)}</code></p>` : ''}
-  ${calm ? '' : '<p class="hint"><kbd>Back</kbd> goes back <kbd>Menu</kbd> opens the menu <kbd>Ctrl+Q</kbd> quits</p>'}
+${links.length ? `  <p class="actions">${links.map((a) => `<a href="${escapeHtml(a.href)}">${escapeHtml(a.label)}</a>`).join('')}</p>` : ''}
+  ${calm ? '' : '<p class="hint"><kbd>Back</kbd> goes back <kbd>Up</kbd><kbd>Up</kbd> or <kbd>Menu</kbd> opens the menu <kbd>Ctrl+Q</kbd> quits</p>'}
 </main>
 </body>
 </html>`;
@@ -194,7 +202,7 @@ export function certificatePageUrl(description: string): string {
     'not secure',
     'This site is not secure',
     [
-      "The site's security certificate could not be verified, so the page was not opened. Longboard has no way around this, on purpose.",
+      `The site's security certificate could not be verified, so the page was not opened. ${PRODUCT.name} has no way around this, on purpose.`,
     ],
     {
       label: 'What the browser reported',
@@ -203,18 +211,46 @@ export function certificatePageUrl(description: string): string {
   );
 }
 
-/** The page shown while a site cannot be reached. */
-export function offlinePageUrl(description: string, nextTrySeconds: number): string {
+/** Chromium's code for a site name that does not exist (or could not be looked up). */
+const ERR_NAME_NOT_RESOLVED = -105;
+
+/**
+ * How many times a failed load is tried again. A site name that cannot be
+ * found is most often a slip in typing it: three more tries, then it is left.
+ * Anything else (the network down, the site down) is tried for as long as
+ * the notice is showing.
+ */
+export function retriesFor(code: number): number {
+  return code === ERR_NAME_NOT_RESOLVED ? 3 : Number.POSITIVE_INFINITY;
+}
+
+/**
+ * The page shown while a site cannot be reached: `nextTrySeconds` until the
+ * next try, or null when no more are made. `retry` and `search` are links
+ * the highlight can land on.
+ */
+export function offlinePageUrl(
+  description: string,
+  nextTrySeconds: number | null,
+  links: { retry?: string; search?: string } = {},
+): string {
   return noticePage(
     'cannot connect',
     'Cannot reach this site',
     [
       'Check the address and the network connection.',
-      `Trying again in ${Math.round(nextTrySeconds)} seconds, and it will keep trying.`,
+      nextTrySeconds === null
+        ? 'No site by that name could be found, so it is not being tried again.'
+        : `Trying again in ${Math.round(nextTrySeconds)} seconds, and it will keep trying.`,
     ],
     {
       label: 'What the browser reported',
       value: description.replace(/[^A-Za-z0-9_ :.-]/g, '').slice(0, 60) || 'no details',
     },
+    false,
+    [
+      ...(links.retry ? [{ label: 'Try again now', href: links.retry }] : []),
+      ...(links.search ? [{ label: 'Search for it instead', href: links.search }] : []),
+    ],
   );
 }

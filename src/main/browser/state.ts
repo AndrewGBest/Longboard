@@ -27,6 +27,8 @@ export interface StatePart {
   surface: 'home' | 'page';
   /** Which of Longboard's own screens is open over that (the menu, Settings, a question), or null. */
   panel: Panel | null;
+  /** The panel one of the lists or About was opened from (the menu or Settings): Back goes back to it. */
+  panelBack: 'menu' | 'settings' | null;
   /** True while pointer mode is on (pointer-mode.ts). */
   pointerOn: boolean;
   /** The question waiting for an answer, or null. One at a time: see dropQuestion (hand-back.ts) and answerPrompt (permissions.ts). */
@@ -99,9 +101,11 @@ export function createState(
   | 'visits'
   | 'pickAt'
   | 'capturing'
+  | 'panelBack'
 > {
   core.surface = 'home';
   core.panel = null;
+  core.panelBack = null;
   core.pointerOn = false;
   /** The question waiting for an answer, or null. One at a time. */
   core.pending = null;

@@ -264,8 +264,6 @@ async function attach(target) {
   };
 }
 
-let nextPort = 9300 + Math.floor(Math.random() * 400);
-
 /**
  * Starts the app. Always with --automation (Hard rule 11) and its own
  * throw-away data folder. `url` is the address to open; without it the app
@@ -277,7 +275,6 @@ let nextPort = 9300 + Math.floor(Math.random() * 400);
  * a scale of 1 once hid a pointer bug that every real TV would have shown.
  */
 export async function launch({ url, config, args = [], width, height, seed, env = {}, sandbox = false, keep } = {}) {
-  const port = nextPort++;
   // `keep` names a data folder that outlives the run (the survey's signed-in
   // pass: a person signed in there by hand). It is never deleted here.
   const userData = keep ?? mkdtempSync(join(tmpdir(), 'longboard-e2e-'));
@@ -288,6 +285,18 @@ export async function launch({ url, config, args = [], width, height, seed, env 
   );
   // Files a scenario wants in the data folder before the app starts.
   if (seed) seed(userData);
+  // The engine picks a free debugging port and writes it here; one left from an earlier run must not be read.
+  rmSync(join(userData, 'DevToolsActivePort'), { force: true });
+  let port = null;
+  const portNow = () => {
+    if (port) return port;
+    try {
+      port = Number(readFileSync(join(userData, 'DevToolsActivePort'), 'utf8').split('\n')[0]) || null;
+    } catch {
+      // not written yet
+    }
+    return port;
+  };
   const child = spawn(
     appBinary,
     [
@@ -298,7 +307,7 @@ export async function launch({ url, config, args = [], width, height, seed, env 
       ...(url ? [`--url=${url}`] : []),
       `--downloads=${join(userData, 'downloads')}`,
       ...args,
-      `--remote-debugging-port=${port}`,
+      '--remote-debugging-port=0',
       `--user-data-dir=${userData}`,
       '--password-store=basic',
       ...(sandbox ? [] : ['--no-sandbox']),
@@ -343,7 +352,12 @@ export async function launch({ url, config, args = [], width, height, seed, env 
           },
         },
       );
-      copy.on('exit', done);
+      // A copy that does not leave within half a minute is stopped: a hang must fail the scenario, not the run.
+      const stuck = setTimeout(() => copy.kill('SIGKILL'), 30_000);
+      copy.on('exit', () => {
+        clearTimeout(stuck);
+        done();
+      });
     });
   child.stdout.on('data', (d) => (app.log += d));
   child.stderr.on('data', (d) => (app.log += d));
@@ -351,7 +365,8 @@ export async function launch({ url, config, args = [], width, height, seed, env 
 
   const targets = async () => {
     try {
-      return (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).filter((t) => t.type === 'page');
+      if (!portNow()) return [];
+      return (await (await fetch(`http://127.0.0.1:${portNow()}/json/list`)).json()).filter((t) => t.type === 'page');
     } catch {
       return [];
     }
@@ -392,6 +407,9 @@ export async function launch({ url, config, args = [], width, height, seed, env 
   app.close = async () => {
     for (const view of open) view.close();
     child.kill();
+    // Given three seconds to go, then made to.
+    const gone = await Promise.race([app.exited, sleep(3000).then(() => false)]);
+    if (!gone) child.kill('SIGKILL');
     await sleep(300);
     // The app may still be writing as it goes: the folder is tried a few times, and a throw-away folder that
     // will not go is left for the system to clear, since it says nothing about Longboard.

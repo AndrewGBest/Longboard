@@ -1,7 +1,7 @@
 // Builds dist/: bundles each entry point and copies the two files that are
 // used as they are. Each output is a single file so the sandboxed preloads
 // never need `require` at runtime.
-import { copyFile, mkdir } from 'node:fs/promises';
+import { copyFile, mkdir, rm } from 'node:fs/promises';
 import { build } from 'esbuild';
 
 const common = {
@@ -11,6 +11,8 @@ const common = {
   target: 'es2022',
 };
 
+// Emptied first: whatever is in dist/ is packaged, and a file left from an older build must not be.
+await rm('dist', { recursive: true, force: true });
 await mkdir('dist', { recursive: true });
 
 // The shell (the main process).

@@ -214,7 +214,7 @@ export function home(s: ChromeState): HTMLElement {
         card(
           'pointer',
           'A pointer when you need one',
-          'The arrows move between links and buttons. For a site that needs a mouse, "Pointer" in the menu puts an arrow on the screen that you steer.',
+          'The arrows move between links and buttons. For a site that needs a mouse, "Pointer mode" in the menu puts an arrow on the screen that you steer.',
         ),
       ]),
     );

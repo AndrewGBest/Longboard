@@ -4,6 +4,7 @@ import { type ChromeState, type EditAction } from '../../shared/chrome';
 import { button, el, heading, note, row } from '../parts';
 import { render } from './render';
 import { tell, ui } from './ui';
+import { sure } from './settings/rows';
 
 /** "Add as an app": a name, two choices, and Add. The choices are kept here until Add is pressed. */
 export function addAppPanel(s: ChromeState): Node[] {
@@ -99,7 +100,7 @@ export function editPanel(s: ChromeState): Node[] {
   items.push(
     note(edit.marked === 1 ? '1 thing marked so far.' : `${edit.marked} things marked so far.`),
     row('edit-save', 'Save and finish', press('save'), { icon: 'check', disabled: edit.marked === 0 }),
-    row('edit-discard', 'Finish without saving', press('discard'), { cls: 'quiet' }),
+    sure('edit-discard', 'Finish without saving', 'Press again to throw the marks away', press('discard'), 'close'),
   );
   return items;
 }

@@ -1,5 +1,10 @@
 # Longboard: design
 
+> **Read this as the design, not as a description of today.** Much of it
+> is built now and some has changed in the building; where this file and
+> the code differ, the code is right and `docs/STATUS.md` says what is
+> built. Corrected on 2026-12-01 where the review found it most wrong.
+
 Claims are labelled **[Sourced]**, **[Decision]** (Andrew's, with date),
 **[Assumption]** (chosen by the agent because a question went unanswered) or
 **[Guess]**. Sources are listed at the end.
@@ -160,7 +165,7 @@ A built-in mode for making and adjusting profiles on the TV:
 - see the result immediately;
 - save as a readable file that can also be edited by hand.
 
-The editor is roadmap phase 4. Until then profiles are written as text files.
+The editor is built (roadmap phase 4; `src/main/browser/profile-editor.ts`). Profiles can still be written as text files.
 
 ### 4.6 Left out of the first version
 
@@ -197,8 +202,8 @@ meant for something else.
 ### 4.8 Settings **[Decision, 2026-11-18; the contents are the agent's assumption]**
 
 The menu has "Settings": a first page of headings and a page under each,
-driven like everything else. Every change takes effect at once (one says it
-needs a restart) and is kept in `config.json`, so the file and the screen are
+driven like everything else. Every change takes effect at once (a few say they
+need a restart: video decoding, the language and autoplay) and is kept in `config.json`, so the file and the screen are
 two ways to the same settings.
 
 | Page | What is there |
@@ -210,8 +215,8 @@ two ways to the same settings.
 | What sites may ask for | For each kind of access (camera, microphone, location...): may sites ask at all |
 | Profiles and apps | How many profiles there are; look for reviewed profiles daily, and now; import from USB; remove an app |
 | Downloads | Where files go, and a folder chooser driven with the arrows (the folder in use, up, into a folder, the home folder, USB sticks) |
-| Remote and keyboard buttons | Give a button a job by pressing it: Back, Menu, Pointer, Play or pause, Skip back, Skip forward, Search, OK. The arrows, OK and plain letters cannot be reassigned |
-| First page | Where settings are kept; put every setting back (button mappings stay); About and help |
+| Remote and keyboard buttons | Give a button a job by pressing it: Back, Menu, Pointer, Play or pause, Skip back, Skip forward, Search, Speak, OK. The arrows, OK, Back, Tab and plain letters cannot be reassigned. Controller buttons are given jobs in `config.json` only |
+| First page | Where settings are kept; put every setting back (button jobs too, from 0.3.34); About and help |
 
 Also under Search and starting: the language sites are asked for (next
 start). Under Size and video: the dark or light look sites are asked for,
@@ -249,7 +254,7 @@ embedded frame are not seen.
 - **Tabs:** the menu has "Tabs". It lists the pages that are open, brings
   one in front, closes one, and opens a new one, which starts on Home. An
   address or a tile opened from Home goes into the tab in front. Up to
-  eight; they are not kept when Longboard is closed. A tab that is not in
+  eight. From 0.3.29 they are kept for next time, unless private or switched off in Settings. A tab that is not in
   front is silent and its video is paused, as when Home is in front.
 - **Private tabs:** "New private tab" beside "New tab". Nothing opened in
   one is kept: no history, no recent site, and what its sites store goes
@@ -357,7 +362,7 @@ detection of blocking.
 | Select | OK, Enter, Space | A |
 | Back | Back, Backspace, Esc | B |
 | Menu | Menu key | Start |
-| Pointer mode | a dedicated key (to be chosen) | Right stick click |
+| Pointer mode | F2, or "Pointer mode" on the menu | Right stick click |
 | Play/pause | Play key, Space in the player | X |
 
 Key names are provisional. Remotes differ a great deal, so every action is
@@ -372,7 +377,7 @@ Space for OK.
 | Predictable | Back always goes back. The highlight never disappears. The same key does the same thing on every site |
 | Quick | Targets in section 9, measured in tests |
 | Compatible | A real, current Chromium that says what it is (Hard rule 3 has the one exception), so sites treat it as the browser it is |
-| Private | No telemetry. The only calls home are the profile catalogue and the filter lists, both to public hosts, both listed in Settings |
+| Private | No telemetry. Every request Longboard makes by itself is listed in Settings and can be turned off there (`src/shared/about.ts` keeps the list) |
 | Legible | Text sized for ten feet; a margin for TVs that cut off the edges. Android's older TV guidance suggests a 5% margin [Sourced: Android style] |
 | Repairable by its users | Profiles |
 
@@ -403,7 +408,7 @@ tests once there is something to measure.
 
 ## 10. What is unverified
 
-- Everything in this document is design; none of it has been built or run.
+- When this was written none of it had been built or run. Most of it is now built (STATUS.md).
 - Whether the generic mode is good enough on real sites is unknown until it
   is tried on a sample of them.
 - Whether a launcher entry can be created from inside a Flatpak depends on a
@@ -461,7 +466,7 @@ read from the page, taken from a search extract, or not confirmed.
 | The reader view drew headings in small capitals, repeated the title, and used the interface's type | Fixed; a reading typeface, a line length of about 34 em, and how long it takes to read |
 | Pages shown in place of a site (cannot reach, blocked, not secure) looked like another program | Same colours and type as the rest |
 | The page behind Home could only be got back through the menu | "Carry on" on Home; Back still does it |
-| A new person was told nothing | Three cards on an empty Home; the keys along the bottom |
+| A new person was told nothing | Three cards on an empty Home, and a one-time hint about Up twice for the menu (the keys along the bottom were not built) |
 
 **Where Longboard is ahead of TV browsers.** Most of them move a mouse
 pointer with the arrows (Silk, Xbox Edge, Steam Big Picture, TV Bro, Vewd)
@@ -475,8 +480,8 @@ browser in the comparison has together.
 
 | Missing | Why not yet |
 |---|---|
-| Saved passwords and autofill | Allowed by Hard rule 10 since 2026-11-18 but not built. It is the biggest gap: signing in with a remote is the slowest thing in the product |
-| Typing from a phone, and voice | The input layer was written for them (4.4); neither is built |
+| Saved passwords and autofill | Built in 0.3.0 (kept only when asked, with the system's keyring) |
+| Typing from a phone, and voice | Both built in 0.3.0 |
 | Search suggestions from the search site | Sends what is typed to the search site as it is typed. Brave ships it off [Search extract]; Edge ships it on [Sourced]. Needs Andrew's decision under Hard rule 12 |
 | Translation | Every engine for it is someone else's service or a large model |
 | Sync between machines | Needs a server, or an account with someone |

@@ -55,7 +55,8 @@
   button { transition: background-color .12s ease-out, color .12s ease-out, transform .12s ease-out; }
   button[data-longboard-focus], input[data-longboard-focus] { background: var(--focus) !important; color: var(--focus-ink) !important; }
   #panel button[data-longboard-focus] .sub, #panel button[data-longboard-focus] .value, button[data-longboard-focus] .sub { color: var(--focus-ink-2); }
-  button[data-longboard-focus] .switch { background: #aab3c0; }
+  /* Off on the highlighted (light) row: a dark track, so the white knob shows (was 1.9:1). */
+  button[data-longboard-focus] .switch { background: #3b4452; box-shadow: none; }
   button[data-longboard-focus] .switch.on { background: #0f8f7e; }
   input[data-longboard-focus]::placeholder { color: var(--focus-ink-2); }
 
@@ -122,7 +123,7 @@
 
   /* ---- The panel: a strip down the right. Over Home it lies on top of it;
      over a website the view itself is the strip, so the panel fills it. ---- */
-  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: 38vw; padding: 5vh 3.4vh 4vh; display: flex; flex-direction: column; gap: 1.1vh; background: var(--surface); box-shadow: -1vh 0 5vh rgba(0, 0, 0, .55); overflow-y: auto; scroll-padding: 10vh 0; animation: panel-in .16s ease-out; }
+  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: 38vw; padding: 5vh 5vw 5vh 3.4vh; display: flex; flex-direction: column; gap: 1.1vh; background: var(--surface); box-shadow: -1vh 0 5vh rgba(0, 0, 0, .55); overflow-y: auto; scroll-padding: 10vh 0; animation: panel-in .16s ease-out; }
   #panel.still { animation: none; }
   @keyframes panel-in { from { transform: translateX(3vh); opacity: 0; } }
   body.strip #panel { width: 100%; box-shadow: none; border-left: .2vh solid var(--line); }
@@ -154,9 +155,9 @@
   #panel .row.danger .label { color: var(--danger); }
   #panel .row.danger[data-longboard-focus] .label { color: #a3261d; }
   #panel .row.chosen { box-shadow: inset .5vh 0 0 var(--accent); }
-  .switch { flex: none; position: relative; width: 6.2vh; height: 3.4vh; border-radius: 10vh; background: #414b5b; transition: background-color .12s; }
+  .switch { flex: none; position: relative; width: 6.2vh; height: 3.4vh; border-radius: 10vh; background: #414b5b; box-shadow: inset 0 0 0 .3vh #8d97a6; transition: background-color .12s; }
   .switch::after { content: ''; position: absolute; top: .45vh; left: .45vh; width: 2.5vh; height: 2.5vh; border-radius: 50%; background: #fff; transition: transform .12s ease-out; }
-  .switch.on { background: #1ba896; }
+  .switch.on { background: #1ba896; box-shadow: none; }
   .switch.on::after { transform: translateX(2.8vh); }
 
   #panel .pair { display: flex; gap: 1.1vh; }

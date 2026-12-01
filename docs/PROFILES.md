@@ -112,6 +112,27 @@ A file with a key not in this table is refused whole, and so is one with a
 entries. A selector the browser cannot parse is dropped, never a reason to
 fail.
 
+The other limits the validator (`src/shared/profile.ts`) applies:
+
+| Key | Limit |
+|---|---|
+| `id` | At most 60 characters |
+| `name` | At most 80 characters |
+| `version` | At most 20 characters |
+| `authors` | 1 to 20 names, each at most 80 characters |
+| `match.hosts` | Lower case, ending in a name made of letters: no IP addresses, no `localhost` |
+| `match.paths` | Each starts with `/`, at most 200 characters |
+| `view.canvas` | Width and height of 3 or 4 digits each, such as `1280x720` |
+| `view.entry` | At most 200 characters; not `/` itself, not starting `//`, no query |
+| `view.carry` | 1 to 10 names, each of 1 to 30 letters, digits, `_` or `-` |
+| `focus.groups[]` | `name` (at most 60 characters) and `selector` are both required |
+| `evidence.outline` | A path next to the profile: at most 200 characters, no `..`, no `\`, not starting `/` |
+
+`view.device` chooses what Longboard tells the site only in a reviewed
+profile (the catalogue or built in). In a profile you wrote or imported it
+still gives the site's TV layout its keys and Back, but Longboard keeps
+saying what it always says (Hard rule 3).
+
 What a profile cannot do, by design: run code, rewrite the page's requests or
 content, say what Longboard calls itself (it can say `"tv"` and Longboard
 chooses the words), read what is typed, block or skip ads, press anything by itself, send the person to another site, or
@@ -134,7 +155,9 @@ Four sources, highest priority first **[Assumption, 2026-11-18]**:
    Applied automatically.
 4. **Built in:** a small set shipped with the app so it works offline.
 
-The data folder is `~/.config/Longboard` on Linux.
+The data folder is `~/.config/Longboard` for the AppImage and the tar.gz,
+and inside the Flatpak's own folder for the Flatpak. Settings' first page
+says where it is on the machine in use.
 
 ## 4. The shared catalogue **[Decision, 2026-11-18]**
 

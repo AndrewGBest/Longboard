@@ -2,7 +2,7 @@
 // Hard rule 8: every selector in a built-in profile must be shown by an
 // outline from the live site. This test rebuilds each page from the profile's
 // own outline file and checks every selector against it.
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { rulesFrom } from '../src/layer/profile/rules';
@@ -15,20 +15,22 @@ if (!checked.profile) throw new Error(`the built-in profile is not valid: ${chec
 const adapter = rulesFrom(checked.profile);
 
 /** The outline file holds several pages; a line starting with "####" begins one. */
-const pages = new Map<string, string>();
-{
+function outlinePages(file: string): Map<string, string> {
+  const found = new Map<string, string>();
   let name = '';
-  for (const line of readFileSync(join(DIR, checked.profile.evidence.outline), 'utf8').split('\n')) {
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
     if (line.startsWith('#### ')) name = line.slice(5).trim();
-    else if (name) pages.set(name, `${pages.get(name) ?? ''}${line}\n`);
+    else if (name) found.set(name, `${found.get(name) ?? ''}${line}\n`);
   }
+  return found;
 }
+const pages = outlinePages(join(DIR, checked.profile.evidence.outline));
 
 /** Rebuilds elements from outline lines: `tag#id.class[attr="v"][attr:len]{text:len}`. */
-function fromOutline(name: string): HTMLElement {
+function fromOutline(name: string, from: Map<string, string> = pages): HTMLElement {
   const root = document.createElement('div');
   const stack: Array<{ depth: number; el: Element }> = [{ depth: -1, el: root }];
-  const text = pages.get(name);
+  const text = from.get(name);
   if (text === undefined) throw new Error(`no outline named ${name}`);
   for (const line of text.split('\n')) {
     if (!line.trim() || line.startsWith('#')) continue;
@@ -129,4 +131,26 @@ describe('the built-in profile is backed by outlines', () => {
     const play = dom.querySelector('[data-testid="dp-atf-play-button"]')!;
     expect(isSpendControl(play, adapter.selectors.purchaseControls)).toBe(false);
   });
+});
+
+// Every built-in profile, not only the one above: a second one must be backed by its outline too (Hard rule 8).
+describe('every built-in profile is backed by its outline', () => {
+  const root = join(__dirname, '../profiles');
+  const dirs = readdirSync(root).filter((d) => existsSync(join(root, d, 'profile.json')));
+  it('there is at least one', () => expect(dirs.length).toBeGreaterThan(0));
+  for (const dir of dirs) {
+    it(`${dir}: every selector matches something in its outline`, () => {
+      const result = validateProfile(JSON.parse(readFileSync(join(root, dir, 'profile.json'), 'utf8')));
+      expect(result.problems).toEqual([]);
+      const profile = result.profile!;
+      const outline = outlinePages(join(root, dir, profile.evidence.outline));
+      const all = [...outline.keys()].map((name) => fromOutline(name, outline));
+      for (const [list, selectors] of Object.entries(rulesFrom(profile).selectors))
+        for (const sel of selectors)
+          expect(
+            all.some((dom) => dom.querySelector(sel) !== null),
+            `${dir} ${list}: ${sel}`,
+          ).toBe(true);
+    });
+  }
 });

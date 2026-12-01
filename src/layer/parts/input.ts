@@ -9,7 +9,6 @@ import { isTextEntry } from './core';
 
 /** What this part adds for the other parts to use. */
 export interface InputPart {
-  // The listeners, kept so that stopping the layer can take them off again.
   /** A key was pressed: turned into an action and carried out, or left to the site. */
   onKey: (e: KeyboardEvent) => void;
   /** Takes the keys back from an embedded frame that has taken them for itself. */
@@ -48,9 +47,7 @@ export function createInput(core: LayerCore): InputPart {
         core.topEdge.reset();
         return;
       }
-      const edge = core.topEdge.up(at);
-      if (edge === 'menu') core.send({ kind: 'menu' });
-      else if (edge === 'hint') core.overlay.toast('Press Up again for the menu');
+      core.upAtTop(at);
     }, 200);
   };
 
@@ -158,7 +155,8 @@ export function createInput(core: LayerCore): InputPart {
       core.view.setTimeout(() => {
         // Only back to what the highlight came from: a page that focuses
         // something else as it draws is not telling the highlight where to go.
-        if (el.isConnected && core.doc.activeElement === el) core.nav.comeBack(core.nav.candidates(true), el);
+        if (el.isConnected && core.doc.activeElement === el && core.nav.mightComeBack())
+          core.nav.comeBack(core.nav.candidates(true), el);
       }, 50);
     }
     adoptField(el);

@@ -136,7 +136,7 @@
       <p class="small">Unpack it anywhere and run <code>longboard</code> inside it.</p>
     </div>
   </div>
-  <p class="small">Releases are not signed. GitHub shows a SHA-256 digest beside each file on the <a href="https://github.com/AndrewGBest/Longboard/releases/latest">release page</a>, where the <a href="https://github.com/AndrewGBest/Longboard/blob/main/docs/RELEASE-NOTES.md">release notes</a> are too. The ARM packages are built and tested by script and have not yet been tried on an ARM TV box.</p>
+  <p class="small">Releases are not signed with a key of the project's own. From 0.3.28 each carries a build attestation saying it was built by this repository's release workflow (<code>gh attestation verify &lt;file&gt; -R AndrewGBest/Longboard</code>), and GitHub shows a SHA-256 digest beside each file on the <a href="https://github.com/AndrewGBest/Longboard/releases/latest">release page</a>, where the <a href="https://github.com/AndrewGBest/Longboard/blob/main/docs/RELEASE-NOTES.md">release notes</a> are too. The ARM packages are built and tested by script and have not yet been tried on an ARM TV box.</p>
 
   <h3>Buttons</h3>
   <div class="scroll">
@@ -144,9 +144,11 @@
     <tbody>
       <tr><th scope="row">Arrows, D-pad</th><td>Move the highlight; scroll when there is nothing to move to</td></tr>
       <tr><th scope="row">OK, Enter, A</th><td>Select. On a text field: the on-screen keyboard</td></tr>
-      <tr><th scope="row">Back, Escape, B</th><td>Back; Home from a site's first page</td></tr>
+      <tr><th scope="row">Back, Escape, Backspace, B</th><td>Back; Home from a site's first page</td></tr>
       <tr><th scope="row">Menu key, Start, or Up twice at the top of a page</th><td>The menu</td></tr>
-      <tr><th scope="row">F2, pressing the right stick</th><td>The on-screen pointer, on and off</td></tr>
+      <tr><th scope="row">"Pointer mode" in the menu, F2, pressing the right stick</th><td>The on-screen pointer, on and off</td></tr>
+      <tr><th scope="row">A remote's Home button</th><td>Home</td></tr>
+      <tr><th scope="row">Ctrl+Q</th><td>Quit</td></tr>
     </tbody>
   </table>
   </div>
@@ -168,11 +170,11 @@
   </details>
   <details>
     <summary>What is missing compared with a mainstream browser?</summary>
-    <p>Safe Browsing as the big browsers have it (Longboard warns only about sites on three public lists), sync and translation. Releases are not signed. The <a href="https://github.com/AndrewGBest/Longboard#what-is-missing">full list</a> is kept honest.</p>
+    <p>Safe Browsing as the big browsers have it (Longboard warns only about sites on three public lists), sync and translation. Releases carry a build attestation but are not signed with a key of the project's own. The <a href="https://github.com/AndrewGBest/Longboard#what-is-missing">full list</a> is kept honest.</p>
   </details>
   <details>
     <summary>Which remotes and controllers work?</summary>
-    <p>Anything the system sees as a keyboard, which is how most remotes arrive, or as a game controller. Buttons can be given other jobs in Settings.</p>
+    <p>Anything the system sees as a keyboard, which is how most remotes arrive, or as a game controller. A remote's or keyboard's buttons can be given other jobs in Settings; a controller's, in <code>config.json</code>.</p>
   </details>
   <details>
     <summary>Windows, Mac, TVs that run Android?</summary>

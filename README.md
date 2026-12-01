@@ -108,8 +108,9 @@ yet been tried on an ARM TV box.
 | Ctrl+Q | Quit |
 
 While a video plays, OK pauses and plays, left and right seek, and up and
-down bring up the player's own controls. Keys and controller buttons can be
-remapped in Settings or in `~/.config/Longboard/config.json`.
+down bring up the player's own controls. A remote's or keyboard's buttons can
+be given other jobs in Settings; a controller's in `config.json` (Settings
+says where that file is).
 
 ## What works
 
@@ -134,7 +135,9 @@ Names are used only to say what was tested; see the notice at the foot.
 > [!NOTE]
 > Picture quality is the service's decision. Several services send a browser
 > on Linux a smaller picture than they send a TV app, because of how
-> protected playback works there. Longboard does not, and will not, work
+> protected playback works there (Netflix, for one, lists browsers on Linux
+> as "up to HD (720p)":
+> [its help page](https://help.netflix.com/en/node/23742)). Longboard does not, and will not, work
 > around that.
 
 ## What is missing
