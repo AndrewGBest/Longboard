@@ -348,16 +348,19 @@ export default async function run() {
       check('nothing covers a site that has come', await cover(), null);
       // Another site (this machine under its other name), asked for the way an app's entry asks.
       await app.again([`--url=http://localhost:${new URL(site.origin).port}/late-page`]);
-      await sleep(700);
+      // Looked for as soon as it can be: starting a second copy can take
+      // seconds on a slow machine (4.6 on a CI runner, 2026-11-30), and a
+      // fixed wait then ran past the page's arrival.
+      const covered = await until(cover, (name) => name === 'localhost', 60, 100);
       check(
         'while the other site is on its way the window is covered, with its name',
-        [await cover(), await page.evaluate('document.getElementById("came") !== null')],
+        [covered, await page.evaluate('document.getElementById("came") !== null')],
         ['localhost', false],
       );
       await until(
         () => page.evaluate('document.getElementById("came") !== null').catch(() => false),
         (there) => there === true,
-        100,
+        150,
         100,
       );
       await sleep(900);

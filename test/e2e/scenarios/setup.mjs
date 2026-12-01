@@ -75,7 +75,7 @@ export const site = await serveFixtures({
         res
           .writeHead(200, { 'content-type': 'text/html' })
           .end('<!doctype html><title>late</title><a href="#" id="came">here at last</a>'),
-      5000,
+      8000,
     ),
   '/slow.png': (_req, res) => setTimeout(() => res.writeHead(200, { 'content-type': 'image/png' }).end(siteIcon), 3500),
   // A made-up search site's suggestions, in the shape the real ones answer in.
