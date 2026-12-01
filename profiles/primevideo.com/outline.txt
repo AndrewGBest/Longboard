@@ -5,6 +5,8 @@
 # structural attributes, and the lengths of text and of withheld attributes.
 # No titles, names, addresses or account details. Lines starting with "#" are
 # notes; a line starting with "####" begins the outline of one page.
+# Checked 2026-12-01: taken in a signed-in session, and holds no names, titles,
+# addresses or account details (Longboard's CLAUDE.md, rule 10).
 
 #### home-search
 # Trimmed from an outline of the live site's home page, captured 2026-11-13 (signed in).

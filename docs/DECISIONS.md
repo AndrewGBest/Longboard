@@ -3,6 +3,44 @@
 Newest first. Each entry says who decided and why, so a later session does not
 re-argue it without new information.
 
+## 2026-12-01: outlines from a signed-in session may be committed once checked (rule 10)
+
+From the review of 2026-12-01. Rule 10 said nothing captured from a
+signed-in session is committed, and the entry of 2026-11-21 below read it
+as "outlines are taken signed out". Three outlines were nonetheless taken
+signed in and committed: Prime Video's (built in, and shipped in the
+package), Apple TV's and the cloud-gaming site's (in the profiles
+repository).
+
+**Decided by Andrew** ("Allow checked signed-in ones"): an outline may
+come from a signed-in session once it is checked to hold no names, titles,
+addresses or account details, and the outline says so. CLAUDE.md's rule 10
+now says this. Everything else captured signed in (cookies, HAR files,
+screenshots, browsing data) stays out, as before. The row "Outlines for
+profiles of sites that need an account | Taken signed out" below is
+replaced by this entry.
+
+**Checked, 2026-12-01:** the three outlines hold tag names, masked classes
+and the names of attributes only; no attribute value other than a fixed
+structural word or a masked `:id`, no address, no person's name. The only
+`@` in them is part of a stylesheet class name.
+
+## 2026-12-01: the Rogers test of 2026-11-23 was run with rules 2 and 3 waived by Andrew
+
+The review of 2026-12-01 read STATUS's entry of 2026-11-23 ("test whatever
+methods to see if you can get Rogers working") as a breach of rules 2 and
+3: a test-only override told the service Longboard was ChromeOS, Windows
+and then macOS, and the licence server's answer (403) was read. Andrew,
+2026-12-01: "I requested that rule to be waived for the test."
+
+- The waiver was Andrew's, for that one test only. It does not carry over:
+  any other test that says Longboard is another maker's system, or that
+  looks at what a licence server answers, needs his word again first.
+- Nothing of the override was ever committed (`git log -S` finds none),
+  and nothing of it is in Longboard.
+- The review asked for the rule checker to look under `test/` for identity
+  overrides too. Not done: Andrew chose to record the waiver only.
+
 ## 2026-12-01: what an extension may do is what its manifest asked for; updates go through Longboard's own checks
 
 From the review of 2026-12-01, chosen by Andrew ("Gate APIs, verify

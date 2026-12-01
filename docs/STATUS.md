@@ -741,7 +741,8 @@ account or the line is in it as well.
 **Andrew: "test whatever methods to see if you can get Rogers working."**
 He signed in himself. Everything below was done with a temporary,
 test-only switch for the identity, **since removed; nothing of it is in
-Longboard**.
+Longboard**. (Recorded 2026-12-01: rules 2 and 3 were waived by Andrew for
+this test only; DECISIONS, 2026-12-01.)
 
 | Step | Longboard says Linux (the truth) | Says ChromeOS, Windows or macOS (the system only, in the user agent) |
 |---|---|---|

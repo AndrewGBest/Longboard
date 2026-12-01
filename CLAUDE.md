@@ -78,7 +78,10 @@ The reasoning for each is in `docs/LEGAL-GUARDRAILS.md`.
     codes are never logged. Longboard may keep a password only when the person
     asks it to, encrypted with the system's keyring, on this machine only,
     never synced or sent anywhere. Never commit cookies, profiles of browsing
-    data, HAR files or anything captured from a signed-in session.
+    data, HAR files or anything captured from a signed-in session. The one
+    exception (Andrew, 2026-12-01): a page outline, which is structure only,
+    may come from a signed-in session once it has been checked to hold no
+    names, titles, addresses or account details, and says that it was.
 11. **Automation never spends money.** Any agent- or script-driven run uses
     `--automation`, which blocks purchase, rental, subscription and sign-up
     controls. Never disable or weaken the guard to get a test through.
