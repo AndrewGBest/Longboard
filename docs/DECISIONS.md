@@ -207,9 +207,16 @@ Each item is the agent's choice (assumptions), from the review's evidence.
   are said by the page only when a controller button is mapped to them;
   keys are handled by the shell itself. Telling a real request from a
   forged one there would need the controller read by the shell.
-- **Cookie encryption** (an Electron fuse) waits for a test on a built
-  package: Electron's documentation says turning it on is one way, and
-  done wrong it signs the person out of every site.
+- **Cookie encryption** is on (the Electron fuse `enableCookieEncryption`).
+  Measured 2026-12-01 on a package built here: a cookie set by a copy
+  without the fuse is still read by a copy with it, the new cookies are
+  stored encrypted (`v10`; with a keyring, such as KDE's, the key is the
+  keyring's), and both are there after a restart. **The cost, from
+  Electron's documentation:** the change is one way. A copy without the
+  fuse cannot read what one with it wrote: going back to 0.3.33 or older
+  by hand, or running Longboard from source (`npm start`) on the same data
+  folder, signs the person out of every site. The updater never installs
+  an older version.
 
 ## 2026-12-01: a new version is installed only when its build record holds
 

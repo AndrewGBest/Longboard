@@ -42,6 +42,29 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-01, later: the review's medium and low findings (0.3.34, not released)
+
+Andrew: "Handle all the medium and low findings yourself and give me a
+update after". What was done and what was left, with reasons, is in
+DECISIONS (2026-12-01, three entries).
+
+- **Tested:** 692 unit tests; the whole end-to-end suite (674 checks)
+  against the source, and again against a package built here with every
+  change in it; the package's fuses read back (cookie encryption on, the
+  rest as before); its archive holds no source maps (437 before).
+- **Cookie encryption** was measured before it was switched on: a cookie
+  written by a package without it was read by one with it, and new
+  cookies were stored encrypted. Going back to an older version by hand
+  after 0.3.34 signs the person out of every site (Electron's
+  documentation; DECISIONS).
+- **Not tested:** any of this by a person with a remote; the "cannot reach"
+  page's links and two-press rows on a real TV; the workflow changes
+  (time limits, the build record attached to a release) until the next
+  release runs them.
+- **Left for Andrew:** the release approval gate and branch protection
+  (not chosen earlier); deleting the stale `steam-hand-back` branch; a
+  proper trademark search; signing; how often to release.
+
 ## 2026-12-01: the review, and its fixes (0.3.34, not released)
 
 Andrew: "Spin up multiple agents … scrutinizing every aspect of the

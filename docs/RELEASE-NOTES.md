@@ -37,6 +37,9 @@ New in 0.3.34 (not released yet):
   is never drawn from an SVG; spell-checking is off, so no dictionaries
   are fetched; only a reviewed profile can change what Longboard tells a
   site it is.
+- **Cookies are stored encrypted** on disk, with the system's keyring
+  where there is one. Sign-ins carry over. Going back to an older version
+  by hand afterwards would sign you out of every site.
 - **Site icons have a switch** (Settings, Privacy), and Settings' text on
   what Longboard fetches by itself now names them.
 - **Ctrl+Shift+F and Ctrl+Shift+B are the page's own** except while a
