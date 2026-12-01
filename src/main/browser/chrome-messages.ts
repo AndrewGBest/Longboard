@@ -41,6 +41,9 @@ export function createChromeMessages(core: Core): ChromeMessagesPart {
   );
   /** True while a change to Home that the PIN was just given for is being made. */
   let pinGiven = false;
+  /** The ten seconds Settings waits for a button. */
+  let captureTimer: NodeJS.Timeout | undefined;
+  const CAPTURE_MS = 10_000;
   const onChrome = (event: Electron.IpcMainEvent, msg: ChromeMessage): void => {
     // Only Longboard's own screen, and only its top frame.
     if (event.sender !== core.chrome || event.senderFrame !== core.chrome.mainFrame) return;
@@ -219,12 +222,23 @@ export function createChromeMessages(core: Core): ChromeMessagesPart {
         else core.notify('That folder cannot be opened');
         core.layout();
         break;
-      case 'captureButton':
+      case 'captureButton': {
         if (core.panel !== 'settings') break;
         core.capturing =
           typeof msg.action === 'string' && BUTTON_ACTIONS.some((a) => a.action === msg.action) ? msg.action : null;
+        clearTimeout(captureTimer);
+        // Given up on after ten seconds, so nothing is left waiting for a press nobody makes.
+        const asked = core.capturing;
+        if (asked)
+          captureTimer = setTimeout(() => {
+            if (core.capturing !== asked) return;
+            core.capturing = null;
+            core.notify('No button was set');
+            core.layout();
+          }, CAPTURE_MS);
         core.layout();
         break;
+      }
       case 'clearButtons':
         if (core.panel !== 'settings' || typeof msg.action !== 'string') break;
         if (core.deps.settings.set('keys', unmapButtons(core.config.keys, msg.action))) core.sendKeys();

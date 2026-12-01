@@ -75,12 +75,16 @@ export function changeSetting(raw: unknown, name: unknown, value: unknown): Reco
   return next;
 }
 
-/** config.json with every setting the screen can change taken out: key mappings and the rest stay. */
+/**
+ * config.json with every setting the screen can change taken out, the
+ * buttons given jobs on the screen among them: "Put every setting back" is
+ * also the way out for someone whose remote has lost a button to a job.
+ * What only the file can change (controller buttons and the rest) stays.
+ */
 export function resetSettings(raw: unknown): Record<string, unknown> {
   const next: Record<string, unknown> =
     raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...(raw as Record<string, unknown>) } : {};
-  // Button mappings are the person's remote, not a preference: they stay.
-  for (const name of SETTING_NAMES) if (name !== 'keys') delete next[name];
+  for (const name of SETTING_NAMES) delete next[name];
   return next;
 }
 
@@ -113,8 +117,29 @@ export const BUTTON_ACTIONS: readonly { action: string; words: string }[] = [
   { action: 'select', words: 'OK' },
 ];
 
-/** Keys that are never given another job from the screen: without them the screen itself could not be used. */
-const KEPT_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Tab'];
+/**
+ * Keys that cancel the wait for a button: every key a remote, controller or
+ * keyboard sends for Back. (Many remotes send BrowserBack or GoBack; taken
+ * as the button being given, they took Back away from a remote with no
+ * other way back.)
+ */
+export const CANCEL_KEYS: readonly string[] = ['Escape', 'Backspace', 'BrowserBack', 'GoBack'];
+
+/**
+ * Keys that are never given another job from the screen: without them the
+ * screen itself could not be used. Every name a remote's OK and Back arrive by.
+ */
+const KEPT_KEYS = [
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'Enter',
+  'Select',
+  'Accept',
+  'Tab',
+  ...CANCEL_KEYS,
+];
 
 /**
  * The button mappings after `key` (as the keyboard reports it, with whether

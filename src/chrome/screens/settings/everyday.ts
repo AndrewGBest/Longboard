@@ -134,7 +134,13 @@ export function remotePage(st: Settings): Node[] {
     const words = st.buttons.find((b) => b.action === st.capturing)?.words ?? st.capturing;
     items.push(
       el('p', { cls: 'lead', text: `Press the button to use for "${words}". Back cancels.` }),
-      note('The arrows, OK and plain letters and numbers cannot be given another job.'),
+      note(
+        'The arrows, OK, Back and plain letters and numbers cannot be given another job. Nothing is set if no button is pressed within ten seconds.',
+      ),
+      row('capture-cancel', 'Cancel', () => tell({ kind: 'captureButton', action: null }), {
+        icon: 'back',
+        cls: 'quiet',
+      }),
     );
     return items;
   }

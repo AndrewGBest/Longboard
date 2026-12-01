@@ -57,7 +57,6 @@ describe('changing a setting', () => {
   });
   it('resetting takes out the settings and keeps the key mappings', () => {
     expect(resetSettings({ ...file, adBlocking: 'off', pageSize: 1.5, neverAsk: ['camera'] })).toEqual({
-      keys: { F9: 'menu' },
       somethingNewer: 1,
     });
   });
@@ -175,7 +174,12 @@ describe('giving a button a job', () => {
       'ArrowLeft',
       'ArrowRight',
       'Enter',
+      'Select',
+      'Accept',
       'Escape',
+      'Backspace',
+      'BrowserBack',
+      'GoBack',
       'Tab',
       'Control',
       'Shift',
@@ -194,8 +198,8 @@ describe('giving a button a job', () => {
     expect(changeSetting({}, 'keys', mapButton({}, 'F7', false, 'back'))).toEqual({ keys: { F7: 'back' } });
     expect(changeSetting({}, 'keys', { F7: 'explode' })).toBeNull();
   });
-  it('takes every button away from one action, and keeps them through a reset', () => {
+  it('takes every button away from one action, and a reset takes them all away', () => {
     expect(unmapButtons({ F7: 'back', F8: 'back', F9: 'menu' }, 'back')).toEqual({ F9: 'menu' });
-    expect(resetSettings({ keys: { F9: 'menu' }, history: false, language: 'fr' })).toEqual({ keys: { F9: 'menu' } });
+    expect(resetSettings({ keys: { F9: 'menu' }, history: false, language: 'fr' })).toEqual({});
   });
 });

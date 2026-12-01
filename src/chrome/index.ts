@@ -164,7 +164,10 @@ const start = (): void => {
         } else if (ui.state.panel === 'settings' && ui.choosing) {
           ui.choosing = null;
           render();
-        } else if (ui.state.panel === 'settings' && ui.state.settings?.folders) tell({ kind: 'folder', path: null });
+        } else if (ui.state.panel === 'settings' && ui.state.settings?.capturing)
+          // A controller's Back while Settings waits for a button: the wait ends, and nothing else happens.
+          tell({ kind: 'captureButton', action: null });
+        else if (ui.state.panel === 'settings' && ui.state.settings?.folders) tell({ kind: 'folder', path: null });
         else if (ui.state.panel === 'settings' && ui.settingsPage !== 'main') {
           ui.settingsPage = ui.settingsPage === 'adsList' ? 'ads' : 'main';
           ui.confirming = null;

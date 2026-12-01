@@ -33,6 +33,7 @@ export function createMenu(core: Core): MenuPart {
         if (!core.panel) core.toggleMenu();
         break;
       case 'close':
+        core.capturing = null;
         // Leaving the choosing of a new PIN goes back to Settings, where it was started.
         core.panel =
           core.panel === 'pin' && core.pinFor && ('set' in core.pinFor || core.pinFor.back === 'settings')

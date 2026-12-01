@@ -6,7 +6,7 @@ import { app, type WebContents } from 'electron';
 import { shortcutFor, type Shortcut } from '../../shared/shortcuts';
 import { keyToAction } from '../../layer/input/keys';
 import { strayKeyCode } from '../../shared/player-keys';
-import { mapButton } from '../../shared/settings';
+import { CANCEL_KEYS, mapButton } from '../../shared/settings';
 import type { Core } from './core';
 import { isNotice } from './core';
 
@@ -242,19 +242,12 @@ export function createKeys(core: Core): Omit<KeysPart, 'frameField' | 'awayAt'> 
         event.preventDefault();
         const action = core.capturing;
         core.capturing = null;
-        const next =
-          input.key === 'Escape' || input.key === 'Backspace'
-            ? null
-            : mapButton(core.config.keys, input.key, input.control, action);
+        const cancel = CANCEL_KEYS.includes(input.key);
+        const next = cancel ? null : mapButton(core.config.keys, input.key, input.control, action);
         if (next && core.deps.settings.set('keys', next)) {
           sendKeys();
           core.notify('That button is set');
-        } else
-          core.notify(
-            input.key === 'Escape' || input.key === 'Backspace'
-              ? 'No button was set'
-              : 'That button cannot be used for this',
-          );
+        } else core.notify(cancel ? 'No button was set' : 'That button cannot be used for this');
         core.layout();
         return;
       }

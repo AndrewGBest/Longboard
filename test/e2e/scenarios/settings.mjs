@@ -627,6 +627,23 @@ export default async function run() {
         ['That button cannot be used for this', false],
       );
       await open('button-back');
+      check('the wait for a button can be cancelled on the screen', await chrome.focused(), 'capture-cancel');
+      // A remote's own Back key: it cancels, and is never given the job. (Key down only: the
+      // engine never answers a key up for this key over the debugging protocol.)
+      await chrome.cdp.send('Input.dispatchKeyEvent', {
+        type: 'rawKeyDown',
+        key: 'BrowserBack',
+        code: 'BrowserBack',
+        windowsVirtualKeyCode: 166,
+        nativeVirtualKeyCode: 166,
+      });
+      await sleep(500);
+      check(
+        "a remote's Back key cancels the wait and gets no job",
+        [await chrome.toastText(), 'keys' in file(), await text('button-back')],
+        ['No button was set', false, 'Back: add a button'],
+      );
+      await open('button-back');
       await chrome.press('F7', 500);
       check(
         'the next button pressed gets the job, and is kept',
@@ -646,7 +663,7 @@ export default async function run() {
 
       await open('settings-reset');
       await chrome.press('Enter', 500);
-      check('putting everything back takes two presses and leaves no settings behind', file(), { keys: {} });
+      check('putting everything back takes two presses and leaves no settings behind, buttons included', file(), {});
       await chrome.press('Escape', 400);
       check('Back on the first page closes Settings', await chrome.evaluate('document.getElementById("panel")'), null);
     },
