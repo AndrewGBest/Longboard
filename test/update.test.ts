@@ -13,6 +13,10 @@ import {
   updateMode,
   updateWords,
   versionNumbers,
+  attestationsAddress,
+  buildRecordsFor,
+  BUILD_RECORD,
+  releaseSigner,
 } from '../src/shared/update';
 import { Updater } from '../src/main/update';
 import { parseConfig } from '../src/shared/config';
@@ -111,11 +115,16 @@ describe('the setting', () => {
 });
 
 describe('installing a new version', () => {
-  const make = (release: unknown, arrives: string, opts: { target?: boolean; current?: string } = {}) => {
+  const make = (
+    release: unknown,
+    arrives: string,
+    opts: { target?: boolean; current?: string; proof?: Error } = {},
+  ) => {
     const folder = mkdtempSync(join(tmpdir(), 'longboard-update-'));
     const target = join(folder, 'Longboard.AppImage');
     writeFileSync(target, 'old');
     const notes: string[] = [];
+    const proved: string[] = [];
     let asked = 0;
     const updater = new Updater({
       current: opts.current ?? '1.0.0',
@@ -133,10 +142,14 @@ describe('installing a new version', () => {
         writeFileSync(to, arrives);
         return { size: arrives.length, sha256: sha(arrives) };
       },
+      prove: async (file, version) => {
+        proved.push(`${file.name} ${file.sha256.slice(0, 8)} ${version}`);
+        if (opts.proof) throw opts.proof;
+      },
       now: () => 1_000_000,
       note: (l) => notes.push(l),
     });
-    return { updater, folder, target, notes, asked: () => asked };
+    return { updater, folder, target, notes, proved, asked: () => asked };
   };
   it('puts a newer package that matches its checksum in place, leaving nothing else behind', async () => {
     const t = make(feed('1.1.0', 'the new one'), 'the new one');
@@ -147,6 +160,17 @@ describe('installing a new version', () => {
     await t.updater.check(true);
     expect(t.asked()).toBe(1);
     expect((await t.updater.check(true, true)).installed).toBe('1.1.0');
+  });
+  it('asks for the build proof of the file that arrived, and leaves the copy in use alone when it fails', async () => {
+    const good = make(feed('1.1.0', 'the new one'), 'the new one');
+    await good.updater.check(true);
+    expect(good.proved).toHaveLength(1);
+    expect(good.proved[0]).toMatch(/ 1\.1\.0$/);
+    const t = make(feed('1.1.0', 'the new one'), 'the new one', { proof: new Error('GitHub has no build record') });
+    expect(await t.updater.check(true)).toEqual({ checkedAt: 1_000_000, available: '1.1.0' });
+    expect(readFileSync(t.target, 'utf8')).toBe('old');
+    expect(readdirSync(t.folder).sort()).toEqual(['Longboard.AppImage', 'data']);
+    expect(t.notes.join()).toMatch(/could not be installed \(Error: GitHub has no build record/);
   });
   it('leaves the copy in use alone when what arrives is not what the release describes', async () => {
     const t = make(feed('1.1.0', 'the new one'), 'something else');
@@ -176,5 +200,57 @@ describe('installing a new version', () => {
       expect(await t.updater.check(true)).toEqual({ checkedAt: 1_000_000 });
       expect(readFileSync(t.target, 'utf8')).toBe('old');
     }
+  });
+});
+
+describe('the build proof', () => {
+  const statement = (over: Record<string, unknown> = {}) => ({
+    _type: 'https://in-toto.io/Statement/v1',
+    predicateType: BUILD_RECORD,
+    subject: [
+      { name: 'Longboard-x86_64.AppImage', digest: { sha256: 'ab'.repeat(32) } },
+      { name: 'Longboard-x64.tar.gz', digest: { sha256: 'cd'.repeat(32) } },
+    ],
+    ...over,
+  });
+  const bundle = (st: unknown, payloadType = 'application/vnd.in-toto+json') => ({
+    bundle: { dsseEnvelope: { payloadType, payload: Buffer.from(JSON.stringify(st)).toString('base64') } },
+  });
+
+  it('keeps only build records naming this file with this checksum', () => {
+    const answer = {
+      attestations: [
+        bundle(statement()),
+        bundle(statement({ predicateType: 'https://in-toto.io/attestation/release/v0.2' })),
+        bundle(statement(), 'text/plain'),
+        { bundle: { dsseEnvelope: { payloadType: 'application/vnd.in-toto+json', payload: 'not base64 json' } } },
+        null,
+      ],
+    };
+    expect(buildRecordsFor(answer, 'Longboard-x86_64.AppImage', 'ab'.repeat(32))).toHaveLength(1);
+    expect(buildRecordsFor(answer, 'Longboard-x86_64.AppImage', 'cd'.repeat(32))).toEqual([]);
+    expect(buildRecordsFor(answer, 'Longboard-arm64.AppImage', 'ab'.repeat(32))).toEqual([]);
+    expect(buildRecordsFor({ message: 'Not Found' }, 'x', 'y')).toEqual([]);
+    expect(buildRecordsFor(null, 'x', 'y')).toEqual([]);
+  });
+
+  it("accepts as signer only the release workflow at that version's tag", () => {
+    const signer = new RegExp(releaseSigner('0.3.34'));
+    expect(
+      signer.test('https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34'),
+    ).toBe(true);
+    for (const other of [
+      'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.33',
+      'https://github.com/AndrewGBest/Longboard/.github/workflows/build.yml@refs/tags/v0.3.34',
+      'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/heads/main',
+      'https://github.com/Someone/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
+      'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.345',
+      'https://githubXcom/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
+    ])
+      expect(signer.test(other), other).toBe(false);
+    expect(() => releaseSigner('0.3.34; rm')).toThrow();
+    expect(attestationsAddress('ab'.repeat(32))).toBe(
+      `https://api.github.com/repos/AndrewGBest/Longboard/attestations/sha256:${'ab'.repeat(32)}`,
+    );
   });
 });

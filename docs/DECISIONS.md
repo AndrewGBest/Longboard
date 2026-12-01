@@ -3,6 +3,62 @@
 Newest first. Each entry says who decided and why, so a later session does not
 re-argue it without new information.
 
+## 2026-12-01: a new version is installed only when its build record holds
+
+From the review of 2026-12-01, chosen by Andrew ("Check where it was
+built"). The updater took a package when its size and SHA-256 matched what
+GitHub's release API said, which proves the file arrived whole, not who
+made it: anyone able to push a version tag reached every AppImage within a
+day.
+
+**Decided:** before a downloaded package is put in place, the updater asks
+GitHub for the attestations of its SHA-256 and needs one that is all of:
+
+- a build record (`https://slsa.dev/provenance/v1`) naming the file by its
+  name and SHA-256;
+- signed through Sigstore's public service, with a certificate issued to
+  GitHub's workflow sign-in (`https://token.actions.githubusercontent.com`)
+  for exactly `AndrewGBest/Longboard/.github/workflows/release.yml` at the
+  tag `v<that version>`;
+- entered in Sigstore's public transparency log.
+
+Otherwise the package is thrown away and the copy in use stays, and the
+reason goes to the log. The release workflow has made these records since
+0.3.28 (`actions/attest`).
+
+**Measured, 2026-12-01:** the code as built, run under Electron's own Node
+(24.22.1) against the real 0.3.33 x86_64 AppImage: verified. The same file
+said to be 0.3.34: refused ("certificate identity error"). The same
+checksum under the ARM file's name: no record found.
+
+**New runtime dependency:** `sigstore` 5.0.1 (Apache-2.0), pinned exactly,
+published 2026-11-05; it is Sigstore's own JavaScript client and pulls in
+its verify, bundle, TUF and signing parts and their dependencies, all MIT,
+ISC, BlueOak-1.0.0, BSD-2-Clause or Apache-2.0 (read from the lockfile).
+`npm audit --omit=dev` finds nothing. The signing part is not used. It
+adds about 1.9 MB to `dist/main.js` (0.98 MB before, 2.8 MB after).
+
+**New background requests (rule 12), only when a new version is about to
+be installed:** GitHub's attestation API for that file's checksum, and
+Sigstore's TUF repository (`tuf-repo-cdn.sigstore.dev`) for its trusted
+keys when the copy cached in the data folder (`sigstore/`) has expired.
+Neither carries anything about the person. Disclosed with the update check
+in Settings' text on background requests; "New versions: off" stops both,
+as it stops the check itself.
+
+**Assumptions (the agent's):**
+
+- A scripted run (`--automation`) pointed at a feed of its own
+  (`--updates=`) skips the proof: its packages are made up and nothing
+  signed them. Without `--automation`, a feed of its own still needs a
+  record signed for this repository's workflow, so the switch cannot be
+  used to install someone else's build.
+- The TUF requests go through the library's own fetching (Node's network,
+  not Electron's), so a proxy set only in Electron is not used for them.
+- Also from the review: the temporary download file is now removed first
+  and created with `O_EXCL`, so a file or link left by another user under
+  that name is never written into.
+
 ## 2026-12-01: outlines from a signed-in session may be committed once checked (rule 10)
 
 From the review of 2026-12-01. Rule 10 said nothing captured from a

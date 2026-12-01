@@ -14,7 +14,17 @@ import { parseConfig, type UserConfig } from '../shared/config';
 import { listsInUse } from '../shared/privacy';
 import { PRODUCT } from '../shared/product';
 import { changeSetting, resetSettings } from '../shared/settings';
-import { RELEASE_FEED, updateMode, updateWords, type UpdateState } from '../shared/update';
+import {
+  attestationsAddress,
+  buildRecordsFor,
+  RELEASE_FEED,
+  releaseSigner,
+  updateMode,
+  updateWords,
+  WORKFLOW_ISSUER,
+  type UpdateState,
+} from '../shared/update';
+import { verify as verifyBuildRecord } from 'sigstore';
 import { FilterStore } from './adblock';
 import { HARMFUL_KEPT_MS, HARMFUL_LISTS, warnsOfHarm } from '../shared/harmful';
 import { createBrowser } from './browser';
@@ -259,7 +269,7 @@ async function main(): Promise<void> {
       const response = await fetcher.fetch(url, { credentials: 'omit', cache: 'no-store' });
       if (!response.ok || !response.body) throw new Error(`${response.status} for the package`);
       const hash = createHash('sha256');
-      const out = createWriteStream(to, { mode: 0o600 });
+      const out = createWriteStream(to, { mode: 0o600, flags: 'wx' });
       let size = 0;
       try {
         const reader = response.body.getReader();
@@ -275,6 +285,32 @@ async function main(): Promise<void> {
         await new Promise<void>((resolve) => out.end(() => resolve()));
       }
       return { size, sha256: hash.digest('hex') };
+    },
+    prove: async (file, version) => {
+      // A scripted run pointed at a release feed of its own has made-up packages, which nothing signed.
+      if (options.automation && value('updates')) {
+        note('update: a scripted run with its own feed: the build proof is not looked for');
+        return;
+      }
+      const answer = JSON.parse(
+        (await fetchBytes(attestationsAddress(file.sha256), 4_000_000)).toString('utf8'),
+      ) as unknown;
+      const records = buildRecordsFor(answer, file.name, file.sha256);
+      if (!records.length) throw new Error('GitHub has no build record for this file');
+      let why: unknown = null;
+      for (const record of records) {
+        try {
+          await verifyBuildRecord(record as Parameters<typeof verifyBuildRecord>[0], {
+            certificateIssuer: WORKFLOW_ISSUER,
+            certificateIdentityURI: releaseSigner(version),
+            tufCachePath: join(data, 'sigstore'),
+          });
+          return;
+        } catch (err) {
+          why = err;
+        }
+      }
+      throw new Error(`its build record does not hold (${String(why).slice(0, 120)})`);
     },
     now: () => Date.now(),
     note,

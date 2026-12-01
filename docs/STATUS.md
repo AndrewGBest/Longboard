@@ -10,7 +10,8 @@ calendar in places** (the agent's slip; the commit dates are right).
 
 - **Released:** 0.3.33, for Intel/AMD and ARM, as AppImage (updates
   itself), a Flatpak file and tar.gz, with checksums and a build
-  attestation. Releases are made only at Andrew's word.
+  attestation. **Built, not released:** 0.3.34 (below). Releases are made
+  only at Andrew's word.
 - **Tested by Andrew at his TV with a remote:** general browsing, and a
   number of well-known services signed in. What he reported is answered up
   to 0.3.27; whether each fix holds on his TV is known only where an entry
@@ -31,6 +32,45 @@ calendar in places** (the agent's slip; the commit dates are right).
   highlight could not get into (pointer mode gets out of it).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-12-01: the review, and its fixes (0.3.34, not released)
+
+Andrew: "Spin up multiple agents … scrutinizing every aspect of the
+longboard application", then chose a fix for each problem found.
+
+- **The review:** seven read-only reviewers (security, the hard rules,
+  code, design, the repository, documentation, tests and build); the
+  agent checked the serious claims against the code before reporting.
+  The report is a private page for Andrew; its findings, with file and
+  line, are not repeated here. Most of the medium and low findings are
+  still open (below).
+- **Fixed, each with tests, the whole end-to-end suite passing:**
+  extensions get only what their manifest asked for, and their updates go
+  through Longboard's own signature check (DECISIONS); a new version is
+  installed only when its Sigstore build record holds (DECISIONS; checked
+  against the real 0.3.33 file); Settings can no longer give a remote's
+  Back away; Back presses only a button named just Close or Dismiss;
+  Ctrl+Shift+F/B skip only in a player; the cover check that failed CI on
+  2026-11-30 waits for the cover (5 runs of 5 pass).
+- **Recorded:** rule 10 now allows a checked outline from a signed-in
+  session (CLAUDE.md, DECISIONS; the three such outlines were checked and
+  say so); the Rogers test of 2026-11-23 ran with rules 2 and 3 waived by
+  Andrew (DECISIONS).
+- **Not chosen by Andrew, so left:** a required approval on releases and
+  protection on `main`; writing "ask before releasing" into DECISIONS (the
+  2026-11-19 entry saying releases are the agent's still stands there;
+  the agent asks before every release regardless).
+- **Still open from the review, not yet worked on:** `window.open` from
+  any frame replaces the page; the phone page can be taken over on the
+  home network; the player mark that hides disabled buttons is never
+  removed; one-press "Remove the app" in the menu; error pages with
+  nothing to highlight; the panel's right edge inside the 5% safe area;
+  stale docs (website "not signed", LEGAL-GUARDRAILS, DESIGN, the top of
+  this file); test-only switches honoured without `--automation`; no CI
+  timeouts; source maps shipped.
+- **Not tested:** any of this by a person with a remote; the attestation
+  check through an actual self-update (it runs only when a newer release
+  exists).
 
 ## 2026-11-29, evening: Netflix's player and pop-ups; a remote's fast forward and rewind (0.3.33, released)
 

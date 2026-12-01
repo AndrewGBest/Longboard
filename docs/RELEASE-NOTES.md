@@ -15,6 +15,13 @@ New in 0.3.34 (not released yet):
   presses a pop-up's close button when the site ignores Escape. It took
   any button whose name began with "Close" or "Dismiss"; now only one
   named just that, or a cross.
+- **A new version is installed only when it can be shown to be built by
+  this project.** Before the AppImage replaces itself it checks the new
+  file's build record: signed through Sigstore for this repository's
+  release workflow, at that version's tag. A file that fails is not used.
+  That asks GitHub, and now and then Sigstore, one more question when a
+  new version is about to be installed; Settings' text on background
+  requests says so.
 - **Extensions get only what they asked for.** An extension can read
   cookies only if it asked to, is told which pages are open only if it
   asked to see them, cannot send a tab to an address you could not open

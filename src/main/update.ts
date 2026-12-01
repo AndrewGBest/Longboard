@@ -1,6 +1,6 @@
 // Fetching and installing a new version (shared/update.ts). The package is
-// taken only when the release feed states its SHA-256 and the file that
-// arrives has it. It then takes the place of the AppImage this copy was
+// taken only when the release feed states its SHA-256, the file that
+// arrives has it, and its build proof holds. It then takes the place of the AppImage this copy was
 // started from, in one step, and is used from the next start.
 import { accessSync, chmodSync, constants, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -21,6 +21,12 @@ export interface UpdaterDeps {
   fetchJson: (url: string) => Promise<unknown>;
   /** Fetches a file to `to`, giving up past `maxBytes`, and returns its size and SHA-256 in hex. */
   download: (url: string, to: string, maxBytes: number) => Promise<{ size: number; sha256: string }>;
+  /**
+   * Checks that the release workflow built this file for this version
+   * (shared/update.ts, the build proof). Throws, saying why, when it
+   * cannot be shown; the file is then not used.
+   */
+  prove: (file: { name: string; sha256: string }, version: string) => Promise<void>;
   now: () => number;
   note: (line: string) => void;
 }
@@ -86,9 +92,13 @@ export class Updater {
       const part = join(dirname(target), `.${basename(target)}.new`);
       try {
         mkdirSync(deps.folder, { recursive: true });
+        // Whatever is there by that name goes first: the download makes a new file of its own, and
+        // fails rather than write into one that appears meanwhile (a file or link another user left).
+        rmSync(part, { force: true });
         const got = await deps.download(asset.url, part, asset.size);
         if (got.size !== asset.size || got.sha256 !== asset.sha256)
           throw new Error('the package that arrived is not the one the release describes');
+        await deps.prove({ name: asset.name, sha256: got.sha256 }, release.version);
         chmodSync(part, 0o755);
         renameSync(part, target);
         next.installed = release.version;
