@@ -480,6 +480,20 @@ export function deviceOf(profile: Profile | null): 'tv' | 'tv-browser' | null {
 }
 
 /**
+ * The identity a profile may choose (Hard rule 3): only a reviewed one, from
+ * the catalogue or built in. A profile the person wrote or was given can ask
+ * for a site's TV layout and its keys, but cannot change what Longboard says
+ * it is: rule 3 lets a site be told otherwise only where that was measured
+ * and recorded, and "nor can the person" choose it.
+ */
+export function identityDevice(
+  found: { profile: Profile; source: string } | null | undefined,
+): 'tv' | 'tv-browser' | null {
+  if (!found || (found.source !== 'builtin' && found.source !== 'catalogue')) return null;
+  return deviceOf(found.profile);
+}
+
+/**
  * Where an address of a site is opened instead, when a profile says the
  * site's interface for this kind of device lives somewhere else
  * (`view.entry`). Every address of the profile's hosts that is not already

@@ -6,7 +6,7 @@
 import { powerSaveBlocker, type WebContents } from 'electron';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { siteName } from '../../shared/address';
+import { siteKey, siteName } from '../../shared/address';
 import { addRecent, titleRecent } from '../../shared/home';
 import {
   blockReason,
@@ -521,8 +521,20 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
       else byEntry(wc, e, url);
     }),
   );
-  // Frames inside a page are the site's own business; only where the view
-  // itself goes is checked.
+  // Frames inside a page are the site's own business, but for one thing: a
+  // frame is never let go to a site on the harmful-site lists. (The lock is
+  // not applied to frames: sites on Home embed players and sign-in boxes
+  // from other names, and would break.)
+  core.eachPage((wc) =>
+    wc.on('will-frame-navigate', (e) => {
+      if (e.isMainFrame) return;
+      if (core.navRules().harmful(e.url)) {
+        e.preventDefault();
+        console.error(`[longboard] a frame was kept from a listed site: ${siteName(e.url)}`);
+      }
+    }),
+  );
+  // Only where the view itself goes is checked otherwise.
   core.eachPage((wc) =>
     wc.on('will-redirect', (e, url, _isInPlace, isMainFrame) => {
       if (!isMainFrame) return;
@@ -532,9 +544,19 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
   );
   // No pop-up windows: a link that asks for one opens in the same view.
   core.eachPage((wc) =>
-    wc.setWindowOpenHandler(({ url }) => {
+    wc.setWindowOpenHandler(({ url, referrer }) => {
       // An empty window a script means to fill in later is refused outright:
       // opened in this view it would put a blank page in place of the site.
+      // Nor may another site's frame in the page (an advertisement's) put
+      // a page in place of the site: on a TV with no address bar the
+      // person could not tell. What asked is known only by the referrer it
+      // gives; one that gives none is taken as the page's own.
+      const asker = referrer?.url ? siteKey(referrer.url) : null;
+      const here = siteKey(wc.getURL());
+      if (asker && here && asker !== here) {
+        console.error(`[longboard] a window another site's frame asked for was refused: ${asker}`);
+        return { action: 'deny' };
+      }
       if (wc === core.page && allowed(url) && !isNotice(url)) void core.page.loadURL(url).catch(() => undefined);
       return { action: 'deny' };
     }),

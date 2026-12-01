@@ -5,7 +5,7 @@
 // nothing else. Nothing said leaves the machine.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, extname, join, normalize } from 'node:path';
+import { basename, extname, join, normalize, sep } from 'node:path';
 import { session, WebContentsView, type WebContents } from 'electron';
 import { VOICE_MODEL_FILES, VOICE_MODEL_URL } from '../shared/voice';
 
@@ -114,7 +114,7 @@ export class Voice {
       }
       if (path.startsWith('/m/')) {
         const file = normalize(join(this.o.engineDir, path.slice(3)));
-        if (!file.startsWith(this.o.engineDir) || !TYPES[extname(file)]) throw new Error('not an engine file');
+        if (!file.startsWith(this.o.engineDir + sep) || !TYPES[extname(file)]) throw new Error('not an engine file');
         return send(readFileSync(file), TYPES[extname(file)]!);
       }
     } catch {

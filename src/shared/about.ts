@@ -11,9 +11,10 @@ export const NOTICE =
 export const BACKGROUND =
   `${PRODUCT.name} sends no usage data. Once a day it downloads the list of reviewed profiles and verified sites from the ` +
   'Longboard-Profiles repository on GitHub; the whole list is fetched, so nothing is revealed about the sites you visit. ' +
-  'Put "catalogue": false in config.json to stop it. ' +
+  'Settings, under Profiles and apps, can stop it. ' +
   'For ad blocking it downloads a public filter list, EasyList, from its authors at easylist.to every four days, also whole. ' +
-  'Put "adBlocking": false in config.json to leave ad blocking out and stop that download. ' +
+  'Settings, under Ad blocking, "Off for every site", stops that download. ' +
+  "For the tiles on Home it fetches each site's icon from the site itself when you open it, and again after a week; Settings, under Privacy, can stop that. " +
   'To warn before sites that may be harmful it downloads three public lists of such sites twice a day, each whole and from its own publisher (malware-filter.gitlab.io, ublockorigin.github.io, phishing.army); no address you open is sent anywhere. Settings, under Privacy, can stop that. ' +
   'If you turn on search suggestions (Settings, under Search and starting; off as shipped), the words you type in the address field are sent to your search site as you type them. ' +
   'The first time you use "Speak" it asks to fetch a speech model from its makers at download.moonshine.ai, once; what you say is then worked out on this machine and never sent anywhere. ' +

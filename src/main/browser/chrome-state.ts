@@ -228,6 +228,7 @@ export function createChromeState(core: Core): Omit<ChromeStatePart, 'offeredSea
             history: core.config.history !== false,
             keepTabs: core.config.keepTabs !== false,
             harmfulSites: warnsOfHarm(core.config),
+            siteIcons: core.config.siteIcons !== false,
             harmfulLists: HARMFUL_LISTS.map((list) => list.credit),
             visits: core.visits.length,
             language: core.config.language ?? null,

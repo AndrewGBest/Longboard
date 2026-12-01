@@ -51,8 +51,18 @@ export function createLock(
   core.lock = parseLock(readJson(lockFile, core.complain('lock.json')));
   /** True once the PIN has been given for browsing; until "Lock again" or the end of this run. */
   core.unlocked = false;
-  core.pinFailures = 0;
-  core.pinNotBefore = 0;
+  // Wrong PINs are counted across starts: closing Longboard from the TV's
+  // app list and starting it again must not give three more free guesses.
+  const waitFile = join(core.dataDir, 'pin-wait.json');
+  const waited = readJson(waitFile) as { failures?: unknown; notBefore?: unknown } | null;
+  core.pinFailures =
+    typeof waited?.failures === 'number' && Number.isSafeInteger(waited.failures) && waited.failures > 0
+      ? Math.min(waited.failures, 1000)
+      : 0;
+  core.pinNotBefore =
+    typeof waited?.notBefore === 'number' && Number.isFinite(waited.notBefore)
+      ? Math.min(waited.notBefore, Date.now() + 60 * 60_000)
+      : 0;
   /** What the PIN on screen is being asked for. `set` is the two entries of a new PIN. */
   core.pinFor = null;
   const saveLock = (): void => {

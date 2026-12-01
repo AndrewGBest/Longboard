@@ -2,7 +2,7 @@
 // (onBoot, which chooses the page's profile from the frame's real address)
 // and what it asks for afterwards (onMessage). Only the top frame of a view
 // is listened to. Also keeps the display awake while a video plays.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app, ipcMain, powerSaveBlocker, type WebContents } from 'electron';
 import { cleanCredentials, loginPlace, shouldOffer } from '../../shared/passwords';
@@ -293,6 +293,12 @@ export function createLayerMessages(core: Core): Omit<LayerMessagesPart, 'blocke
           join(dir, name),
           `# ${String(msg.url).slice(0, 300)}\n${String(msg.outline).slice(0, 2_000_000)}\n`,
         );
+        // The newest twenty are kept: a page cannot fill the disk by asking again and again.
+        const kept = readdirSync(dir)
+          .filter((f) => /^outline-.+\.txt$/.test(f))
+          .sort()
+          .reverse();
+        for (const old of kept.slice(20)) rmSync(join(dir, old), { force: true });
         break;
       }
       case 'reader': {

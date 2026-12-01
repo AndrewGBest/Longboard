@@ -3,6 +3,51 @@
 Newest first. Each entry says who decided and why, so a later session does not
 re-argue it without new information.
 
+## 2026-12-01: the review's smaller security and rule findings
+
+Andrew, 2026-12-01: "Handle all the medium and low findings yourself".
+Each item is the agent's choice (assumptions), from the review's evidence.
+
+- **Pop-up windows:** `window.open` from a frame of another site (an
+  advertisement's) no longer puts a page in place of the site. What asked
+  is known only by the referrer it gives; an opener that gives none is
+  taken as the page's own, so this narrows the hole and does not close it.
+- **Frames and the harmful-site lists:** a frame is kept from a site on the
+  lists. The parental lock is still not applied to frames: sites on Home
+  embed players and sign-in boxes from other names, and would break.
+- **Site icons:** an SVG is never decoded for a tile (it is a document, and
+  icons are drawn in Longboard's own screen, the most trusted page). Sites
+  with only an SVG icon show their letter. Fetching icons is now a
+  disclosed background request with its own switch (Settings, Privacy;
+  on as shipped, as it was).
+- **Spell-checking** is off in every session: on Linux the engine would
+  fetch dictionaries from Google by itself (Electron's spellchecker
+  documentation), an undisclosed request. Not measured that it did.
+- **Test-only switches** (`--updates=`, `--catalogue=`, `--filters=`,
+  `--harmful=`) are honoured only with `--automation`.
+- **Wrong PINs** are counted across starts (`pin-wait.json`), so starting
+  Longboard again no longer gives three free guesses.
+- **Phone typing:** a message numbered past tomorrow is refused, so one
+  message cannot shut the real phone out. **Left, and why:** the key
+  travels in the address of a page served over plain HTTP on the home
+  network, so someone able to answer in the TV's place there could read
+  it. Closing that needs the phone to trust the TV some other way (a
+  certificate the phone cannot check, or an app), which is more than a fix.
+- **Saved outlines:** only the newest twenty are kept.
+- **The voice engine's files:** the folder check now needs the path
+  separator, so a neighbouring folder with the same start does not pass.
+- **TV identity (rule 3):** only a reviewed profile (catalogue or built
+  in) can choose `view.device`'s identity. A person's own or imported
+  profile still gets the site's TV layout keys and Back, not the identity.
+- **Left, and why:** a page whose renderer has been taken over can still
+  ask for "Speak" (the "Listening" notice shows) or quit Longboard. Both
+  are said by the page only when a controller button is mapped to them;
+  keys are handled by the shell itself. Telling a real request from a
+  forged one there would need the controller read by the shell.
+- **Cookie encryption** (an Electron fuse) waits for a test on a built
+  package: Electron's documentation says turning it on is one way, and
+  done wrong it signs the person out of every site.
+
 ## 2026-12-01: a new version is installed only when its build record holds
 
 From the review of 2026-12-01, chosen by Andrew ("Check where it was

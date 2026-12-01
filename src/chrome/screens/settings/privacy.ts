@@ -121,6 +121,13 @@ export function privacyPage(st: Settings): Node[] {
       'Goes by public lists fetched twice a day. No address you open is sent anywhere',
     ),
     ...(st.harmfulSites ? st.harmfulLists.map((credit) => note(credit)) : []),
+    flip(
+      'set-icons',
+      'Fetch the icons of sites on Home',
+      st.siteIcons,
+      set('siteIcons', st.siteIcons ? false : null),
+      'From each site itself, when you open it, and again after a week. Off: each tile shows its letter',
+    ),
     el('h2', { text: 'What is kept' }),
     flip('set-history', 'Keep a history of pages opened', st.history, set('history', st.history ? false : null)),
     flip(

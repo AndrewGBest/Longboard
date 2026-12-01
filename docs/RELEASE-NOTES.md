@@ -31,6 +31,14 @@ New in 0.3.34 (not released yet):
   extension's own signature, nothing unpacked outside its folder), and an
   update that would be able to do more is not taken: Settings says what it
   would add.
+- **Smaller safety fixes.** An advertisement's frame can no longer put a
+  page in place of the site you are on; frames are kept from sites on the
+  harmful-site lists; wrong PINs are counted across starts; a site's icon
+  is never drawn from an SVG; spell-checking is off, so no dictionaries
+  are fetched; only a reviewed profile can change what Longboard tells a
+  site it is.
+- **Site icons have a switch** (Settings, Privacy), and Settings' text on
+  what Longboard fetches by itself now names them.
 - **Ctrl+Shift+F and Ctrl+Shift+B are the page's own** except while a
   video is watched, where they still skip (for Media Center remotes).
 

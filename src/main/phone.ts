@@ -118,7 +118,9 @@ export class PhoneTyping {
       });
       req.on('end', () => {
         if (over) return;
-        const opened = this.key ? openPhoneMessage(this.key, body, this.lastN) : null;
+        // The phone numbers its messages from its clock (src/phone/index.ts): a number past
+        // tomorrow is refused, so one message cannot shut the phone out for good.
+        const opened = this.key ? openPhoneMessage(this.key, body, this.lastN, (Date.now() + 86_400_000) * 1000) : null;
         if (!opened) {
           res.writeHead(403, SECURITY).end();
           return;

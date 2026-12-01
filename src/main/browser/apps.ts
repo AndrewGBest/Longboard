@@ -58,7 +58,7 @@ export function createApps(core: Core): AppsPart {
     // The panel goes at once; the icon may take a moment to come.
     core.layout();
     const from = core.page;
-    await core.saveIcon(item.id, await core.iconsFor(from), from.session);
+    if (core.config.siteIcons !== false) await core.saveIcon(item.id, await core.iconsFor(from), from.session);
     if (!core.apps.some((a) => a.id === item.id)) {
       // Removed again while its icon was on the way.
       rmSync(join(core.iconsDir, `${item.id}.png`), { force: true });

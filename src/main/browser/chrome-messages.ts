@@ -1,7 +1,9 @@
 // Messages from Longboard's own screens (the chrome view). Each is checked
 // against what is on screen and what is known before it is acted on: the
 // shell does not take a renderer's word for an address, an id or a folder.
-import { accessSync, constants as fsConstants } from 'node:fs';
+import { accessSync, constants as fsConstants, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { writeJson } from '../store';
 import { app, ipcMain } from 'electron';
 import { loginPlace } from '../../shared/passwords';
 import { searchUrl, siteName, DEFAULT_SEARCH } from '../../shared/address';
@@ -95,6 +97,7 @@ export function createChromeMessages(core: Core): ChromeMessagesPart {
         if (!core.lock || !checkPin(core.lock, msg.digits)) {
           core.pinFailures += 1;
           core.pinNotBefore = Date.now() + waitAfter(core.pinFailures);
+          writeJson(join(core.dataDir, 'pin-wait.json'), { failures: core.pinFailures, notBefore: core.pinNotBefore });
           core.layout();
           core.notify(
             core.pinNotBefore > Date.now()
@@ -104,6 +107,7 @@ export function createChromeMessages(core: Core): ChromeMessagesPart {
           break;
         }
         core.pinFailures = 0;
+        rmSync(join(core.dataDir, 'pin-wait.json'), { force: true });
         const then = core.pinFor.then;
         core.panel = null;
         core.pinFor = null;

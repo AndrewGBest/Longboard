@@ -40,6 +40,7 @@ export const SETTING_NAMES = [
   'history',
   'keepTabs',
   'harmfulSites',
+  'siteIcons',
   'downloads',
   'language',
   'httpsOnly',

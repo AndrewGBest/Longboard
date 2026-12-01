@@ -57,8 +57,12 @@ export default async function run() {
       url: `http://profile.test:${port}/`,
       args: [mapHost],
       seed: (data) => {
-        mkdirSync(join(data, 'profiles'), { recursive: true });
-        copyFileSync(join(root, 'test/fixtures/profiles/tvapp.json'), join(data, 'profiles/tvapp.json'));
+        // As a reviewed profile from the catalogue: only those may choose the identity (Hard rule 3).
+        mkdirSync(join(data, 'catalogue/profiles/tvapp'), { recursive: true });
+        copyFileSync(
+          join(root, 'test/fixtures/profiles/tvapp.json'),
+          join(data, 'catalogue/profiles/tvapp/profile.json'),
+        );
       },
     },
     async (app) => {
@@ -123,8 +127,12 @@ export default async function run() {
       url: `http://profile.test:${port}/`,
       args: [mapHost],
       seed: (data) => {
-        mkdirSync(join(data, 'profiles'), { recursive: true });
-        copyFileSync(join(root, 'test/fixtures/profiles/tvapp.json'), join(data, 'profiles/tvapp.json'));
+        // As a reviewed profile from the catalogue: only those may choose the identity (Hard rule 3).
+        mkdirSync(join(data, 'catalogue/profiles/tvapp'), { recursive: true });
+        copyFileSync(
+          join(root, 'test/fixtures/profiles/tvapp.json'),
+          join(data, 'catalogue/profiles/tvapp/profile.json'),
+        );
       },
     },
     async (app) => {
@@ -290,8 +298,12 @@ export default async function run() {
       url: `http://profile.test:${port}/article.html`,
       args: [mapHost],
       seed: (data) => {
-        mkdirSync(join(data, 'profiles'), { recursive: true });
-        copyFileSync(join(root, 'test/fixtures/profiles/tvbrowser.json'), join(data, 'profiles/tvbrowser.json'));
+        // As a reviewed profile from the catalogue: only those may choose the identity (Hard rule 3).
+        mkdirSync(join(data, 'catalogue/profiles/tvbrowser'), { recursive: true });
+        copyFileSync(
+          join(root, 'test/fixtures/profiles/tvbrowser.json'),
+          join(data, 'catalogue/profiles/tvbrowser/profile.json'),
+        );
       },
     },
     async (app) => {

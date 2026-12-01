@@ -26,6 +26,11 @@ describe('what a phone sends', () => {
     });
     expect(openPhoneMessage(key, sealPhoneMessage(key, 7, { t: 'hello' })!, 6)?.message).toEqual({ t: 'hello' });
   });
+  it('refuses a number past the most the phone could have reached, so one message cannot shut it out', () => {
+    const most = (Date.now() + 86_400_000) * 1000;
+    expect(openPhoneMessage(key, sealPhoneMessage(key, Date.now() * 1000, { t: 'hello' })!, 0, most)).not.toBeNull();
+    expect(openPhoneMessage(key, sealPhoneMessage(key, Number.MAX_SAFE_INTEGER, { t: 'hello' })!, 0, most)).toBeNull();
+  });
   it('does not open with another key, or when it has been altered', () => {
     const sealed = sealPhoneMessage(key, 1, { t: 'text', v: 'secret words' })!;
     expect(sealed).not.toContain('secret');

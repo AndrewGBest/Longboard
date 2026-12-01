@@ -77,6 +77,7 @@ export function openPhoneMessage(
   key: string,
   sealed: string,
   lastN: number,
+  mostN = Number.MAX_SAFE_INTEGER,
 ): { n: number; message: PhoneMessage } | null {
   const k = keyBytes(key);
   if (!k || typeof sealed !== 'string' || sealed.length > MAX_SEALED) return null;
@@ -97,7 +98,7 @@ export function openPhoneMessage(
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const n = r['n'];
-  if (typeof n !== 'number' || !Number.isSafeInteger(n) || n <= lastN) return null;
+  if (typeof n !== 'number' || !Number.isSafeInteger(n) || n <= lastN || n > mostN) return null;
   if (r['t'] === 'hello') return { n, message: { t: 'hello' } };
   if (r['t'] === 'key' && (PHONE_KEYS as readonly unknown[]).includes(r['v']))
     return { n, message: { t: 'key', v: r['v'] as PhoneKey } };

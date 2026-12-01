@@ -162,6 +162,7 @@ export interface ChromeState {
     keepTabs: boolean;
     /** Whether a warning comes before a site on a list of harmful sites, and the lists it goes by. */
     harmfulSites: boolean;
+    siteIcons: boolean;
     harmfulLists: string[];
     /** The language sites are asked for, as a code; null for the system's. */
     language: string | null;

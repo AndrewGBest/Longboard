@@ -9,6 +9,7 @@ import { ProfileStore, sourceLabel } from '../src/main/profiles';
 import {
   canvasOf,
   deviceOf,
+  identityDevice,
   wantsTv,
   entryFor,
   chooseProfile,
@@ -492,6 +493,14 @@ describe('a site with an interface for TVs', () => {
     // No way to hand over a user agent of the profile's own.
     expect(validateProfile(base({ view: { userAgent: 'x' } })).profile).toBeNull();
     expect(validateProfile(base({ identity: 'x' })).profile).toBeNull();
+  });
+  it('lets only a reviewed or built-in profile choose what Longboard says it is (Hard rule 3)', () => {
+    const tv = valid({ view: { device: 'tv' } });
+    expect(identityDevice({ profile: tv, source: 'catalogue' })).toBe('tv');
+    expect(identityDevice({ profile: tv, source: 'builtin' })).toBe('tv');
+    expect(identityDevice({ profile: tv, source: 'local' })).toBeNull();
+    expect(identityDevice({ profile: tv, source: 'imported' })).toBeNull();
+    expect(identityDevice(null)).toBeNull();
   });
 
   it('leaves the remote to the site', () => {

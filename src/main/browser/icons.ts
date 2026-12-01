@@ -62,6 +62,7 @@ export function createIcons(core: Core): IconsPart {
     return iconCandidates(links, listed, favicons.get(wc) ?? [], url);
   };
   const refreshIcons = (wc: WebContents): void => {
+    if (core.config.siteIcons === false) return;
     if (wc !== core.page || wc.isDestroyed() || isNotice(wc.getURL())) return;
     const url = wc.getURL();
     const key = siteKey(url);

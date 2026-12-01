@@ -13,6 +13,10 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 export function iconDataUrl(bytes: Buffer, contentType: string | null): string | null {
   if (bytes.length === 0 || bytes.length > MAX_ICON_BYTES) return null;
   const said = (contentType ?? '').split(';')[0]!.trim().toLowerCase();
+  // Drawings are left out: an SVG is a document, decoded in Longboard's own
+  // screen, which is the most trusted page there is. Pictures made of
+  // pixels only; a site with no other icon gets its letter.
+  if (said === 'image/svg+xml' || /^\s*</.test(bytes.subarray(0, 64).toString('latin1'))) return null;
   // Anything that is not declared as a picture is offered as one anyway (many sites mislabel icons); the browser works out which kind.
   const type = /^image\/[a-z0-9.+-]{1,40}$/.test(said) ? said : 'image/x-icon';
   return `data:${type};base64,${bytes.toString('base64')}`;

@@ -4,7 +4,7 @@
 // extensions.
 import { app, type WebContents } from 'electron';
 import { pageOfRequest } from '../../shared/adblock';
-import { deviceOf } from '../../shared/profile';
+import { identityDevice } from '../../shared/profile';
 import { buildYear, chipName, identityFor, systemName, tvBrowserUserAgent, tvUserAgent } from '../useragent';
 import { filterSession } from '../adblock';
 import { privacySignals } from '../signals';
@@ -63,7 +63,7 @@ export function createPrivacy(core: Core): PrivacyPart {
       process.versions.v8.replace(/-.*$/, ''),
     ),
     tvBrowserUserAgent(honestAgent),
-    (url) => deviceOf(core.profileFor(url)?.profile ?? null),
+    (url) => identityDevice(core.profileFor(url)),
   );
   core.eachPage((wc) =>
     wc.on('did-start-navigation', (details) => {

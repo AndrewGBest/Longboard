@@ -42,6 +42,7 @@ const SETTING_KEYS = [
   'history',
   'keepTabs',
   'harmfulSites',
+  'siteIcons',
   'downloads',
   'language',
   'httpsOnly',
@@ -129,6 +130,8 @@ export interface UserConfig {
   keepTabs?: boolean;
   /** Set to false for no warning before sites on public lists of harmful sites, and no fetching of those lists. */
   harmfulSites?: boolean;
+  /** Set to false to fetch no icons for the tiles on Home: each site is then shown by its letter. */
+  siteIcons?: boolean;
   /** Where downloaded files are saved: a folder's full path. The desktop's Downloads folder without it. */
   downloads?: string;
   /** The language sites are asked for, such as "fr" or "en-GB". The system's without it. Read at start. */
@@ -228,6 +231,10 @@ export function parseConfig(raw: unknown): { config: UserConfig; problems: strin
   if (r['harmfulSites'] !== undefined) {
     if (typeof r['harmfulSites'] === 'boolean') config.harmfulSites = r['harmfulSites'];
     else problems.push('"harmfulSites" must be true or false');
+  }
+  if (r['siteIcons'] !== undefined) {
+    if (typeof r['siteIcons'] === 'boolean') config.siteIcons = r['siteIcons'];
+    else problems.push('"siteIcons" must be true or false');
   }
   if (r['downloads'] !== undefined) {
     if (

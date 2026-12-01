@@ -14,8 +14,12 @@ const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
 
 describe('iconDataUrl', () => {
   it("wraps what the site sent under the site's own description of it", () => {
-    expect(iconDataUrl(Buffer.from('abc'), 'image/svg+xml; charset=utf-8')).toBe('data:image/svg+xml;base64,YWJj');
     expect(iconDataUrl(Buffer.from('abc'), 'IMAGE/PNG')).toBe('data:image/png;base64,YWJj');
+  });
+  it('never offers a drawing (SVG), whatever it is called: it is a document, not a picture', () => {
+    expect(iconDataUrl(Buffer.from('abc'), 'image/svg+xml; charset=utf-8')).toBeNull();
+    expect(iconDataUrl(Buffer.from('  <svg xmlns="http://www.w3.org/2000/svg"/>'), 'image/png')).toBeNull();
+    expect(iconDataUrl(Buffer.from('<?xml version="1.0"?><svg/>'), null)).toBeNull();
   });
   it('offers anything not described as a picture as an icon, never as a page or a script', () => {
     for (const type of ['text/html', 'application/javascript', '', null, 'image/png" onload="x', 'image/']) {

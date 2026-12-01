@@ -46,13 +46,22 @@ protocol.registerSchemesAsPrivileged([
 // The command line: `--name` is a switch, `--name=value` carries a value.
 const argv = process.argv.slice(1);
 const flag = (name: string): boolean => argv.includes(`--${name}`);
-const value = (name: string): string | undefined =>
-  argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
-
 const options = {
   dev: flag('dev'),
   automation: flag('automation'),
 };
+
+/**
+ * Switches that point Longboard at a made-up feed or list, for tests. They
+ * work only in a scripted run: in a person's copy, an edited launcher entry
+ * must not be able to point the updater, the profile catalogue or the
+ * block lists elsewhere.
+ */
+const TEST_ONLY = new Set(['updates', 'catalogue', 'filters', 'harmful']);
+const value = (name: string): string | undefined =>
+  TEST_ONLY.has(name) && !options.automation
+    ? undefined
+    : argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 
 // castLabs builds add `components` (the Widevine component updater). Stock
 // Electron lacks it, and then protected playback cannot work.
@@ -102,7 +111,13 @@ async function main(): Promise<void> {
     );
   }
 
+  // No spell-checking: on Linux the engine would download dictionaries from
+  // Google by itself (Electron's documentation, spellchecker), a background
+  // request Longboard does not disclose. Typing on a TV is short: an address,
+  // a search, a sign-in.
+  app.on('session-created', (s) => s.setSpellCheckerEnabled(false));
   await app.whenReady();
+  session.defaultSession.setSpellCheckerEnabled(false);
   // Said once in the terminal, so "is the graphics chip decoding?" has an answer.
   void app
     .getGPUInfo('basic')
