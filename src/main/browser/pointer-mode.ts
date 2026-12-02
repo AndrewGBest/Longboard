@@ -205,7 +205,12 @@ export function createPointerMode(core: Core): Omit<PointerModePart, 'strayLogge
   const setPointer = (on: boolean, at?: { x: number; y: number } | null): void => {
     if (on === core.pointerOn && !at) return;
     stopGlide();
+    const was = core.pointerOn;
     core.pointerOn = on && core.surface === 'page';
+    // How to get out again: a remote may have no key for it but Back (keys.ts).
+    // Not when it starts at a spot: the layer says why itself (a frame with
+    // nothing to select), or it is coming back after the keyboard.
+    if (core.pointerOn && !was && !core.edit && !at) core.notify('Pointer mode: hold Back to leave it');
     if (core.pointerOn) {
       attach();
       const size = pageSize();

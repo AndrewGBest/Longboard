@@ -361,6 +361,11 @@ const start = (): void => {
       send({ kind: 'reader', article });
       return;
     }
+    // Back in pointer mode: the shell has the keys then, and asks for Back when it is pressed and not held.
+    if (name === 'back') {
+      layer.back();
+      return;
+    }
     const actions: Record<string, Action> = { diagnostics: { type: 'diagnostics' } };
     if (typeof name === 'string' && Object.hasOwn(actions, name)) layer.dispatch(actions[name]!);
   });

@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-02: Back is Back in pointer mode; holding it leaves pointer mode](#2026-12-02-back-is-back-in-pointer-mode-holding-it-leaves-pointer-mode)
 - [2026-12-02: OK on a player in a page fills the screen; a card whose only link is its title is ringed whole](#2026-12-02-ok-on-a-player-in-a-page-fills-the-screen-a-card-whose-only-link-is-its-title-is-ringed-whole)
 - [2026-12-02: the desktop's keyring is asked only when wanted (a KWallet window held pages up)](#2026-12-02-the-desktops-keyring-is-asked-only-when-wanted-a-kwallet-window-held-pages-up)
 - [2026-12-01: the review's findings on screens, navigation, tests and the repository](#2026-12-01-the-reviews-findings-on-screens-navigation-tests-and-the-repository)
@@ -86,6 +87,21 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-02: Back is Back in pointer mode; holding it leaves pointer mode
+
+Andrew, 2026-12-02: "Pressing back with pointer mode enabled gets rid of
+it which means people in pointer mode cant use back, they also need a new
+way to get back out of pointer mode too." This changes "Back in pointer
+mode" in the phase 2 choices (2026-11-18), which had Back leave pointer mode.
+
+| Question | Decision | Why |
+|---|---|---|
+| What Back does with the pointer out | What it does without it: closes what is open (the site's pop-up, by its own Escape), leaves a player, goes back a page, Home from a site's first page. The pointer stays out | Andrew's words. The layer's own Back is run (`back` on the layer's handle, asked for by the shell), so nothing about it differs between the two modes |
+| How to leave pointer mode | Hold Back (or B) for 0.8 s; the menu's "Pointer mode", F2 and the right stick as before | **The agent's choice (assumption).** A remote may have no other key but the menu's, and Up twice at the top opens the menu only outside pointer mode. Holding Back is the one button every remote has, and a long press to leave is common on TV software. A note says so each time pointer mode is turned on ("Pointer mode: hold Back to leave it") |
+| How a hold is told from a press, on a remote or keyboard | By the key's repeats: still repeating 0.8 s after the press is a hold. A press is known by its release; where the browser never reports the release (measured 2026-11-18 for keys the shell takes), by no repeats having come by then, so Back then waits 0.8 s | 0.8 s is longer than a keyboard waits before it repeats (660 ms is X's default). **Not known:** how Andrew's remote repeats. One that sends no repeats when held can only go back, and leaves pointer mode by the menu |
+| The rest of a hold | Once pointer mode is left, the held key's further repeats and its release are swallowed, and a controller's B is not Back again until let go | Otherwise the same hold would go on to press Back on the page, over and over |
+| In the profile editor | Back opens the editor's panel, as before | The editor uses the pointer to pick things; going back would leave the page being edited |
 
 ## 2026-12-02: OK on a player in a page fills the screen; a card whose only link is its title is ringed whole
 
@@ -2280,7 +2296,7 @@ All **assumptions by the agent**, made while working alone.
 | Pointer speed | One small step per tap; held, it speeds up over 0.9 s to about two screen-heights a second; pushing against an edge scrolls | DESIGN.md 3.3 asks for acceleration. The numbers are a first guess to be tuned on a TV |
 | How "held" is known | From key repeats, not key release | Measured with real key events: once the shell takes a key, the browser never reports its release. A hold therefore starts moving when the keyboard's own repeat starts (about half a second in), not at once. A controller reports what is held and moves at once |
 | Pointer mode's mouse events | Sent through the browser's DevTools input channel, attached only while pointer mode is on | Measured: Electron's `sendInputEvent` does not deliver mouse events into frames from another site, which is what pointer mode is for. They are the same trusted mouse events. Nothing else of that channel is used |
-| Back in pointer mode | Leaves pointer mode | "The same button switches back" plus Back as the universal way out |
+| Back in pointer mode | Leaves pointer mode. **Changed 2026-12-02:** Back is Back there too, and holding it leaves pointer mode | "The same button switches back" plus Back as the universal way out |
 | Typing in pointer mode | Clicking a text field ends pointer mode and brings up the keyboard | The keyboard needs the arrows |
 | When the on-screen keyboard opens | On OK on a text field; when the person asks to search; when a page focuses a field within 1.5 s of OK or a click. Not when the highlight merely passes over a field, and not when a page focuses a field as it loads | DESIGN.md 3.2 says OK opens it. Tropic Video opened it on any focus, which suited its one sign-in page; on the real sites tried (a search engine, a map) it covered half of every page that puts the cursor in its search box. Sign-in pages now need one press of OK |
 | A plugged-in keyboard in a text field | The first character typed hands the keys to the field, as in any browser, until the highlight moves on. Backspace in a field always deletes | Arrows otherwise still move the highlight off a field, so a remote is never trapped in one |

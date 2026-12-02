@@ -104,6 +104,7 @@ yet been tried on an ARM TV box.
 | Back, Backspace, Escape, B | Back; Home from a site's first page |
 | Menu key, Start, Ctrl+O; or Up twice at the top of a page | The menu: address, Home, Back, Forward, Reload, zoom, pointer, ad blocking for this site, Speak, Type from a phone, tabs, history, Settings |
 | "Pointer mode" in the menu, F2, pressing the right stick | The on-screen pointer, on and off |
+| Back or B, held, with the pointer out | The pointer away (a press is Back, as usual) |
 | A remote's Home button | Home |
 | Ctrl+Q | Quit |
 

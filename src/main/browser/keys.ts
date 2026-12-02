@@ -6,6 +6,7 @@ import { app, type WebContents } from 'electron';
 import { shortcutFor, type Shortcut } from '../../shared/shortcuts';
 import { keyToAction } from '../../layer/input/keys';
 import { strayKeyCode } from '../../shared/player-keys';
+import { BackHold, HOLD_TO_LEAVE_MS } from '../../shared/hold';
 import { CANCEL_KEYS, mapButton } from '../../shared/settings';
 import type { Core } from './core';
 import { isNotice } from './core';
@@ -113,9 +114,39 @@ export function createKeys(core: Core): Omit<KeysPart, 'frameField' | 'awayAt'> 
   );
   // In pointer mode the shell takes the keys before the page sees them: the
   // pointer must work wherever in the page the keys would have gone.
+  // Back goes back, as it does without the pointer; held, it leaves pointer
+  // mode (shared/hold.ts). A hold is known by the key's repeats; a press by
+  // its release, or, where the browser never reports that, by no repeats
+  // having come when the time is up (Back then waits that long).
+  const backHold = new BackHold();
+  let holdTimer: NodeJS.Timeout | undefined;
+  /** The key that has just left pointer mode: its repeats, while it is still held, are not Back on the page. */
+  let swallow: string | null = null;
+  const act = (what: 'back' | 'leave' | null): void => {
+    if (!what || !core.pointerOn || core.page.isDestroyed()) return;
+    if (what === 'back') core.page.send('longboard:action', 'back');
+    else core.setPointer(false);
+  };
   core.eachPage((wc) =>
     wc.on('before-input-event', (event, input) => {
-      if (wc !== core.page || !core.pointerOn || core.active() !== core.page) return;
+      if (wc === core.page && swallow !== null && input.key === swallow) {
+        if (input.type === 'keyUp' || input.isAutoRepeat) {
+          event.preventDefault();
+          if (input.type === 'keyUp') swallow = null;
+          return;
+        }
+        swallow = null;
+      }
+      if (wc !== core.page || !core.pointerOn || core.active() !== core.page) {
+        backHold.reset();
+        return;
+      }
+      // A key the shell pressed for the page itself (the Escape that Back sends to close a pop-up).
+      const mine = core.ownKeys.findIndex((k) => k.to === wc && k.key === input.key && k.until >= Date.now());
+      if (mine !== -1) {
+        if (input.type === 'keyUp') core.ownKeys.splice(mine, 1);
+        return;
+      }
       const action = keyToAction(
         { key: input.key, ctrlKey: input.control, altKey: input.alt, metaKey: input.meta, shiftKey: input.shift },
         'browse',
@@ -123,6 +154,29 @@ export function createKeys(core: Core): Omit<KeysPart, 'frameField' | 'awayAt'> 
       );
       if (!action || (action.type !== 'move' && action.type !== 'select' && action.type !== 'back')) return;
       event.preventDefault();
+      if (action.type === 'back' && !core.edit) {
+        let what: 'back' | 'leave' | null = null;
+        if (input.type === 'keyUp') {
+          clearTimeout(holdTimer);
+          what = backHold.release();
+        } else if (input.type === 'keyDown' && input.isAutoRepeat) what = backHold.repeat(Date.now());
+        else if (input.type === 'keyDown') {
+          backHold.press(Date.now());
+          clearTimeout(holdTimer);
+          holdTimer = setTimeout(() => {
+            const late = backHold.expire(Date.now());
+            if (late === 'leave') swallow = input.key;
+            act(late);
+          }, HOLD_TO_LEAVE_MS + 20);
+        }
+        if (what === 'leave') {
+          clearTimeout(holdTimer);
+          swallow = input.key;
+        }
+        // After this event, as for the other keys below.
+        if (what) setImmediate(() => act(what));
+        return;
+      }
       if (input.type !== 'keyDown') return;
       const repeat = input.isAutoRepeat;
       // Acted on after this event has been dealt with: sending the page a mouse
@@ -136,7 +190,6 @@ export function createKeys(core: Core): Omit<KeysPart, 'frameField' | 'awayAt'> 
           if (action.type === 'select') core.pickForEdit();
           else core.openEditPanel();
         } else if (action.type === 'select') core.pressPointer();
-        else core.setPointer(false);
       });
     }),
   );

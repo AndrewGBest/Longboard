@@ -128,7 +128,7 @@ export function createFrames(core: LayerCore): Omit<FramesPart, 'frameInside' | 
     if (state === 'none' && !core.frame) {
       // Nothing in it can take the highlight (a player, a map): the pointer, on it.
       const box = el.getBoundingClientRect();
-      core.overlay.toast('Pointer mode: this part of the page needs the pointer');
+      core.overlay.toast('Pointer mode: this part of the page needs the pointer. Hold Back to leave it');
       core.send({
         kind: 'pointer',
         x: (Math.max(box.left, 0) + Math.min(box.right, core.view.innerWidth)) / 2,

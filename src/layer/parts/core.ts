@@ -73,6 +73,8 @@ export function isTextEntry(el: Element | null): boolean {
 export interface Layer {
   /** Carries out one action, as if its key had been pressed. */
   dispatch: (a: Action) => void;
+  /** Back, as without the pointer: in pointer mode the shell hears the key and asks for this. */
+  back: () => void;
   /** The shell's answer after the highlight was asked into a frame: taken (`in`), nothing there to take it (`none`), or what had it is gone (`lost`). */
   frameIn: (state: 'in' | 'none' | 'lost', player?: boolean) => void;
   /** The shell says whether this view is the one in front (a game controller's buttons are acted on only there). */

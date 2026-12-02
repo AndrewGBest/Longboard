@@ -42,6 +42,32 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02, evening: Back in pointer mode (not released)
+
+Andrew: "Pressing back with pointer mode enabled gets rid of it which
+means people in pointer mode cant use back, they also need a new way to
+get back out of pointer mode too."
+
+- **Done** (decision in DECISIONS, 2026-12-02): with the pointer out, Back
+  does what it does without it (the layer's own Back, asked for by the
+  shell), and the pointer stays. Holding Back, or a controller's B, for
+  0.8 s leaves pointer mode; the rest of that hold is swallowed. Turning
+  pointer mode on says "Pointer mode: hold Back to leave it". Help panel,
+  README, the website and DESIGN.md say so too.
+- **Tested:** 7 unit tests for telling a press from a hold
+  (`shared/hold.ts`; 729 in all); the pointer scenario now checks that
+  Back goes back with the pointer still out and that holding it puts the
+  pointer away without going back (both pointer scenarios pass, 26
+  checks). With real X key events (xdotool, under Xvfb), a short Back
+  went back 18 ms after the press, so the release was heard and Back is
+  not held up; a 1.5 s hold left pointer mode and did not go back. The
+  whole end-to-end suite, 711 checks, passed (its first run caught the
+  new hint covering the message of a frame with nothing to select; now
+  one message says both).
+- **Not tested:** a controller (none here; the code is the same press and
+  hold); Andrew's remote. A remote that sends no repeats while held can
+  only go back with it, and leaves pointer mode by the menu.
+
 ## 2026-12-02, later: Netflix's "More Like This" (not released)
 
 Andrew: "When you have the netflix video preview card open and under more

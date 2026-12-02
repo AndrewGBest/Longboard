@@ -35,6 +35,7 @@ export const HELP: readonly (readonly [string, string])[] = [
   ['Up, twice, at the top of a website; Menu on Home', 'Open the menu with a remote that has no key for it'],
   ['Home key', 'Home'],
   ['"Pointer mode" in the menu, F2, or pressing the right stick', 'Pointer mode on or off'],
+  ['Back or B, held, in pointer mode', 'Leave pointer mode'],
   ['Space or X', 'Play or pause'],
   ['Left, Right, LB or RB on a video', 'Skip back or forward'],
   ['/ or Y', "Go to the page's search field"],

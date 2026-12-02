@@ -87,7 +87,9 @@ the reference for expected behaviour.
 
 A dedicated button switches to an on-screen cursor moved with the arrows or
 the stick; OK clicks; the same button switches back **[Decision,
-2026-11-18]**. It is the escape hatch for maps, canvases and drag targets.
+2026-11-18]**. Back is Back there too, and holding Back for most of a
+second leaves pointer mode, for a remote with no button of its own for it
+**[Decision, 2026-12-02]**. It is the escape hatch for maps, canvases and drag targets.
 The cursor accelerates while a direction is held so that crossing the screen
 does not take long.
 
@@ -362,7 +364,7 @@ detection of blocking.
 | Select | OK, Enter, Space | A |
 | Back | Back, Backspace, Esc | B |
 | Menu | Menu key | Start |
-| Pointer mode | F2, or "Pointer mode" on the menu | Right stick click |
+| Pointer mode | F2, or "Pointer mode" on the menu; off also by holding Back | Right stick click; off also by holding B |
 | Play/pause | Play key, Space in the player | X |
 
 Key names are provisional. Remotes differ a great deal, so every action is

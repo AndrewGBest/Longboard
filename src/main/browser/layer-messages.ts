@@ -352,6 +352,12 @@ export function createLayerMessages(core: Core): Omit<LayerMessagesPart, 'blocke
         if (core.edit) core.openEditPanel();
         else core.setPointer(false);
         break;
+      case 'pointerBack':
+        // A controller's Back in pointer mode: Back as without the pointer, done by the layer.
+        if (wc !== core.page || core.active() !== core.page) break;
+        if (core.edit) core.openEditPanel();
+        else if (core.pointerOn) wc.send('longboard:action', 'back');
+        break;
       case 'pointerHeld':
         if (wc === core.page && core.pointerOn && core.active() === core.page && Array.isArray(msg.dirs)) {
           core.padPointer(

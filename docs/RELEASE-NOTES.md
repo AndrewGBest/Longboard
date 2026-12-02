@@ -5,6 +5,10 @@ edges.
 
 New in 0.3.36:
 
+- **Back works in pointer mode.** It used to put the pointer away; now
+  it goes back, closes a pop-up or leaves a player as it does without the
+  pointer. To put the pointer away, hold Back (or B) for about a second,
+  or use "Pointer mode" in the menu, F2 or the right stick as before.
 - **Netflix's "More Like This" titles can be highlighted.** On a title's
   preview, Down under "More Like This" went only to each title's "+"
   button. Each title there is now a stop of its own: Right goes from a

@@ -38,7 +38,8 @@ export function createDispatch(core: LayerCore): DispatchPart {
       // From a game controller (the shell takes a remote's keys itself). The
       // directions arrive as held buttons, not as moves.
       if (a.type === 'select') core.send({ kind: 'pointerClick' });
-      else if (a.type === 'back') core.send({ kind: 'pointerOff' });
+      // Back goes back as it does without the pointer (the shell decides: the profile editor takes it for its panel).
+      else if (a.type === 'back') core.send({ kind: 'pointerBack' });
       else if (a.type === 'pointer') core.send({ kind: 'pointer' });
       else if (a.type === 'menu') core.send({ kind: 'menu' });
       else if (a.type === 'exit') core.send({ kind: 'exit' });

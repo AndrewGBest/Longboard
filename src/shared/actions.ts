@@ -65,6 +65,8 @@ export type BridgeMessage =
   | { kind: 'pointerClick' }
   /** Pointer mode cannot continue (the on-screen keyboard needs the arrows). */
   | { kind: 'pointerOff' }
+  /** Back was pressed on a game controller while pointer mode is on. */
+  | { kind: 'pointerBack' }
   /** The remote is in use and the mouse pointer is not: the page should stop treating whatever lies under the idle pointer as pointed at. */
   | { kind: 'pointerAway' }
   /** The on-screen keyboard that was up for a field inside an embedded frame has been put away. */

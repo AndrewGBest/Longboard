@@ -58,7 +58,7 @@ export default async function run() {
       [],
     );
 
-    // Leaving: the same key, or Back; the keys come back to the page.
+    // Leaving: the same key, or holding Back; the keys come back to the page.
     await press('F2', 400);
     check('the pointer key puts the pointer away', await page.pointerAt(), null);
     await press('ArrowDown', 300);
@@ -77,8 +77,23 @@ export default async function run() {
       ),
       true,
     );
-    await press('Escape', 400);
-    check('Back puts it away too', await page.pointerAt(), null);
+    check('and says how to leave it', await page.toastText(), 'Pointer mode: hold Back to leave it');
+    // Back goes back with the pointer out, as without it; held, it puts the pointer away.
+    await evaluate('history.pushState({}, "", "#further"); 0');
+    await press('Escape', 800);
+    check(
+      'Back goes back, and the pointer stays',
+      [await evaluate('location.hash'), (await page.pointerAt()) !== null],
+      ['', true],
+    );
+    await evaluate('history.pushState({}, "", "#further"); 0');
+    await page.hold('Escape', 1300);
+    await sleep(300);
+    check(
+      'holding Back puts the pointer away, without going back',
+      [await page.pointerAt(), await evaluate('location.hash')],
+      [null, '#further'],
+    );
   });
 
   await scenario('pointer mode: edges, the menu and the guard', { url: `${site.origin}/home.html` }, async (app) => {

@@ -2,6 +2,7 @@
 // behaviour is unit-tested; `startPolling` is the thin browser wrapper.
 import type { Action, Direction } from '../../shared/actions';
 import { actionFor, type ActionName } from '../../shared/config';
+import { BackHold } from '../../shared/hold';
 import { watching, type Mode } from './keys';
 
 /** Button numbers in the browser's "standard" gamepad mapping. */
@@ -177,6 +178,8 @@ export function startPolling(
   toldFront?: () => boolean | undefined,
 ): () => void {
   const trackers = new Map<number, RepeatTracker>();
+  // In pointer mode Back is told from a hold, which leaves pointer mode (shared/hold.ts).
+  const backHolds = new Map<number, { tell: BackHold; swallow: boolean }>();
   let stopped = false;
   let focused = true;
   const onFocus = (): void => {
@@ -200,6 +203,7 @@ export function startPolling(
     if (pads.length === 0) {
       running = false;
       trackers.clear();
+      backHolds.clear();
       return;
     }
     // A view the shell says is behind another never acts; one it says is in
@@ -225,8 +229,26 @@ export function startPolling(
         }
         for (const b of tracker.update(held, view.performance.now())) {
           const action = buttonToAction(b, getMode(), overrides);
-          if (action && !(pointing && action.type === 'move')) dispatch(action);
+          if (!action || (pointing && action.type === 'move')) continue;
+          if (action.type === 'back' && (pointing || backHolds.get(pad.index)?.swallow)) continue;
+          dispatch(action);
         }
+        let hold = backHolds.get(pad.index);
+        if (!hold) {
+          hold = { tell: new BackHold(), swallow: false };
+          backHolds.set(pad.index, hold);
+        }
+        const backDown = [...held].some((b) => buttonToAction(b, getMode(), overrides)?.type === 'back');
+        // The B that has just left pointer mode is not Back as well, while it is still held.
+        if (!backDown) hold.swallow = false;
+        if (pointing) {
+          const what = backDown ? hold.tell.repeat(view.performance.now()) : hold.tell.release();
+          if (what === 'back') dispatch({ type: 'back' });
+          else if (what === 'leave') {
+            hold.swallow = true;
+            dispatch({ type: 'pointer' });
+          }
+        } else hold.tell.reset();
       }
     }
     view.requestAnimationFrame(tick);

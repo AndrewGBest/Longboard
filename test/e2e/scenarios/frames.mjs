@@ -256,7 +256,7 @@ export default async function run() {
       check(
         'OK on it falls back to the pointer, on the frame, and says so',
         [(await page.pointerAt()) !== null, await page.toastText()],
-        [true, 'Pointer mode: this part of the page needs the pointer'],
+        [true, 'Pointer mode: this part of the page needs the pointer. Hold Back to leave it'],
       );
       await press('Enter', 600);
       check('and OK presses what is under the pointer', await evaluate('__frame.messages'), ['pressed']);

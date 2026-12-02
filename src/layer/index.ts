@@ -120,6 +120,7 @@ export function startLayer(deps: LayerDeps): Layer {
 
   return {
     dispatch: core.dispatch,
+    back: () => core.back(),
     notice: (text) => core.overlay.toast(text, 6000),
     loading: (on) => core.overlay.loading(on),
     frameField: core.frameField,
