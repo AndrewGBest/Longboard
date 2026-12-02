@@ -3,37 +3,7 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
-New in 0.3.35 (not released yet):
-
-- **The highlight stays in Prime Video's player while it is starting.**
-  For a moment after Play, the player covers the screen before its video
-  has begun, and Longboard did not yet treat it as a player, so Down
-  could reach the title's page underneath. While a site's player (named
-  in its profile) covers the screen, the highlight now stays in it.
-
-- **OK on a player in a page fills the screen.** On pages like TSN's live
-  page, the player is one stop on the way down the page. That stop now
-  has the ring round the picture, and OK fills the screen with it, using
-  the player's own full-screen button when it has one. Back returns to
-  the page. Play and pause there is the remote's play/pause key, or OK
-  once the picture fills the screen.
-- **Cards whose only link is their title are highlighted whole.** TSN's
-  rows of games made only the title a link, so the highlight went round
-  two lines of text. The whole card is now ringed, grows a little and is
-  brought on screen.
-
-- **A web app's window carries its own name and icon.** While an app's
-  site is in front, Longboard's window is called by the app's name and
-  shows its icon, so the TV's list of open windows says which app it is.
-  On Home and any other site it is Longboard again.
-
-- **Sportsnet+'s rows, again.** 0.3.34's fix held on the test machine but
-  not on Andrew's TV: the highlight went onto the half-hidden card at the
-  edge and on past it, and the page slid sideways. Sportsnet+ hangs a
-  row's Right arrow from the row's bottom edge, touching it or a fraction
-  of a pixel under it depending on the screen, and Longboard only looked
-  for arrows that overlap the row. An arrow inside the row itself is now
-  the row's wherever the site draws it.
+New in 0.3.35:
 
 - **No more KDE Wallet window holding pages up.** Since 0.3.34 the
   desktop's keyring was asked for the key cookies are encrypted with, and
@@ -44,6 +14,32 @@ New in 0.3.35 (not released yet):
   Cookies are still stored encrypted, with the engine's own key. If you
   answered the wallet window on 0.3.34, you may be signed out once of
   sites you signed into since then.
+- **Sportsnet+'s rows, again.** 0.3.34's fix held on the test machine but
+  not on Andrew's TV: the highlight went onto the half-hidden card at the
+  edge and on past it, and the page slid sideways. Sportsnet+ hangs a
+  row's Right arrow from the row's bottom edge, touching it or a fraction
+  of a pixel under it depending on the screen, and Longboard only looked
+  for arrows that overlap the row. An arrow inside the row itself is now
+  the row's wherever the site draws it.
+- **OK on a player in a page fills the screen.** On pages like TSN's live
+  page, the player is one stop on the way down the page. That stop now
+  has the ring round the picture, and OK fills the screen with it, using
+  the player's own full-screen button when it has one. Back returns to
+  the page. Play and pause there is the remote's play/pause key, or OK
+  once the picture fills the screen.
+- **Cards whose only link is their title are highlighted whole.** TSN's
+  rows of games made only the title a link, so the highlight went round
+  two lines of text. The whole card is now ringed, grows a little and is
+  brought on screen.
+- **The highlight stays in Prime Video's player while it is starting.**
+  For a moment after Play, the player covers the screen before its video
+  has begun, and Longboard did not yet treat it as a player, so Down
+  could reach the title's page underneath. While a site's player (named
+  in its profile) covers the screen, the highlight now stays in it.
+- **A web app's window carries its own name and icon.** While an app's
+  site is in front, Longboard's window is called by the app's name and
+  shows its icon, so the TV's list of open windows says which app it is.
+  On Home and any other site it is Longboard again.
 
 New in 0.3.34:
 
