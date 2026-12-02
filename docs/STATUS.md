@@ -10,10 +10,10 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.33, for Intel/AMD and ARM, as AppImage (updates
-  itself), a Flatpak file and tar.gz, with checksums and a build
-  attestation. **Built, not released:** 0.3.34 (below). Releases are made
-  only at Andrew's word.
+- **Released:** 0.3.34, for Intel/AMD and ARM, as AppImage (updates
+  itself, and from now on only to a file whose build record holds), a
+  Flatpak file and tar.gz, with checksums, a build attestation and the
+  build record attached. Releases are made only at Andrew's word.
 - **Tested by Andrew at his TV with a remote:** general browsing, and a
   number of well-known services signed in. His reports are answered up to
   0.3.33 (Netflix's player, pop-ups, menus and rows, and a remote's fast
@@ -41,6 +41,30 @@ the calendar in places** (the agent's slip; the commit dates are right).
   rule 2); a proper trademark search (LEGAL-GUARDRAILS, "The name").
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-12-02: 0.3.34 released
+
+Andrew: "ok build, push, merge, release." (Nothing to merge: all work is
+on main.)
+
+- **Build:** the first x64 package run failed its end-to-end step: in the
+  first scenario the layer was not there at the first check, so every
+  later check saw the press before (one press behind throughout), and
+  two later scenarios failed the same way. ARM passed. Re-run, it passed.
+  **To do:** make the first scenario wait for the layer before its first
+  press. CI on b2b8084 failed one ad-blocking check on ARM (the known
+  slow-builder one); the next commit passed on both.
+- **Verified on the built x64 package before tagging:** the scenarios for
+  both kinds of row and the pop-up; live Sportsnet+ signed in (the row
+  turns, the pop-up opens on Watch Live, Back returns to the card).
+- **Verified after publishing:** the AppImage matches SHA256SUMS; the
+  release is immutable; two attestations; `Longboard.intoto.jsonl` is
+  attached (first release to have it); the updater's check, run on the
+  real file, accepts it for 0.3.34 and refuses it for 0.3.35.
+- **Dependabot alerts (4, all build-time only, none shipped):** cross-spawn
+  (critical, Windows batch files only), tar (high), minimatch (two
+  moderate). The shipped minimatch is 11.0.10, past both ranges. Not
+  fixed yet.
 
 ## 2026-12-01, night: Sportsnet+'s "watch live" pop-up (0.3.34, not released)
 
