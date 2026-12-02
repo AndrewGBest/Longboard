@@ -121,6 +121,12 @@ export function startLayer(deps: LayerDeps): Layer {
   return {
     dispatch: core.dispatch,
     back: () => core.back(),
+    upAtTop: (again) => {
+      const page = core.doc.scrollingElement;
+      if (!again || core.view.scrollY > 0 || (page && page.scrollTop > 0)) core.topEdge.reset();
+      if (core.view.scrollY > 0 || (page && page.scrollTop > 0)) return;
+      core.upAtTop(Date.now());
+    },
     notice: (text) => core.overlay.toast(text, 6000),
     loading: (on) => core.overlay.loading(on),
     frameField: core.frameField,

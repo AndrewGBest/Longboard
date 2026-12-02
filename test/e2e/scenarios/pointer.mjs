@@ -134,6 +134,23 @@ export default async function run() {
     await chrome.press('Enter', 500);
     check('and switches it off', await page.pointerAt(), null);
 
+    // Up twice at the top of the page opens the menu here too: with the pointer against the top edge.
+    await press('F2', 400);
+    await page.hold('ArrowUp', 1500);
+    await sleep(500);
+    check('held Up runs the pointer to the top edge', (await page.pointerAt())?.y, 0);
+    await press('ArrowUp', 500);
+    check(
+      'Up there says how to get the menu, and does not open it',
+      [await page.toastText(), await chrome.evaluate('!!document.querySelector("#panel h1")')],
+      ['Press Up again for the menu', false],
+    );
+    await press('ArrowUp', 600);
+    check('Up again opens the menu', await chrome.evaluate('document.querySelector("#panel h1")?.textContent'), 'Menu');
+    await chrome.press('Escape', 500);
+    check('and Back closes it, with the pointer still out', (await page.pointerAt()) !== null, true);
+    await press('F2', 400);
+
     // Pushing against the bottom edge scrolls the page.
     await evaluate('document.body.insertAdjacentHTML("beforeend", "<div style=\\"height:3000px\\"></div>"); 0');
     await press('F2', 400);

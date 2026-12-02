@@ -42,6 +42,29 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02, evening: Up twice at the top in pointer mode (not released)
+
+Andrew: "The way to get to the menu to turn it on you press up twice at
+the top of the page, we should keep that functionality in pointer mode
+too."
+
+- **Done:** with the pointer already at the top edge, Up is passed to the
+  layer, which counts it as Up with nowhere to go when the page is at its
+  top (the same hint, then the menu). Decision row in DECISIONS
+  (2026-12-02, Back in pointer mode). A controller is not counted (Start).
+- **Tested:** 4 new checks in the pointer scenario (held Up reaches the
+  top edge; Up there gives the hint and no menu; Up again opens it; Back
+  closes it with the pointer still out); the whole suite, see the
+  release entry. **Not tested:** a page scrolled down with the pointer at
+  the top (by the code, Up scrolls it; the Up whose scroll reaches the
+  top may itself give the hint, depending on whether the scroll lands
+  before the layer looks), and Andrew's remote.
+- **Andrew's worry, answered in chat, not built:** that people will miss
+  "hold Back" and not know how to get out. Proposed: the pointer put
+  away by itself when not used (after a click that loads a page, or
+  some seconds idle) and a hint only when Back is pressed repeatedly.
+  Waiting for his word.
+
 ## 2026-12-02, evening: Back in pointer mode (not released)
 
 Andrew: "Pressing back with pointer mode enabled gets rid of it which

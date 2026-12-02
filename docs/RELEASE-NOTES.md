@@ -9,6 +9,10 @@ New in 0.3.36:
   it goes back, closes a pop-up or leaves a player as it does without the
   pointer. To put the pointer away, hold Back (or B) for about a second,
   or use "Pointer mode" in the menu, F2 or the right stick as before.
+- **Up twice at the top opens the menu in pointer mode too.** With the
+  pointer against the top edge of a page that is at its top, Up says
+  "Press Up again for the menu", and Up again opens it, as it does with
+  the highlight.
 - **Netflix's "More Like This" titles can be highlighted.** On a title's
   preview, Down under "More Like This" went only to each title's "+"
   button. Each title there is now a stop of its own: Right goes from a

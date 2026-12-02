@@ -75,6 +75,8 @@ export interface Layer {
   dispatch: (a: Action) => void;
   /** Back, as without the pointer: in pointer mode the shell hears the key and asks for this. */
   back: () => void;
+  /** Up with the pointer at the top edge, in pointer mode; `again` when the press before it was one too. At the top of the page it counts towards the menu. */
+  upAtTop: (again: boolean) => void;
   /** The shell's answer after the highlight was asked into a frame: taken (`in`), nothing there to take it (`none`), or what had it is gone (`lost`). */
   frameIn: (state: 'in' | 'none' | 'lost', player?: boolean) => void;
   /** The shell says whether this view is the one in front (a game controller's buttons are acted on only there). */

@@ -178,7 +178,17 @@ export function createPointerMode(core: Core): Omit<PointerModePart, 'strayLogge
       }
     }, 16);
   };
+  // Up twice at the top of a page opens the menu, as it does with the
+  // highlight (Andrew, 2026-12-02: "we should keep that functionality in
+  // pointer mode too"): Up pressed with the pointer already at the top edge.
+  // The layer says whether the page is at its top, and counts the presses.
+  let upAtTop = false;
   const keyPointer = (dir: Direction, isRepeat: boolean): void => {
+    if (!isRepeat) {
+      const atTop = dir === 'up' && pointer.y < 1;
+      if (atTop && !core.page.isDestroyed()) core.page.send('longboard:action', upAtTop ? 'upAtTopAgain' : 'upAtTop');
+      upAtTop = atTop;
+    }
     if (pointer.holds.keyDown(dir, isRepeat, Date.now())) applyStep(pointerTap(pointer, dir, pageSize()));
     glide();
   };
@@ -187,6 +197,7 @@ export function createPointerMode(core: Core): Omit<PointerModePart, 'strayLogge
     glide();
   };
   const click = (): void => {
+    upAtTop = false;
     if (core.page.isDestroyed()) return;
     const x = Math.round(pointer.x);
     const y = Math.round(pointer.y);

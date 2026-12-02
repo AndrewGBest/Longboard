@@ -366,6 +366,11 @@ const start = (): void => {
       layer.back();
       return;
     }
+    // Up with the pointer at the top edge: the second at the top of the page opens the menu.
+    if (name === 'upAtTop' || name === 'upAtTopAgain') {
+      layer.upAtTop(name === 'upAtTopAgain');
+      return;
+    }
     const actions: Record<string, Action> = { diagnostics: { type: 'diagnostics' } };
     if (typeof name === 'string' && Object.hasOwn(actions, name)) layer.dispatch(actions[name]!);
   });
