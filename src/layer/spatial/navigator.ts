@@ -31,6 +31,7 @@ import {
   onScreenish,
   outOfReach,
   shownIn,
+  shownPart,
 } from './visibility';
 
 const FOCUSABLE = [
@@ -383,11 +384,19 @@ export class SpatialNavigator {
       // scrolled half under the bar across the top, the bar's links lay
       // inside two of the cards' boxes, and Up from the row below could
       // reach only the third.)
-      const onTop = rects.filter(
-        (other, j) =>
-          j !== i && covers(mine, other) && isPinned(inner[j]!, view, pinned) === isPinned(el, view, pinned),
-      ).length;
+      const lyingOn = (box: Rect): number =>
+        rects.filter(
+          (other, j) =>
+            j !== i && covers(box, other) && isPinned(inner[j]!, view, pinned) === isPinned(el, view, pinned),
+        ).length;
+      let onTop = lyingOn(mine);
       if (onTop === 0) return true;
+      // Only what lies on the part of it that shows. (Seen on a film
+      // service: a section cut off part way down a row of cards, its "show
+      // more" button just below the cut, inside the box of the card above
+      // it; with the card's own small button that made two, and the card
+      // was dropped as a backdrop.)
+      if (onTop >= 2) onTop = lyingOn(shownPart(el, mine, view));
       return onTop < 2 && (mine.right - mine.left) * (mine.bottom - mine.top) < screen * BACKDROP_SHARE;
     });
     // One target per spot: when several controls occupy the same box (a card's

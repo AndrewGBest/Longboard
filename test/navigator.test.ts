@@ -377,6 +377,17 @@ describe('carousels', () => {
     expect(nav.focused?.id).toBe('card2');
   });
 
+  it('keeps such a card when a button outside what cuts it off lies inside its box', () => {
+    // Shape seen on the live site: the section is cut off part way down the third row, and its "show more"
+    // button sits just under the cut, inside the box of the middle card of that row.
+    document.body.innerHTML =
+      '<div id="section" style="overflow-y: hidden" data-rect="104,0,754,790">' +
+      '<div role="button" tabindex="-1" id="card" data-rect="362,464,237,355"><button id="add" data-rect="547,614,37,37">+</button></div>' +
+      '</div><button id="more" data-rect="462,770,38,38">v</button>';
+    const nav = new SpatialNavigator(document);
+    expect(ids(nav.candidates())).toEqual(['add', 'card', 'more']);
+  });
+
   it('keeps such a card focusable by script alone too, but not a plain box round a button', () => {
     // On the live site the cards of a row only partly shown are tabindex="-1".
     document.body.innerHTML =

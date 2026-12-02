@@ -42,6 +42,26 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02, night: the middle card of a cut-off row (not released)
+
+- **Found** testing the 0.3.36 package live on Netflix (Andrew's viewer
+  this time): Down down the middle column of "More Like This" went to the
+  third row's "+" button, not its title. The section is cut off part way
+  down the third row, and its "expand section" button sits just under the
+  cut, inside the box of that row's middle card: with the card's own "+"
+  that made two controls "on" it, and it was dropped as a backdrop.
+- **Fixed** (`shownPart` in `spatial/visibility.ts`): a box with two or
+  more controls on it is measured again by the part of it that shows
+  inside what cuts it off. One unit test, and the invented page's "Show
+  all" button moved to the same place; both fail without the change.
+- **Not verified live:** after this change Netflix showed its sign-in
+  page in the agent's signed-in folder. **The agent's slip:** that day
+  the package (which encrypts cookies) and the dev build (which does not,
+  and drops what it cannot read) were both run on that folder, and the
+  Netflix sign-in was lost. Nothing was typed on the sign-in page; Down
+  passed over its email field. Andrew would have to sign in again there
+  for Netflix to be tried live; from now on package runs use a copy.
+
 ## 2026-12-02, evening: Up twice at the top in pointer mode (not released)
 
 Andrew: "The way to get to the menu to turn it on you press up twice at

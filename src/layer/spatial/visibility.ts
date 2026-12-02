@@ -3,6 +3,7 @@
 // asks these of every candidate, so the costly ones take a cache.
 import { isLongSlider } from './controls';
 import { composedParent, deepClosest, deepContains } from './deep';
+import type { Rect } from './geometry';
 import { rowArrow } from './scrolling';
 
 /**
@@ -244,6 +245,37 @@ export function acrossTheWindow(el: Element, view: Window): boolean {
     if (node.getBoundingClientRect().width >= view.innerWidth * 0.6) return true;
   }
   return false;
+}
+
+/**
+ * The part of `box` (the box of `el`) left inside everything around `el`
+ * that cuts off what overflows it. The page itself is not counted: what is
+ * off the screen is scrolled to, not cut off.
+ */
+export function shownPart(el: Element, box: Rect, view: Window): Rect {
+  const part = { ...box };
+  const page = el.ownerDocument;
+  for (let node = composedParent(el), i = 0; node && i < 40; node = composedParent(node), i++) {
+    if (node === page.body || node === page.documentElement) break;
+    const style = view.getComputedStyle(node);
+    const cuts = (o: string): boolean => o === 'hidden' || o === 'clip' || o === 'auto' || o === 'scroll';
+    const clipsX = cuts(style.overflowX);
+    const clipsY = cuts(style.overflowY);
+    if (!clipsX && !clipsY) continue;
+    const b = node.getBoundingClientRect();
+    if (b.width < 1 || b.height < 1) continue;
+    if (clipsX) {
+      part.left = Math.max(part.left, b.left);
+      part.right = Math.min(part.right, b.right);
+    }
+    if (clipsY) {
+      part.top = Math.max(part.top, b.top);
+      part.bottom = Math.min(part.bottom, b.bottom);
+    }
+  }
+  part.right = Math.max(part.right, part.left);
+  part.bottom = Math.max(part.bottom, part.top);
+  return part;
 }
 
 /** The share of `el`'s box that shows inside `pane` and the screen, 0 to 1. */

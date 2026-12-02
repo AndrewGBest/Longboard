@@ -563,9 +563,9 @@ export default async function run() {
       await press('ArrowDown');
       check('and below that the button that shows them all', await focused(), 'all');
       await press('ArrowUp');
-      check('up from it goes back to the card above it', await focused(), 'card7');
+      check('up from it goes back to the card above it', await focused(), 'card8');
       await press('Enter', 800);
-      check('OK opens the card', await evaluate('location.hash'), '#opened-7');
+      check('OK opens the card', await evaluate('location.hash'), '#opened-8');
     },
   );
 
