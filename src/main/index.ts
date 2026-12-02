@@ -11,6 +11,8 @@ import { blockingMode, DEFAULT_FILTER_LISTS, effectiveVerified, parseVerified } 
 import { resolveAddress } from '../shared/address';
 import { DEFAULT_INDEX_URL } from '../shared/catalogue';
 import { parseConfig, type UserConfig } from '../shared/config';
+import { passwordStoreSwitch } from '../shared/keyring';
+import { listLogins, parseVault } from '../shared/passwords';
 import { listsInUse } from '../shared/privacy';
 import { PRODUCT } from '../shared/product';
 import { changeSetting, resetSettings } from '../shared/settings';
@@ -110,6 +112,18 @@ async function main(): Promise<void> {
       'AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL',
     );
   }
+
+  // The desktop's keyring is asked for the key cookies and kept passwords
+  // are encrypted with only when the person wants it, or keeps passwords
+  // (shared/keyring.ts): a locked one answers with a window the remote
+  // cannot reach, and pages wait for it.
+  const store = passwordStoreSwitch({
+    platform: process.platform,
+    given: app.commandLine.hasSwitch('password-store'),
+    setting: config.keyring,
+    keptPasswords: listLogins(parseVault(readJson(join(app.getPath('userData'), 'passwords.json')))).length,
+  });
+  if (store) app.commandLine.appendSwitch('password-store', store);
 
   // No spell-checking: on Linux the engine would download dictionaries from
   // Google by itself (Electron's documentation, spellchecker), a background

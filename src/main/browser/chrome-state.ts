@@ -7,6 +7,7 @@ import { basename, dirname } from 'node:path';
 import { app, net, type WebContents } from 'electron';
 import { voiceModelSize } from '../../shared/voice';
 import { loginPlace } from '../../shared/passwords';
+import { usesKeyring } from '../../shared/keyring';
 import { HAND_BACKS } from '../handback';
 import { siteName, DEFAULT_SEARCH } from '../../shared/address';
 import { type ChromeState } from '../../shared/chrome';
@@ -217,6 +218,14 @@ export function createChromeState(core: Core): Omit<ChromeStatePart, 'offeredSea
               logins: core.passwords.list(),
               never: core.passwords.never().map((n) => n.replace(/^https?:\/\//, '')),
             },
+            // Only Linux lets Longboard choose; the engine's switch says what this start uses.
+            keyring:
+              process.platform === 'linux'
+                ? {
+                    on: usesKeyring(core.config.keyring, core.passwords.list().length),
+                    now: app.commandLine.getSwitchValue('password-store') !== 'basic',
+                  }
+                : null,
             update: core.deps.settings.update(),
             lock: core.lock ? { homeOnly: core.lock.homeOnly } : null,
             doNotTrack: core.config.doNotTrack === true,

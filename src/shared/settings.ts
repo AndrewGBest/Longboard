@@ -53,6 +53,7 @@ export const SETTING_NAMES = [
   'updates',
   'extensionUpdates',
   'passwords',
+  'keyring',
   'searchSuggestions',
   'keys',
 ] as const;

@@ -3,6 +3,18 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.35 (not released yet):
+
+- **No more KDE Wallet window holding pages up.** Since 0.3.34 the
+  desktop's keyring was asked for the key cookies are encrypted with, and
+  where the wallet was locked, KDE showed a window of its own asking for
+  its password, which the remote cannot reach; no page loaded until it was
+  answered. Longboard now uses the desktop's keyring only when you turn it
+  on (Settings, Privacy and site data) or keep passwords with Longboard.
+  Cookies are still stored encrypted, with the engine's own key. If you
+  answered the wallet window on 0.3.34, you may be signed out once of
+  sites you signed into since then.
+
 New in 0.3.34:
 
 - **Sportsnet+'s rows move again with the remote.** Right went on to

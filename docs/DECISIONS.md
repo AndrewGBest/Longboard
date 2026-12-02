@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-02: the desktop's keyring is asked only when wanted (a KWallet window held pages up)](#2026-12-02-the-desktops-keyring-is-asked-only-when-wanted-a-kwallet-window-held-pages-up)
 - [2026-12-01: the review's findings on screens, navigation, tests and the repository](#2026-12-01-the-reviews-findings-on-screens-navigation-tests-and-the-repository)
 - [2026-12-01: the review's smaller security and rule findings](#2026-12-01-the-reviews-smaller-security-and-rule-findings)
 - [2026-12-01: a new version is installed only when its build record holds](#2026-12-01-a-new-version-is-installed-only-when-its-build-record-holds)
@@ -84,6 +85,84 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-02: the desktop's keyring is asked only when wanted (a KWallet window held pages up)
+
+Andrew, 2026-12-02: "When opening longboard into services like sportsnet
+sometimes we get a kde wallet prompt and the web page wont load until its
+handled so we need handling for prompts in longboard that accept remote
+input."
+
+**Measured here, 2026-12-02**, with the released 0.3.34 package on a
+virtual screen, in a session that says it is KDE 6
+(`XDG_CURRENT_DESKTOP=KDE`, `KDE_SESSION_VERSION=6`) with the machine's
+own `kwalletd6` and no wallet set up: the engine picked KWallet by itself,
+the "KDE Wallet Service" window opened, and a page on this machine had
+not loaded after 25 seconds; Longboard's "Starting" screen stayed up the
+whole time. The same package given `--password-store=basic` loaded the
+page in about a second, with no wallet window. A copy run from source
+(which has no fuses) also opened the wallet window, through saved
+passwords asking whether a keyring is there, but loaded the page: what
+holds pages up is the cookie encryption turned on in 0.3.34 (2026-12-01
+above), whose key the engine waits for before it loads anything. So
+"sometimes" is probably whenever the wallet is locked at the time
+Longboard starts [guess: on a TV box that signs in by itself the wallet
+has no password to be unlocked with; not seen on Andrew's TV].
+
+**Why not answer the window with the remote.** It is not Longboard's
+window: it belongs to the desktop's wallet service, which asks for the
+wallet's password. A program cannot send keys into another program's
+window under Wayland, and on X11 doing so would mean Longboard typing a
+password into the desktop's own security prompt, which rule 10 keeps it
+away from. Nor can it be done through the wallet's D-Bus interface, which
+has no way to give a password [from memory of KWallet's interface; not
+read for this].
+
+**Decided (assumption, the agent's):** Longboard tells the engine which
+store to use, at start, before anything is encrypted
+(`src/shared/keyring.ts`, unit-tested):
+
+- **The desktop's keyring is used only when the person wants it**: a
+  switch in Settings, Privacy and site data, "Lock cookies and passwords
+  with the desktop's keyring" (`"keyring"` in config.json), read at the
+  next start. Otherwise the engine is given `--password-store=basic`.
+- **Until the person chooses, it is used only when passwords are kept**
+  (passwords.json has any): those cannot be read without it, and whoever
+  kept them has already been answering the wallet. Everyone else stops
+  seeing the window with no action of theirs.
+- A `--password-store` given on the command line is never overridden
+  (the test harness gives `basic`). Only Linux has the switch.
+- Passwords, when the keyring is not in use, say so on their page and
+  offer to turn it on there; any kept before stay in passwords.json and
+  come back with it.
+
+**What "basic" costs.** Cookies are still stored encrypted (measured:
+`v10` in the Cookies file of the new package, and still read after a
+restart), but with the engine's fixed key, which Electron's documentation
+calls "encrypted via hardcoded plaintext password"
+(https://www.electronjs.org/docs/latest/api/safe-storage). That keeps the
+values from a glance at the file, not from a program running as the
+person. On a TV box whose wallet is never unlocked, the keyring's
+protection was not there to have anyway. Passwords are never kept with the
+fixed key (2026-11-19): with the keyring off, none are offered.
+
+**What changes for someone on 0.3.34 whose wallet was answered.**
+Cookies written by 0.3.34 with the wallet's key are probably not readable
+with the fixed key, so they are signed out of the sites they signed into
+since 0.3.34, once [guess from how the engine marks the two keys apart
+(`v10` fixed, `v11` keyring, measured 2026-11-19 for passwords); not
+measured, as it needs a wallet unlocked with a password]. Cookies from
+0.3.33 and older, which were not encrypted, and `v10` cookies are read
+either way. Turning the keyring on later is thought not to lose anything,
+for the same reason the other way round [guess].
+
+**Tested how.** Unit tests for the rule and the setting; the Settings
+end-to-end scenario now checks the Passwords page's words and that the
+keyring can be turned on from there; and the package built from this
+change, in the KDE session above: with no setting the page loaded in 2.6
+seconds with no wallet window; with `"keyring": true`, or with a
+passwords.json that holds a password, the wallet window opened and the
+page waited, as before.
 
 ## 2026-12-01: the review's findings on screens, navigation, tests and the repository
 
@@ -217,6 +296,9 @@ Each item is the agent's choice (assumptions), from the review's evidence.
   by hand, or running Longboard from source (`npm start`) on the same data
   folder, signs the person out of every site. The updater never installs
   an older version.
+  *Changed 2026-12-02:* the key is the engine's fixed one unless the
+  person turns on the desktop's keyring (entry of that date): on KDE the
+  wait for the keyring's key held every page up.
 
 ## 2026-12-01: a new version is installed only when its build record holds
 

@@ -145,6 +145,11 @@ export interface ChromeState {
       logins: Array<{ place: string; site: string; user: string }>;
       never: string[];
     };
+    /**
+     * The desktop's keyring (shared/keyring.ts): whether it is used from the
+     * next start (`on`) and in this one (`now`). Null where Longboard cannot choose.
+     */
+    keyring: { on: boolean; now: boolean } | null;
     /** New versions: where things stand, the setting, and whether this copy can replace itself. */
     update: { words: string; mode: 'install' | 'tell' | 'off'; canInstall: boolean };
     /** The parental lock, when a PIN is set. */

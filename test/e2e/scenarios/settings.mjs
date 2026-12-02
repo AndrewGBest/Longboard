@@ -494,18 +494,27 @@ export default async function run() {
       check('Back from the list goes to ad blocking', await title(), 'Ad blocking');
       await chrome.press('Escape', 400);
 
-      // Saved sign-ins need the system's keyring, and a scripted run never comes near a password (Hard rule 10).
+      // Saved sign-ins need the desktop's keyring, which is not used until
+      // wanted (shared/keyring.ts), and a scripted run never comes near a
+      // password (Hard rule 10).
       await open('settings-passwords');
       check(
-        'Settings has Passwords, which says plainly when the system has no keyring to keep them with',
+        "Settings has Passwords, which says plainly that they need the desktop's keyring, and offers it",
         [
           await chrome.evaluate('document.querySelector("#panel h1")?.textContent'),
           await chrome.evaluate('document.querySelector("#panel p.lead")?.textContent'),
           await chrome.evaluate('!!document.getElementById("set-passwords")'),
+          await chrome.evaluate('!!document.getElementById("set-keyring-pw")'),
         ],
-        ['Passwords', 'Passwords cannot be kept on this system.', false],
+        ['Passwords', "Passwords are kept only with the desktop's keyring, which is not in use.", false, true],
       );
       check('and nothing was written for them', existsSync(join(app.userData, 'passwords.json')), false);
+      await open('set-keyring-pw');
+      check(
+        'the keyring can be turned on from there, for the next start',
+        [file().keyring, await chrome.evaluate('document.querySelector("#panel p.where")?.textContent ?? null')],
+        [true, 'It is turned on, and is used from the next time Longboard starts.'],
+      );
       await chrome.press('Escape', 400);
 
       await open('settings-access');

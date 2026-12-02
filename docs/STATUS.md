@@ -42,6 +42,30 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02: the KDE Wallet window (0.3.35, not released)
+
+Andrew: on opening services like Sportsnet+, KDE's wallet sometimes asks
+for its password and no page loads until it is answered.
+
+- **Cause, measured** with the 0.3.34 package in a KDE 6 session on a
+  virtual screen: the engine picks KWallet by itself, and since 0.3.34's
+  cookie encryption it waits for the wallet's key before loading
+  anything; with the wallet not open, the page had not loaded after 25
+  seconds.
+- **Done:** Longboard now gives the engine its fixed key
+  (`--password-store=basic`) unless the person turns the desktop's keyring
+  on (Settings, Privacy and site data; `"keyring"` in config.json) or
+  keeps passwords. The window cannot be answered with the remote: it is
+  the desktop's, and asks for the wallet's password (DECISIONS,
+  2026-12-02).
+- **Verified:** 709 unit tests (5 new); the Settings scenario's new
+  checks; the package built here in the same KDE session: the page loaded
+  in 2.6 seconds with no wallet window, cookies stored `v10` and read
+  after a restart; with the keyring on, or a password kept, the window
+  and the wait came back as before. Full end-to-end run: 687 checks passed.
+- **Not verified:** on Andrew's TV; whether someone who answered the
+  wallet on 0.3.34 is signed out once (thought likely, not measured).
+
 ## 2026-12-02: 0.3.34 released
 
 Andrew: "ok build, push, merge, release." (Nothing to merge: all work is

@@ -55,6 +55,7 @@ const SETTING_KEYS = [
   'updates',
   'extensionUpdates',
   'passwords',
+  'keyring',
   'searchSuggestions',
 ] as const;
 
@@ -118,6 +119,12 @@ export interface UserConfig {
   extensionUpdates?: boolean;
   /** False stops Longboard offering to keep passwords, and offering saved ones back. */
   passwords?: boolean;
+  /**
+   * Whether the desktop's keyring (KWallet, GNOME Keyring) holds the key for
+   * cookies and kept passwords. Unset: only when passwords are kept
+   * (shared/keyring.ts). Read when Longboard starts.
+   */
+  keyring?: boolean;
   /** True sends what is typed in the address field to the search site for suggestions; an address with %s asks there instead. Off as shipped. */
   searchSuggestions?: boolean | string;
   /** New versions: "install" them (the usual), only "tell", or "off" to never look. */
@@ -207,6 +214,7 @@ export function parseConfig(raw: unknown): { config: UserConfig; problems: strin
     'hideLocalAddress',
     'extensionUpdates',
     'passwords',
+    'keyring',
   ] as const) {
     if (r[name] === undefined) continue;
     if (typeof r[name] === 'boolean') config[name] = r[name];

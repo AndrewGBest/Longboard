@@ -145,6 +145,7 @@ export function privacyPage(st: Settings): Node[] {
       st.clearOnExit,
       set('clearOnExit', st.clearOnExit ? null : true),
     ),
+    ...keyringRows(st),
     el('h2', { text: 'Clear' }),
     twice('clear-history', `Clear the history (${st.visits})`, 'Press again to clear the history', 'clearHistory'),
     twice('clear-home', 'Clear the recently opened sites on Home', 'Press again to clear them', 'clearHome'),
@@ -230,10 +231,54 @@ export function lockPage(st: Settings): Node[] {
   return items;
 }
 
+/** The desktop's keyring: a switch, and what turning it off costs. Nothing where Longboard cannot choose. */
+function keyringRows(st: Settings): Node[] {
+  const kr = st.keyring;
+  if (!kr) return [];
+  return [
+    flip(
+      'set-keyring',
+      "Lock cookies and passwords with the desktop's keyring",
+      kr.on,
+      set('keyring', !kr.on),
+      kr.on !== kr.now
+        ? 'Takes effect the next time it starts'
+        : 'KWallet or GNOME Keyring. Needed to keep passwords. When it is locked, the desktop asks for its password in a window the remote cannot reach, and pages wait for it',
+    ),
+    note(
+      "Off, cookies are still stored encrypted, with the engine's own fixed key: safe from a glance at the files, not from a program on this machine. Turning it off may sign you out of sites you signed into while it was on.",
+    ),
+  ];
+}
+
 /** Passwords: whether keeping them is offered, the ones kept, and the sites it is never offered for. */
 export function passwordsPage(st: Settings): Node[] {
   const pw = st.passwords;
   const items: Node[] = [heading('Passwords', 'lock')];
+  if (!pw.available && st.keyring && !st.keyring.now) {
+    const kept = pw.logins.length;
+    items.push(
+      el('p', { cls: 'lead', text: "Passwords are kept only with the desktop's keyring, which is not in use." }),
+      st.keyring.on
+        ? note(`It is turned on, and is used from the next time ${PRODUCT.name} starts.`)
+        : flip(
+            'set-keyring-pw',
+            "Use the desktop's keyring",
+            false,
+            set('keyring', true),
+            'Takes effect the next time it starts. When it is locked, the desktop then asks for its password in a window the remote cannot reach',
+          ),
+      ...(kept
+        ? [
+            note(
+              `${kept === 1 ? 'One password kept before is' : `${kept} passwords kept before are`} still in passwords.json in ${st.dataFolder}, and can be filled in again once the keyring is in use.`,
+            ),
+          ]
+        : []),
+      back(),
+    );
+    return items;
+  }
   if (!pw.available) {
     items.push(
       el('p', { cls: 'lead', text: 'Passwords cannot be kept on this system.' }),
