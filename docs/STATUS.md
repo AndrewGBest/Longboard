@@ -2,7 +2,7 @@
 
 Update this at the end of every working session. Newest first.
 
-## Where things stand (rewritten 2026-12-01, at 0.3.34)
+## Where things stand (rewritten 2026-12-01, at 0.3.34; release line 2026-12-02)
 
 A summary, so nobody has to read the whole file to know. The entries below
 it are the record, newest first. A heading says what was true when it was
@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.34, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.35, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -42,7 +42,38 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
-## 2026-12-02: Prime Video, Down from the player (0.3.35, not released)
+## 2026-12-02: 0.3.35 released
+
+Andrew: "get it all to release". Tag `v0.3.35` on 3052df9.
+
+- **Before the tag:** "Build packages" passed for both processors on
+  3052df9, the end-to-end run on each package included. Its x64 AppImage,
+  unpacked here, passed the rows, big-player, title-card, app and
+  Settings scenarios; in the made-up KDE session it loaded a page in 2.5
+  seconds with no wallet window (and with `"keyring": true` the window
+  and the wait came back); live Sportsnet+ signed in, with the arrow
+  pushed half a pixel under the row, turned the row both ways; live TSN,
+  OK on the picture went full screen and Back came out of it.
+- **CI on 3052df9:** x64 passed; arm64 failed 8 checks in the downloads
+  scenario, all following the first ("Saved x.bin" not seen in time).
+  Nothing in 0.3.35 touches downloads, and the package build's arm64
+  end-to-end run passed them on the same commit; taken for timing. A
+  re-run of that job was queued when the tag was made.
+- **After:** "Release" passed (both packages' end-to-end runs, then
+  publish). Eight files, the release locked against changes
+  (`immutable: true`), `SHA256SUMS.txt` matches the AppImage downloaded,
+  a build record (`https://slsa.dev/provenance/v1`) for it, and the
+  updater's own check run on it says VERIFIED for 0.3.35 and refuses it
+  as 0.3.36. The published AppImage is the release workflow's own build,
+  not byte for byte the one tested here (the builds are not reproducible);
+  it passed that workflow's end-to-end run before it was published.
+  GitHub's own release attestation (`https://in-toto.io/attestation/release/v0.2`),
+  which 0.3.34's AppImage has, was not listed for it some minutes after
+  publishing; the build record, which is what the updater checks, was.
+- **To do:** make the first end-to-end scenario wait for the layer
+  (0.3.34's x64 run); look at the downloads scenario's timing on arm64.
+
+## 2026-12-02: Prime Video, Down from the player (0.3.35)
 
 Andrew: "When pressing down from the prime video player it makes
 selections underneath the player."
