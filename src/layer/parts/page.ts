@@ -8,6 +8,7 @@ import {
   isFullScreenButton,
   pageVideo,
   playerScope,
+  shownPlayerRoot,
 } from '../player';
 import type { SiteRules } from '../profile/rules';
 import { press } from '../spatial/controls';
@@ -137,8 +138,10 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
     // reachable until it is closed. A pop-up opened from the menu is in front of both.
     if (core.hoverHost?.isConnected && !(dialog && !deepContains(core.hoverHost, dialog))) return core.hoverHost;
     if (dialog) return dialog;
-    // A gate or notice laid over the whole screen without saying it is a dialog.
-    if (!inPlayer()) return coveringLayer(doc);
+    // The site's player, shown over the page, before its video has started
+    // (loading, an advertisement on its way): the highlight stays in it,
+    // not on the title's page underneath.
+    if (!inPlayer()) return shownPlayerRoot(doc, playerRoots, playerShare()) ?? coveringLayer(doc);
     const v = mainVideo();
     // While the player is open, focus stays among its own controls.
     return v ? playerScope(v, playerRoots) : null;

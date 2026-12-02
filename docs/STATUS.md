@@ -42,6 +42,26 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02: Prime Video, Down from the player (0.3.35, not released)
+
+Andrew: "When pressing down from the prime video player it makes
+selections underneath the player."
+
+- **Not reproduced as described.** Live, signed in, 1920x1080, a title
+  played from the storefront's banner and from its own page: Down went to
+  the X-Ray "More" button, the seek bar, the skip and Pause buttons, and
+  stayed in the player, playing, paused, and with the controls faded.
+- **Found:** for a moment after Play the player (`#dv-web-player`)
+  covers the window while its video has not started, and Longboard does
+  not yet count it as a player, so nothing kept the highlight in it (the
+  first Down happened to land in it). **Done:** while a player named by a
+  profile covers at least half the window, the highlight is kept inside
+  it whatever its video is doing (`shownPlayerRoot`, src/layer/player.ts).
+  Live: Down 0.3 seconds after Play went to the seek bar. 720 unit tests;
+  the full end-to-end run, 701 checks.
+- **Not known:** whether this was what Andrew saw. Asked what was on the
+  screen (an advertisement, the end of an episode, paused).
+
 ## 2026-12-02: TSN's player and cards (0.3.35, not released)
 
 Andrew: the player on TSN is not selected well, and the cards below it

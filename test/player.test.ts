@@ -12,6 +12,7 @@ import {
   tracksPlayback,
   playerIsOwnPage,
   isFullScreenButton,
+  shownPlayerRoot,
 } from '../src/layer/player';
 import { SpatialNavigator } from '../src/layer/spatial/navigator';
 import {
@@ -435,5 +436,40 @@ describe("a player's full-screen button", () => {
     expect(named('<button aria-label="Exit full screen"></button>')).toBe(false);
     expect(named('<button aria-label="Picture in picture"></button>')).toBe(false);
     expect(named('<button aria-label="Settings"></button>')).toBe(false);
+  });
+});
+
+describe("the site's player, shown before its video has started", () => {
+  // jsdom has no layout: each box is given its size by hand.
+  const sized = (markup: string): void => {
+    document.body.innerHTML = markup;
+    Object.defineProperty(window, 'innerWidth', { value: 960, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 540, configurable: true });
+    for (const el of document.querySelectorAll<HTMLElement>('[data-box]')) {
+      const [w, h] = el.dataset['box']!.split(',').map(Number) as [number, number];
+      el.getBoundingClientRect = () => ({
+        width: w,
+        height: h,
+        left: 0,
+        top: 0,
+        right: w,
+        bottom: h,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+    }
+  };
+  it('is the player while it covers most of the window, whatever its video is doing', () => {
+    sized('<div id="p" data-box="960,540"><video></video></div>');
+    expect(shownPlayerRoot(document, ['#p'])?.id).toBe('p');
+  });
+  it('is not while it is put away or small, nor where no profile names one', () => {
+    sized('<div id="p" data-box="0,0"></div><div id="q" data-box="300,200"></div>');
+    expect(shownPlayerRoot(document, ['#p', '#q'])).toBeNull();
+    sized('<div id="p" data-box="960,540"></div>');
+    expect(shownPlayerRoot(document, [])).toBeNull();
+    sized('<div id="p" style="opacity:0" data-box="960,540"></div>');
+    expect(shownPlayerRoot(document, ['#p'])).toBeNull();
   });
 });

@@ -262,6 +262,37 @@ export function playControl(controls: readonly Element[], view: Window): Element
 }
 
 /**
+ * The site's player, named by its profile, while it is shown over most of
+ * the window: Null when no profile names one, or none is shown that big.
+ * It may be up before its video has started (loading, or an advertisement
+ * on its way), and is the player all the same.
+ */
+export function shownPlayerRoot(doc: Document, playerRoots: readonly string[], minShare = 0.5): Element | null {
+  const view = doc.defaultView;
+  if (!view || playerRoots.length === 0) return null;
+  const viewport = view.innerWidth * view.innerHeight;
+  if (viewport <= 0) return null;
+  for (const sel of playerRoots) {
+    let roots: Element[];
+    try {
+      roots = [...doc.querySelectorAll(sel)];
+    } catch {
+      continue;
+    }
+    for (const root of roots) {
+      const r = root.getBoundingClientRect();
+      const w = Math.min(r.right, view.innerWidth) - Math.max(r.left, 0);
+      const h = Math.min(r.bottom, view.innerHeight) - Math.max(r.top, 0);
+      if (w <= 0 || h <= 0 || (w * h) / viewport < minShare) continue;
+      const style = view.getComputedStyle(root);
+      if (style.visibility === 'hidden' || parseFloat(style.opacity) === 0) continue;
+      return root;
+    }
+  }
+  return null;
+}
+
+/**
  * Whether a player's button is the one that fills the screen with the
  * picture ("Full screen", "Toggle fullscreen", "Enter full screen"), not one
  * that leaves it. Read from what the button is called.

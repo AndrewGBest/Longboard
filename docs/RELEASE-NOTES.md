@@ -5,6 +5,12 @@ edges.
 
 New in 0.3.35 (not released yet):
 
+- **The highlight stays in Prime Video's player while it is starting.**
+  For a moment after Play, the player covers the screen before its video
+  has begun, and Longboard did not yet treat it as a player, so Down
+  could reach the title's page underneath. While a site's player (named
+  in its profile) covers the screen, the highlight now stays in it.
+
 - **OK on a player in a page fills the screen.** On pages like TSN's live
   page, the player is one stop on the way down the page. That stop now
   has the ring round the picture, and OK fills the screen with it, using
