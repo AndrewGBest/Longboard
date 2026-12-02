@@ -3,6 +3,13 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.36:
+
+- **Netflix's "More Like This" titles can be highlighted.** On a title's
+  preview, Down under "More Like This" went only to each title's "+"
+  button. Each title there is now a stop of its own: Right goes from a
+  title to its "+" and on to the next title, and Down reaches every row.
+
 New in 0.3.35:
 
 - **No more KDE Wallet window holding pages up.** Since 0.3.34 the

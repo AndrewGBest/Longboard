@@ -152,6 +152,9 @@ function covers(outer: Rect, inner: Rect): boolean {
  */
 const BACKDROP_SHARE = 0.4;
 
+/** What stays a stop of its own with one small control inside it: a real link, or a button or link the page has made focusable. */
+const OWN_STOP = 'a[href], [role="button"][tabindex], [role="link"][tabindex]';
+
 /** The box of `el` as a person sees it (box.ts), which is what moves are scored on. */
 /**
  * Boxes measured during one move, so that a box asked for again in the same
@@ -336,14 +339,18 @@ export class SpatialNavigator {
     // A real link stays when what it holds is only a small control in a
     // corner of it. Seen on a search engine's news cards: the card is one
     // link with a small menu button inside, and only the button could be
-    // reached.
+    // reached. So does a card the page marks as a button or a link and has
+    // made focusable. Seen on a film service: each title under "More Like
+    // This" is such a card with a small "add to my list" button in it, and
+    // only the button could be reached. (The cards of a row only partly
+    // shown are focusable by script alone, tabindex -1; they count too.)
     const wrappers = new Set<Element>();
     for (const el of seen) {
       let box: Rect | null = null;
       for (let up = composedParent(el); up; up = composedParent(up)) {
         if (!seen.has(up) || wrappers.has(up)) continue;
         box ??= toRect(el);
-        if (!up.matches('a[href]') || !covers(toRect(up), box)) wrappers.add(up);
+        if (!up.matches(OWN_STOP) || !covers(toRect(up), box)) wrappers.add(up);
       }
     }
     const inner = [...seen].filter((el) => !wrappers.has(el));

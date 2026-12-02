@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longboard fixture: cards that are buttons, each with a small button in it</title>
+<!-- A made-up page for testing. It imitates no real service. A grid of cards, each one a button the page has
+     made focusable, with a small "save" button in its corner. The grid is cut off after two rows and a bit
+     until "Show all" is pressed; the cards of rows cut off are focusable by script only (tabindex -1). -->
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  nav { padding: 20px 36px; }
+  nav a { color: #9cf; }
+  .grid { display: grid; grid-template-columns: repeat(3, 240px); gap: 20px; padding: 0 36px; max-height: 560px; overflow: hidden; }
+  .grid.open { max-height: none; }
+  .card { position: relative; height: 220px; background: #234; cursor: pointer; }
+  .card svg { display: block; width: 240px; height: 135px; background: #345; }
+  .card button { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; }
+  #all { margin: 16px 36px; }
+</style>
+</head>
+<body>
+<nav><a href="#top" id="top">Top</a></nav>
+<div class="grid" id="grid"></div>
+<button id="all">Show all</button>
+<script>
+  const grid = document.getElementById('grid');
+  for (let i = 1; i <= 9; i++) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = `card${i}`;
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', i <= 6 ? '0' : '-1');
+    card.setAttribute('aria-label', `Title ${i}`);
+    card.innerHTML = `<svg viewBox="0 0 16 9"></svg><p>Title ${i}</p><button id="save${i}" aria-label="Save">+</button>`;
+    card.addEventListener('click', () => { location.hash = `opened-${i}`; });
+    card.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); location.hash = `saved-${i}`; });
+    grid.append(card);
+  }
+  document.getElementById('all').addEventListener('click', () => {
+    grid.classList.add('open');
+    for (const c of grid.children) c.setAttribute('tabindex', '0');
+  });
+</script>
+</body>
+</html>

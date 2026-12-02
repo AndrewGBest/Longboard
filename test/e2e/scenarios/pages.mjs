@@ -538,6 +538,37 @@ export default async function run() {
     check('OK opens the title', await evaluate('location.hash'), '#game-2');
   });
 
+  // Seen on a film service's title page, under "More Like This": each card
+  // is a button with a small "add" button in it, and only the small
+  // buttons could be reached. The cards of a row only partly shown are
+  // focusable by script alone.
+  await scenario(
+    'cards that are buttons with a small button in each',
+    { url: `${site.origin}/buttoncards.html` },
+    async (app) => {
+      const page = await app.page(site.origin);
+      const { evaluate, focused } = page;
+      const press = (key, wait = 500) => page.press(key, wait);
+      await sleep(800);
+      await press('ArrowDown');
+      check('the first press takes the first card, not its small button', await focused(), 'card1');
+      await press('ArrowRight');
+      check('right reaches the small button in it', await focused(), 'save1');
+      await press('ArrowRight');
+      check('and right again the next card', await focused(), 'card2');
+      await press('ArrowDown');
+      check('down goes to the card below', await focused(), 'card5');
+      await press('ArrowDown');
+      check('and on to the card of the row only partly shown', await focused(), 'card8');
+      await press('ArrowDown');
+      check('and below that the button that shows them all', await focused(), 'all');
+      await press('ArrowUp');
+      check('up from it goes back to the card above it', await focused(), 'card7');
+      await press('Enter', 800);
+      check('OK opens the card', await evaluate('location.hash'), '#opened-7');
+    },
+  );
+
   await scenario('a long article: reading with the arrows', { url: `${site.origin}/article.html` }, async (app) => {
     const page = await app.page(site.origin);
     const { evaluate, press, focused } = page;

@@ -42,6 +42,43 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02, later: Netflix's "More Like This" (not released)
+
+Andrew: "When you have the netflix video preview card open and under more
+like this theres no way to select the episodes, it just selects the +
+button".
+
+- **Reproduced** live with Andrew's earlier sign-in, on the "Home" viewer
+  Netflix opened with, by script under `--automation`, arrows only, on a
+  film's preview (`/browse?jbv=` its number): Down from the episodes'
+  list went to the "add to my list" button of each title and never to a
+  title. Further down it stopped going down and was then stuck.
+- **Cause:** each title there is a card the page marks as a button and
+  makes focusable (`role="button"`, `tabindex`), with the small "+"
+  button inside it. The navigator drops anything with another control
+  inside it, keeping only real links that hold one small control (a
+  search engine's news cards). The cards of the rows Netflix shows only
+  in part or folds away are focusable by script only (`tabindex="-1"`).
+- **Fixed** (`OWN_STOP` in `spatial/navigator.ts`): a button or link the
+  page has made focusable (any `tabindex`) is kept like such a link. Live:
+  Down from the first title went row by row through all 25 titles (the
+  folded section scrolls inside itself as the browser shows each one) and
+  on to the "About" section; Right goes title, its "+", next title; Up
+  comes back. OK on a title was **not** pressed: its picture shows a play
+  sign, so it is taken to start the title (a guess; not tried).
+- **Tried and left out:** also leaving out what a box folded to its
+  max-height cuts away. The live run was the same without it, and it
+  could have stopped lists elsewhere that the page scrolls by focus.
+- **Tested:** two new unit tests (722 in all); a new invented page
+  (`buttoncards.html`) and scenario, 8 checks, which fail without the
+  change; the whole end-to-end suite, 709 checks, passed.
+- **A slip of the agent's, reported:** the first probe sent key names
+  the test harness does not know ("Down" for "ArrowDown"), so no arrow
+  reached the page; two Enters then chose the "Home" viewer and pressed
+  Play on the front page's banner title. It played for about ten seconds
+  on that viewer (82029382 in the address) before the run ended. Later
+  probes refuse Enter on anything whose `data-uia` says play.
+
 ## 2026-12-02: 0.3.35 released
 
 Andrew: "get it all to release". Tag `v0.3.35` on 3052df9.

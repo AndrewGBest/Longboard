@@ -356,6 +356,36 @@ describe('carousels', () => {
     expect(nav.focused?.id).toBe('more');
   });
 
+  it('keeps a card the page has made a button in its key order, with a small button inside it', () => {
+    // Shape seen on a film service's title page: a grid of such cards, each with an "add" button in it.
+    const tile = (n: number, x: number): string =>
+      `<div role="button" tabindex="0" id="card${n}" data-rect="${x},300,237,355">` +
+      `<button id="add${n}" data-rect="${x + 184},450,37,37">+</button></div>`;
+    document.body.innerHTML =
+      '<a href="#" id="above" style="display:block" data-rect="104,200,60,18">x</a>' +
+      tile(1, 106) +
+      tile(2, 362) +
+      '<div role="button" id="plain" data-rect="620,300,237,355"><button id="add3" data-rect="804,450,37,37">+</button></div>';
+    const nav = new SpatialNavigator(document);
+    expect(ids(nav.candidates())).toEqual(['above', 'add1', 'add2', 'add3', 'card1', 'card2']);
+    nav.focus(document.getElementById('above'));
+    nav.move('down');
+    expect(nav.focused?.id).toBe('card1');
+    nav.move('right');
+    expect(nav.focused?.id).toBe('add1');
+    nav.move('right');
+    expect(nav.focused?.id).toBe('card2');
+  });
+
+  it('keeps such a card focusable by script alone too, but not a plain box round a button', () => {
+    // On the live site the cards of a row only partly shown are tabindex="-1".
+    document.body.innerHTML =
+      '<div role="button" tabindex="-1" id="card" data-rect="106,300,237,355"><button id="add" data-rect="290,450,37,37">+</button></div>' +
+      '<div tabindex="-1" id="box" data-rect="362,300,237,355"><button id="add2" data-rect="547,450,37,37">+</button></div>';
+    const nav = new SpatialNavigator(document);
+    expect(ids(nav.candidates())).toEqual(['add', 'add2', 'card']);
+  });
+
   it('keeps a link that runs over two lines of text, though its box takes in other links', () => {
     document.body.innerHTML =
       '<p><a href="#" id="one" data-rect="300,2,60,18">x</a><a href="#" id="two" data-rect="400,2,60,18">x</a>' +
