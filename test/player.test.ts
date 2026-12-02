@@ -11,6 +11,7 @@ import {
   isSeekBar,
   tracksPlayback,
   playerIsOwnPage,
+  isFullScreenButton,
 } from '../src/layer/player';
 import { SpatialNavigator } from '../src/layer/spatial/navigator';
 import {
@@ -417,5 +418,22 @@ describe('a big player in a longer page', () => {
     expect(pageVideo(document)?.id).toBe('big');
     size(big!, 0, 300, 200);
     expect(pageVideo(document)).toBe(null);
+  });
+});
+
+describe("a player's full-screen button", () => {
+  const named = (html: string): boolean => {
+    document.body.innerHTML = html;
+    return isFullScreenButton(document.body.firstElementChild!);
+  };
+  it('is known by what it is called', () => {
+    expect(named('<button aria-label="Toggle fullscreen"></button>')).toBe(true);
+    expect(named('<button title="Full screen"></button>')).toBe(true);
+    expect(named('<button>Enter full screen</button>')).toBe(true);
+  });
+  it('is not one that leaves full screen, nor anything else', () => {
+    expect(named('<button aria-label="Exit full screen"></button>')).toBe(false);
+    expect(named('<button aria-label="Picture in picture"></button>')).toBe(false);
+    expect(named('<button aria-label="Settings"></button>')).toBe(false);
   });
 });

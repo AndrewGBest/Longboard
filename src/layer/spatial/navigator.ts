@@ -6,7 +6,16 @@ import type { Direction } from '../../shared/actions';
 import type { ProfileGroup } from '../../shared/profile';
 import { scrollBy } from '../generic/scroll';
 import { boxOf } from './box';
-import { isLongSlider, isSidewaysSlider, isSlider, press, shouldZoom, ZOOM_ATTR, zoomTarget } from './controls';
+import {
+  cardAround,
+  isLongSlider,
+  isSidewaysSlider,
+  isSlider,
+  press,
+  shouldZoom,
+  ZOOM_ATTR,
+  zoomTarget,
+} from './controls';
 import { composedParent, deepClosest, deepContains, deepQueryAll } from './deep';
 import { MENU_ENTRY, openMenuOf, pinnedNotices } from './dialogs';
 import { aligned, pickInitial, pickNext, type Rect } from './geometry';
@@ -1232,8 +1241,10 @@ export class SpatialNavigator {
     const group = this.groupOf(el);
     if (group) this.groupMemory.set(group.el, el);
     el.setAttribute(FOCUS_ATTR, '');
-    if (view && shouldZoom(el, view, this.opts.growPicturesOnly)) {
-      this.zoomed = zoomTarget(el);
+    // A card whose only link is its title grows whole, as it is ringed whole.
+    const card = view ? cardAround(el, view) : null;
+    if (view && shouldZoom(card ?? el, view, this.opts.growPicturesOnly)) {
+      this.zoomed = card ?? zoomTarget(el);
       this.zoomed.setAttribute(ZOOM_ATTR, '');
     }
     if (el instanceof HTMLIFrameElement) {
@@ -1252,22 +1263,25 @@ export class SpatialNavigator {
     // Anything on the first screenful (the bar and the banner under it) is
     // shown with the page at the very top, so the banner is seen whole and
     // not half under the bar. Further down, the focused row is centred.
-    const top = view ? el.getBoundingClientRect().top + view.scrollY : Infinity;
-    const bottom = view ? top + el.getBoundingClientRect().height : Infinity;
+    // A card ringed whole is brought on screen whole, not only its title.
+    const shown = card ?? el;
     if (view) {
       const r = el.getBoundingClientRect();
-      this.lastBox = { left: r.left + view.scrollX, right: r.right + view.scrollX, top, bottom };
+      const at = r.top + view.scrollY;
+      this.lastBox = { left: r.left + view.scrollX, right: r.right + view.scrollX, top: at, bottom: at + r.height };
     }
+    const top = view ? shown.getBoundingClientRect().top + view.scrollY : Infinity;
+    const bottom = view ? top + shown.getBoundingClientRect().height : Infinity;
     if (how.scroll === false) {
       // Already where the person is looking; the page stays put.
     } else if (view && bottom <= view.innerHeight) {
       // Only this: a second scroll request would replace it and stop short of the top.
       view.scrollTo({ top: 0, behavior: this.rapid ? 'instant' : 'smooth' });
-      scrollWithinList(el, view);
+      scrollWithinList(shown, view);
     } else {
       // With a key held, a smooth scroll is restarted by every repeat and never arrives.
       const before = view ? { top: view.scrollY, left: view.scrollX } : null;
-      el.scrollIntoView({ block: 'center', inline: 'center', behavior: this.rapid ? 'instant' : 'smooth' });
+      shown.scrollIntoView({ block: 'center', inline: 'center', behavior: this.rapid ? 'instant' : 'smooth' });
       // A page that has shut its own scrolling off (an app of panes, a page
       // behind a prompt) is not moved: bringing something into view inside
       // a pane would otherwise push the whole app up off the screen.
@@ -1277,7 +1291,7 @@ export class SpatialNavigator {
         view.scrollTo({ ...before, behavior: 'instant' });
         const show = (): void => {
           if (this.current !== el) return;
-          const r = el.getBoundingClientRect();
+          const r = shown.getBoundingClientRect();
           const down = r.bottom > view.innerHeight ? r.bottom - view.innerHeight + 8 : r.top < 0 ? r.top - 8 : 0;
           if (down !== 0) view.scrollBy({ top: down, behavior: 'instant' });
         };

@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-02: OK on a player in a page fills the screen; a card whose only link is its title is ringed whole](#2026-12-02-ok-on-a-player-in-a-page-fills-the-screen-a-card-whose-only-link-is-its-title-is-ringed-whole)
 - [2026-12-02: the desktop's keyring is asked only when wanted (a KWallet window held pages up)](#2026-12-02-the-desktops-keyring-is-asked-only-when-wanted-a-kwallet-window-held-pages-up)
 - [2026-12-01: the review's findings on screens, navigation, tests and the repository](#2026-12-01-the-reviews-findings-on-screens-navigation-tests-and-the-repository)
 - [2026-12-01: the review's smaller security and rule findings](#2026-12-01-the-reviews-smaller-security-and-rule-findings)
@@ -85,6 +86,50 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-02: OK on a player in a page fills the screen; a card whose only link is its title is ringed whole
+
+Andrew, 2026-12-02: "Selection for the media player on tsn is also not
+working well and below the media player theres cards where it selects the
+titles rather than the whole cards."
+
+**Measured on TSN's live page, signed in, 1920x1080:** Down from the tabs
+stopped at the picture with nothing drawn at all (the 2026-11-23 design:
+"nothing highlighted"), OK there paused the stream, and the full-screen
+button was a further Down and nine Rights away. The rows under the player
+are `article` cards: a picture, a time and a title, and only the title is
+a link; the ring went round the title's two lines.
+
+**Decided (assumptions, the agent's), changing the 2026-11-23 entry's "OK
+plays and pauses" for players in a longer page only:**
+
+- **At the picture the ring is drawn round the picture**, so it is plain
+  where the highlight is. Left and right are still the player's.
+- **OK there fills the screen with the picture**: by the player's own
+  button when it has one named for that ("Toggle fullscreen", "Full
+  screen", not "Exit full screen"), so the site lays itself out as for a
+  click; otherwise the player is asked to fill the screen itself. In full
+  screen the player's rules hold as on any player (OK plays and pauses).
+  Back leaves full screen, and the page is brought back to the picture
+  (measured on a made-up page: the page came back at the top). Play and
+  pause on the picture in the page is the remote's play/pause key.
+  Why: on a TV, OK on a picture means "watch this"; TSN's own button was
+  ten presses away.
+- **A link that is the only control in a card-sized box with a picture
+  is ringed as the whole card**, the card grows as a card that is one
+  link does, and it is the card that is brought on screen. The link is
+  still what is focused and pressed; the moves between cards are
+  unchanged. Not when the box has any other control laid out in it, is
+  bigger than a fifth of the screen or wider than 60% of it, or its
+  picture is under 30% of it (`cardAround`, src/layer/spatial/controls.ts).
+
+**Tested how.** Unit tests (the card, the full-screen button's names, the
+keys at the picture); the scenario "a big player in the middle of a long
+page" rewritten for the ring, OK, full screen and Back; a new scenario
+with a made-up row of such cards; live on TSN signed in: OK on the
+picture went full screen through TSN's own button, OK there paused and
+played, Back came back to the page still playing; the cards were ringed
+whole and brought on screen whole.
 
 ## 2026-12-02: the desktop's keyring is asked only when wanted (a KWallet window held pages up)
 

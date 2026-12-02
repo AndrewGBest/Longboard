@@ -145,6 +145,12 @@ export function createDispatch(core: LayerCore): DispatchPart {
         core.lastPressAt = Date.now();
         const target = core.nav.focused;
         const box = target?.getBoundingClientRect();
+        // The picture of a player in a longer page: OK fills the screen with it.
+        if (core.pictureStop()) {
+          core.overlay.feedback('press');
+          core.fillWithPicture();
+          break;
+        }
         if (target && !core.inPlayer() && core.opensMenuFirst(target)) {
           core.hoverOn(target);
           break;
@@ -205,7 +211,7 @@ export function createDispatch(core: LayerCore): DispatchPart {
             // pressed thing off screen with the picture now in view has
             // chosen what to watch (a channel in the row below the player,
             // and the page went back up to the picture). The picture is the
-            // place to be: nothing highlighted, the keys the player's.
+            // place to be: the ring round it, the keys the player's.
             const picture = core.playerInPage() ? pageVideo(core.doc) : null;
             const box = picture?.getBoundingClientRect();
             if (
@@ -215,6 +221,7 @@ export function createDispatch(core: LayerCore): DispatchPart {
             ) {
               core.nav.clear();
               picture.scrollIntoView({ block: 'center', behavior: 'instant' });
+              core.overlay.track(picture);
               return;
             }
             core.nav.focusFirstOnScreen();

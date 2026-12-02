@@ -46,7 +46,9 @@ export function createPageKeys(core: LayerCore): PageKeysPart {
     const active = deepActiveElement(core.doc);
     if (isTextEntry(active)) return core.typedInto === active ? 'text' : 'browse';
     if (!core.inPlayer()) return 'browse';
-    return core.onPlayerControl() ? 'browse' : 'player';
+    if (core.onPlayerControl()) return 'browse';
+    // A player in a longer page, with the highlight on its picture.
+    return core.playerInPage() ? 'picture' : 'player';
   };
 
   // Player control is a real key press made by the shell, so the site's own

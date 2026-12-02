@@ -260,3 +260,15 @@ export function playControl(controls: readonly Element[], view: Window): Element
   const row = low.filter((el) => lowest - mid(el) <= 24);
   return row.reduce((a, b) => (b.getBoundingClientRect().left < a.getBoundingClientRect().left ? b : a));
 }
+
+/**
+ * Whether a player's button is the one that fills the screen with the
+ * picture ("Full screen", "Toggle fullscreen", "Enter full screen"), not one
+ * that leaves it. Read from what the button is called.
+ */
+export function isFullScreenButton(el: Element): boolean {
+  const name = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '')
+    .trim()
+    .replace(/\s+/g, ' ');
+  return name.length <= 40 && /\bfull ?screen\b/i.test(name) && !/\b(exit|leave|close|quit)\b/i.test(name);
+}

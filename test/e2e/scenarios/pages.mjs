@@ -432,24 +432,52 @@ export default async function run() {
         ['tab-live', 'tab-schedule'].includes(await focused()),
         true,
       );
+      // The ring is round the picture: drawn round most of it, in page pixels.
+      const ringOnPicture = async () => {
+        const ring = await page.ringBox();
+        const r = await evaluate(
+          '(() => { const r = document.getElementById("v").getBoundingClientRect(); return { left: r.left + scrollX, top: r.top + scrollY, width: r.width, height: r.height }; })()',
+        );
+        return (
+          !!ring &&
+          ring.width >= r.width * 0.9 &&
+          ring.height >= r.height * 0.9 &&
+          ring.left <= r.left + 8 &&
+          ring.top <= r.top + 8
+        );
+      };
       await press('ArrowDown');
       check(
-        'down stops at the picture: nothing is highlighted and the whole picture is brought on screen',
-        [await focused(), await pictureShown()],
-        [null, true],
+        'down stops at the picture: nothing of the page is highlighted, the ring is round the picture, and the whole picture is on screen',
+        [await focused(), await ringOnPicture(), await pictureShown()],
+        [null, true, true],
+      );
+      await press('ArrowRight');
+      check("there left and right are the player's", await evaluate('__pp.right'), 1);
+      await press('Enter', 1500);
+      check(
+        'OK fills the screen with the player (it has no button of its own for that showing), and the ring goes',
+        [await evaluate('document.fullscreenElement?.id ?? null'), await page.ringBox()],
+        ['player', null],
       );
       await press('Enter', 1200);
       check(
-        "there OK plays and pauses, and left and right are the player's",
+        'in full screen OK plays and pauses',
         [await evaluate('document.getElementById("v").paused'), await evaluate('__pp.space')],
         [true, 1],
       );
       await press('Enter', 1200);
-      await press('ArrowRight');
+      await press('Escape', 1500);
       check(
-        "the player's own keys reach it once each",
-        await evaluate('[__pp.space, __pp.right, document.getElementById("v").paused]'),
-        [2, 1, false],
+        'Back leaves full screen for the page, back on the picture, still playing',
+        [
+          await evaluate('document.fullscreenElement'),
+          await focused(),
+          await ringOnPicture(),
+          await pictureShown(),
+          await evaluate('document.getElementById("v").paused'),
+        ],
+        [null, null, true, true, false],
       );
       await press('ArrowDown', 1300);
       check("down brings the player's controls up and lands on one", ['pp', 'full'].includes(await focused()), true);
@@ -470,6 +498,45 @@ export default async function run() {
       check('and up again goes on to the tabs above', ['tab-live', 'tab-schedule'].includes(await focused()), true);
     },
   );
+
+  // Seen on a sports network's pages: a card whose picture is bare and
+  // whose only link is its title. The highlight is drawn round the card.
+  await scenario('cards whose only link is the title', { url: `${site.origin}/titlecards.html` }, async (app) => {
+    const page = await app.page(site.origin);
+    const { evaluate, focused } = page;
+    const press = (key, wait = 500) => page.press(key, wait);
+    const ringRoundCard = async (id) => {
+      const ring = await page.ringBox();
+      const r = await evaluate(
+        `(() => { const r = document.getElementById(${JSON.stringify(id)}).getBoundingClientRect(); return { left: r.left + scrollX, top: r.top + scrollY, width: r.width, height: r.height }; })()`,
+      );
+      return !!ring && ring.top <= r.top && ring.left <= r.left && ring.height >= r.height && ring.width >= r.width;
+    };
+    await sleep(800);
+    await press('ArrowDown');
+    await press('ArrowDown');
+    check(
+      "the highlight lands on the card's title, and is drawn round the whole card, which grows",
+      [
+        await focused(),
+        await ringRoundCard('card1'),
+        await evaluate('document.getElementById("card1").hasAttribute("data-longboard-zoom")'),
+      ],
+      ['title1', true, true],
+    );
+    await press('ArrowRight');
+    check(
+      'right goes to the next card, ringed whole the same way',
+      [
+        await focused(),
+        await ringRoundCard('card2'),
+        await evaluate('document.getElementById("card1").hasAttribute("data-longboard-zoom")'),
+      ],
+      ['title2', true, false],
+    );
+    await press('Enter', 800);
+    check('OK opens the title', await evaluate('location.hash'), '#game-2');
+  });
 
   await scenario('a long article: reading with the arrows', { url: `${site.origin}/article.html` }, async (app) => {
     const page = await app.page(site.origin);

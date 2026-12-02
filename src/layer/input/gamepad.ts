@@ -2,7 +2,7 @@
 // behaviour is unit-tested; `startPolling` is the thin browser wrapper.
 import type { Action, Direction } from '../../shared/actions';
 import { actionFor, type ActionName } from '../../shared/config';
-import type { Mode } from './keys';
+import { watching, type Mode } from './keys';
 
 /** Button numbers in the browser's "standard" gamepad mapping. */
 export const Btn = {
@@ -66,10 +66,10 @@ export function buttonToAction(
       return { type: 'move', dir: 'down' };
     case Btn.Left:
     case STICK_LEFT:
-      return mode === 'player' ? { type: 'seek', seconds: -SEEK_STEP } : { type: 'move', dir: 'left' };
+      return watching(mode) ? { type: 'seek', seconds: -SEEK_STEP } : { type: 'move', dir: 'left' };
     case Btn.Right:
     case STICK_RIGHT:
-      return mode === 'player' ? { type: 'seek', seconds: SEEK_STEP } : { type: 'move', dir: 'right' };
+      return watching(mode) ? { type: 'seek', seconds: SEEK_STEP } : { type: 'move', dir: 'right' };
     case Btn.A:
       return mode === 'player' ? { type: 'playPause' } : { type: 'select' };
     case Btn.B:

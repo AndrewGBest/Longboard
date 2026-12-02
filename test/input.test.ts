@@ -21,6 +21,15 @@ describe('keyToAction', () => {
     expect(keyToAction({ key: 'ArrowUp' }, 'player')).toEqual({ type: 'move', dir: 'up' });
   });
 
+  it("on a picture that is part of a page: the player's arrows, but OK selects", () => {
+    expect(keyToAction({ key: 'ArrowRight' }, 'picture')).toEqual({ type: 'seek', seconds: 10 });
+    expect(keyToAction({ key: 'ArrowLeft' }, 'picture')).toEqual({ type: 'seek', seconds: -10 });
+    for (const key of ['Enter', ' ', 'Select']) expect(keyToAction({ key }, 'picture')).toEqual({ type: 'select' });
+    expect(keyToAction({ key: 'MediaPlayPause' }, 'picture')).toEqual({ type: 'playPause' });
+    expect(buttonToAction(Btn.A, 'picture')).toEqual({ type: 'select' });
+    expect(buttonToAction(Btn.Right, 'picture')).toEqual({ type: 'seek', seconds: 10 });
+  });
+
   it('takes fast forward and rewind under every name a remote sends them by', () => {
     for (const key of ['MediaFastForward', 'MediaTrackNext', 'MediaSkipForward', 'MediaStepForward'])
       expect(keyToAction({ key }, 'player')).toEqual({ type: 'seek', seconds: 10 });

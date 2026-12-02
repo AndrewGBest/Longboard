@@ -42,6 +42,26 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02: TSN's player and cards (0.3.35, not released)
+
+Andrew: the player on TSN is not selected well, and the cards below it
+highlight their titles rather than the whole cards.
+
+- **Done** (DECISIONS, 2026-12-02): the picture of a player in a longer
+  page gets the ring, OK fills the screen with it (through the player's
+  own full-screen button when there is one), Back returns to the page on
+  the picture. A link that is the only control of a card with a picture
+  is ringed as the whole card, which grows and is brought on screen.
+- **Verified:** unit tests (718); the full end-to-end run (701 checks),
+  with the rewritten big-player scenario and a
+  new one for title-only cards; live on TSN's `/live` signed in: OK went
+  full screen through TSN's "Toggle fullscreen", OK there paused and
+  played, Back came back to the page with the stream playing, and the
+  cards in "Featured Events" and the NFL row were ringed and shown whole.
+- **Not verified:** on Andrew's TV. The first card in a row grows past
+  the row's left edge and has a sliver cut off by the row (seen on TSN);
+  left as it is.
+
 ## 2026-12-02: web apps' windows named after the app (0.3.35, not released)
 
 Andrew: "lets get icons and names for the webapps to match the webapp

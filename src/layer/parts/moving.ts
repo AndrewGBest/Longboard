@@ -180,12 +180,15 @@ export function createMoving(
     const stopAtPicture = (picture: Element): void => {
       core.nav.clear();
       picture.scrollIntoView({ block: 'center', behavior: 'instant' });
+      // The ring goes round the picture, so it is plain where the highlight is.
+      core.overlay.track(picture);
     };
     // On a long page with a big player in it, the picture is the next stop
     // when it is the next thing that way and nothing of it can be landed on
-    // (its controls are hidden most of the time). Nothing is highlighted,
-    // the picture is brought to the middle, and the keys are the player's:
-    // OK, left and right; up and down bring its controls up.
+    // (its controls are hidden most of the time). Nothing of the page is
+    // highlighted, the ring is round the picture, the picture is brought to
+    // the middle, and left and right are the player's; OK fills the screen
+    // with it; up and down bring its controls up.
     if ((dir === 'up' || dir === 'down') && cameFrom && core.playerInPage()) {
       const picture = pageVideo(core.doc);
       if (picture) {

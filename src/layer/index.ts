@@ -99,10 +99,12 @@ export function startLayer(deps: LayerDeps): Layer {
     if (scope && scope !== marked) scope.setAttribute('data-longboard-player', '');
     marked = scope;
     // Focus left over from the page behind must not carry into the player, and
-    // the ring must not sit on the picture unless the user is on a control.
+    // the ring must not sit on the picture unless the user is on a control,
+    // or the player is one part of a longer page and the picture is its stop.
     // (onPlayerControl drops focus that is outside the player. Focus on a
     // control is kept: pausing and resuming from the control bar must not lose it.)
-    if (playing && !core.onPlayerControl()) core.overlay.track(null);
+    // On a player in a longer page, the ring stays round the picture.
+    if (playing && !core.onPlayerControl()) core.overlay.track(core.pictureStop());
     // A pop-up that opened on its own takes focus too.
     if (!playing) core.enterDialog();
     if (playing !== lastPlaying) {

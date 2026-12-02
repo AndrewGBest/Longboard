@@ -13,8 +13,16 @@ export interface KeyLike {
   shiftKey?: boolean;
 }
 
-/** What the keys mean now: moving the highlight, a player's keys, or typing in a field. */
-export type Mode = 'browse' | 'player' | 'text';
+/**
+ * What the keys mean now: moving the highlight, a player's keys, or typing
+ * in a field. "picture" is a player that is one part of a longer page, with
+ * the highlight on its picture: the player's keys, except that OK selects
+ * (it fills the screen with the picture).
+ */
+export type Mode = 'browse' | 'player' | 'picture' | 'text';
+
+/** Whether the arrows and the skip keys are a player's in this mode. */
+export const watching = (mode: Mode): boolean => mode === 'player' || mode === 'picture';
 
 /** Seconds skipped by one press of a seek key. */
 const SEEK_STEP = 10;
@@ -50,9 +58,9 @@ export function keyToAction(
       // Center: Ctrl+Shift+F and Ctrl+Shift+B).
       // Only while a video is watched: elsewhere they are the page's own.
       case 'f':
-        return e.shiftKey && mode === 'player' ? { type: 'seek', seconds: SEEK_STEP } : null;
+        return e.shiftKey && watching(mode) ? { type: 'seek', seconds: SEEK_STEP } : null;
       case 'b':
-        return e.shiftKey && mode === 'player' ? { type: 'seek', seconds: -SEEK_STEP } : null;
+        return e.shiftKey && watching(mode) ? { type: 'seek', seconds: -SEEK_STEP } : null;
       default:
         return null;
     }
@@ -85,12 +93,13 @@ export function keyToAction(
     case 'ArrowDown':
       return { type: 'move', dir: 'down' };
     case 'ArrowLeft':
-      return mode === 'player' ? { type: 'seek', seconds: -SEEK_STEP } : { type: 'move', dir: 'left' };
+      return watching(mode) ? { type: 'seek', seconds: -SEEK_STEP } : { type: 'move', dir: 'left' };
     case 'ArrowRight':
-      return mode === 'player' ? { type: 'seek', seconds: SEEK_STEP } : { type: 'move', dir: 'right' };
+      return watching(mode) ? { type: 'seek', seconds: SEEK_STEP } : { type: 'move', dir: 'right' };
     // A remote's OK button. Remotes differ in what it sends: Enter on most,
     // Space on some, and a few send the dedicated Select or Accept key. All of
-    // them select while browsing and play or pause on the picture.
+    // them select while browsing and play or pause on the picture. On a
+    // picture that is part of a page they select: it fills the screen.
     case 'Enter':
     case ' ':
     case 'Select':
@@ -118,7 +127,7 @@ export function keyToAction(
       return { type: 'seek', seconds: -SEEK_STEP };
     // Some remotes send "forward" as the browser's key. On a video it can only mean this.
     case 'BrowserForward':
-      return mode === 'player' ? { type: 'seek', seconds: SEEK_STEP } : null;
+      return watching(mode) ? { type: 'seek', seconds: SEEK_STEP } : null;
     case 'Backspace':
     case 'Escape':
     case 'BrowserBack':

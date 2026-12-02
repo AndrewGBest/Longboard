@@ -5,6 +5,17 @@ edges.
 
 New in 0.3.35 (not released yet):
 
+- **OK on a player in a page fills the screen.** On pages like TSN's live
+  page, the player is one stop on the way down the page. That stop now
+  has the ring round the picture, and OK fills the screen with it, using
+  the player's own full-screen button when it has one. Back returns to
+  the page. Play and pause there is the remote's play/pause key, or OK
+  once the picture fills the screen.
+- **Cards whose only link is their title are highlighted whole.** TSN's
+  rows of games made only the title a link, so the highlight went round
+  two lines of text. The whole card is now ringed, grows a little and is
+  brought on screen.
+
 - **A web app's window carries its own name and icon.** While an app's
   site is in front, Longboard's window is called by the app's name and
   shows its icon, so the TV's list of open windows says which app it is.

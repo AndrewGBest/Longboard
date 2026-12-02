@@ -1,9 +1,17 @@
 // The page as the layer sees it: its player, what the highlight may reach, the overlay and the navigator.
 import type { BridgeMessage, LayerOptions } from '../../shared/actions';
 import { isSecretField } from '../../shared/osk';
-import { coversPicture, findMainVideo, GENERIC_PLAYER_SHARE, pageVideo, playerScope } from '../player';
+import {
+  coversPicture,
+  findMainVideo,
+  GENERIC_PLAYER_SHARE,
+  isFullScreenButton,
+  pageVideo,
+  playerScope,
+} from '../player';
 import type { SiteRules } from '../profile/rules';
-import { deepContains } from '../spatial/deep';
+import { press } from '../spatial/controls';
+import { deepContains, deepQueryAll } from '../spatial/deep';
 import { coveringLayer, openDialog } from '../spatial/dialogs';
 import { SpatialNavigator, type NavigatorOptions } from '../spatial/navigator';
 import { HOST_TAG, Overlay } from '../ui/overlay';
@@ -32,6 +40,10 @@ export interface PagePart {
   leavingPlayer: boolean;
   /** True while a video is being watched: the keys are the player's, and the highlight stays among its controls. */
   inPlayer: () => boolean;
+  /** The picture of a player in a longer page while the highlight is on it (nothing else highlighted); null otherwise. */
+  pictureStop: () => HTMLVideoElement | null;
+  /** Fills the screen with the picture of a player in a longer page: by the player's own full-screen button when it has one. */
+  fillWithPicture: () => void;
   /** The pop-up or covering layer in front, when it is pinned to the screen and so does not move with the page. */
   pinnedLayer: () => Element | null;
   /** What the highlight is kept inside for now: an open dialog or menu, a covering layer, the player. Null for the whole page. */
@@ -91,6 +103,27 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
     const on = nav.focused;
     return !on || deepContains(playerScope(v, playerRoots), on);
   };
+  const pictureStop = (): HTMLVideoElement | null =>
+    !nav.focused && playerInPage() && inPlayer() ? pageVideo(doc) : null;
+  // OK on the picture of a player in a longer page. The player's own button
+  // when it has one, so the site lays its player out for the whole screen
+  // as it does for a click; failing that, the player itself is asked to.
+  // Either way it is the page's ordinary full screen, which Back leaves.
+  const fillWithPicture = (): void => {
+    const v = pageVideo(doc);
+    if (!v) return;
+    const holder = playerScope(v, playerRoots);
+    const own = deepQueryAll(holder, 'button, [role="button"]').find(isFullScreenButton);
+    if (own) press(own);
+    view.setTimeout(
+      () => {
+        if (doc.fullscreenElement || !v.isConnected) return;
+        const whole = holder === v && v.parentElement ? v.parentElement : holder;
+        void whole.requestFullscreen().catch(() => undefined);
+      },
+      own ? 600 : 0,
+    );
+  };
   const pinnedLayer = (): Element | null => {
     const layer = openDialog(doc) ?? (inPlayer() ? null : coveringLayer(doc));
     for (let el: Element | null = layer; el; el = el.parentElement)
@@ -143,6 +176,26 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
     growPicturesOnly: rules.generic,
   };
   const nav = new SpatialNavigator(doc, navOptions);
+  // Into full screen the ring leaves the picture. Back out, the page is
+  // where it was put before (at the top, as measured with a made-up page):
+  // the picture is brought back on screen, with the ring round it.
+  let filled: HTMLVideoElement | null = null;
+  doc.addEventListener('fullscreenchange', () => {
+    if (doc.fullscreenElement) {
+      const v = pageVideo(doc);
+      filled = v && deepContains(doc.fullscreenElement, v) ? v : null;
+    } else if (filled && !nav.focused) {
+      const v = filled;
+      filled = null;
+      for (const wait of [50, 400])
+        view.setTimeout(() => {
+          if (nav.focused || !v.isConnected || !playerInPage()) return;
+          v.scrollIntoView({ block: 'center', behavior: 'instant' });
+          overlay.track(pictureStop());
+        }, wait);
+    }
+    if (!nav.focused) overlay.track(pictureStop());
+  });
   return {
     doc,
     options,
@@ -156,6 +209,8 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
     playerInPage,
     mainVideo,
     inPlayer,
+    pictureStop,
+    fillWithPicture,
     pinnedLayer,
     scope,
     overlay,

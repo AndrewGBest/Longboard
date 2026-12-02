@@ -5,6 +5,7 @@
 // constructed stylesheet, which a page's content security policy does not block.
 import type { OskKey } from '../../shared/osk';
 import { boxOf } from '../spatial/box';
+import { cardAround } from '../spatial/controls';
 
 /** The tag of the one element the layer adds to a page. Everything it draws is inside it. */
 export const HOST_TAG = 'longboard-overlay';
@@ -186,10 +187,12 @@ export class Overlay {
   }
 
   /** Draws the ring round `el` and keeps it there as the element moves; `null` takes the ring away. */
-  track(el: Element | null): void {
+  track(given: Element | null): void {
+    const view = this.doc.defaultView;
+    // A card whose only link is its title is ringed whole.
+    const el = given && view ? (cardAround(given, view) ?? given) : given;
     this.target = el;
     // The ring's corners follow the corners of what it is round, so it sits evenly round a pill or a card.
-    const view = this.doc.defaultView;
     const corner = el && view ? parseFloat(view.getComputedStyle(el).borderTopLeftRadius) : 0;
     const most = el ? Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height) / 2 : 0;
     this.ring.style.borderRadius = `${Math.round(Math.max(10, Math.min(Number.isFinite(corner) ? corner : 0, most) + 6))}px`;

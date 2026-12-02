@@ -254,6 +254,14 @@ async function attach(target) {
     },
     focused: () => evaluate('document.querySelector("[data-longboard-focus]")?.id ?? null'),
     ringClass: () => overlay(({ cls }) => (/\bring\b/.test(cls) ? cls : undefined)),
+    /** Where the ring is drawn (page pixels), or null when it is not shown. */
+    ringBox: () =>
+      overlay(({ cls, style }) => {
+        if (!/(^| )ring( |$)/.test(cls)) return undefined;
+        if (!/display:\s*block/.test(style)) return null;
+        const px = (k) => Number(new RegExp(`(?:^|;)\\s*${k}:\\s*(-?[\\d.]+)px`).exec(style)?.[1]);
+        return { left: px('left'), top: px('top'), width: px('width'), height: px('height') };
+      }),
     toastText: () => overlay(({ cls, text }) => (/\btoast\b/.test(cls) && /\bshow\b/.test(cls) ? text() : undefined)),
     keyboardShown: async () =>
       (await overlay(({ cls }) => (/\bosk\b/.test(cls) ? /\bshow\b/.test(cls) : undefined))) === true,

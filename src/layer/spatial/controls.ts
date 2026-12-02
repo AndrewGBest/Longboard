@@ -29,6 +29,38 @@ export const ZOOM_ATTR = 'data-longboard-zoom';
 /** What makes a link a card: a picture in it. */
 const PICTURE = 'img, picture, video, canvas, svg';
 
+/** What counts as another control inside a card. */
+const CONTROL =
+  'a[href], button, [role="button"], [role="link"], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * The card a link is the only control of: a box around it holding a
+ * picture, no bigger than a card, with nothing else in it to press. Some
+ * sites make only a card's title a link and leave its picture bare (a
+ * sports network's rows of games); the highlight is then drawn round the
+ * whole card, as on a card that is one link. Null when there is no such card.
+ */
+export function cardAround(el: Element, view: Window): Element | null {
+  if (!el.matches('a[href], [role="link"]') || el.querySelector(PICTURE)) return null;
+  const screen = view.innerWidth * view.innerHeight;
+  for (let node = el.parentElement, i = 0; node && i < 6; node = node.parentElement, i++) {
+    if (node === el.ownerDocument.body) return null;
+    const r = node.getBoundingClientRect();
+    if (screen <= 0 || r.width * r.height > screen * 0.2 || r.width > view.innerWidth * 0.6) return null;
+    for (const other of node.querySelectorAll(CONTROL)) {
+      if (other === el || el.contains(other) || other.contains(el)) continue;
+      const o = other.getBoundingClientRect();
+      if (o.width >= 1 && o.height >= 1) return null;
+    }
+    for (const picture of node.querySelectorAll(PICTURE)) {
+      const p = picture.getBoundingClientRect();
+      // A picture that is a good part of the card, not an icon beside its words.
+      if (p.width * p.height >= r.width * r.height * 0.3) return node;
+    }
+  }
+  return null;
+}
+
 /**
  * A focused card grows; a banner, a text field or a slider does not. Nor
  * does a link in running text: an inline box cannot be scaled at all, and

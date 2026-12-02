@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longboard fixture: cards whose only link is the title</title>
+<!-- A made-up page for testing. It imitates no real service. A row of cards, each a picture with a time and a
+     title under it; only the title is a link. -->
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  nav { padding: 20px 36px; }
+  nav a { color: #9cf; }
+  .row { display: flex; gap: 24px; padding: 30px 36px; }
+  article { width: 240px; }
+  article svg { display: block; width: 240px; height: 135px; background: #345; }
+  time { display: block; margin: 10px 0 4px; color: #aaa; }
+  article a { color: #eee; font-weight: 600; }
+</style>
+</head>
+<body>
+<nav><a href="#top" id="top">Top</a></nav>
+<div class="row">
+  <article id="card1"><svg viewBox="0 0 16 9"></svg><time>8:00 PM</time><p><a href="#game-1" id="title1">Game one at Game two</a></p></article>
+  <article id="card2"><svg viewBox="0 0 16 9"></svg><time>9:00 PM</time><p><a href="#game-2" id="title2">Game three at Game four</a></p></article>
+  <article id="card3"><svg viewBox="0 0 16 9"></svg><time>10:00 PM</time><p><a href="#game-3" id="title3">Game five at Game six</a></p></article>
+</div>
+</body>
+</html>

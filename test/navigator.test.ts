@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boxOf } from '../src/layer/spatial/box';
 import { compareWithTabStops } from '../src/layer/diagnostics/referee';
-import { ZOOM_ATTR } from '../src/layer/spatial/controls';
+import { cardAround, ZOOM_ATTR } from '../src/layer/spatial/controls';
 import {
   coveredByScreen,
   coveringLayer,
@@ -1627,5 +1627,40 @@ describe('a dialog that does not say it is modal but acts so', () => {
     document.getElementById('layer')!.style.position = 'fixed';
     document.getElementById('pop')!.setAttribute('data-rect', '540,300,400,200');
     expect(openDialog(document)).toBeNull();
+  });
+});
+
+describe('a card whose only link is its title', () => {
+  beforeEach(() => {
+    Object.defineProperty(window, 'innerWidth', { value: 960, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 540, configurable: true });
+    document.body.innerHTML = `
+      <article id="card" data-rect="20,60,256,230">
+        <div data-rect="20,60,256,144"><img id="pic" data-rect="20,60,256,144"></div>
+        <div data-rect="20,216,256,74"><time data-rect="20,216,120,16">x</time>
+          <p data-rect="20,249,256,45"><a id="title" href="#a" data-rect="20,249,256,45">A game</a></p></div>
+      </article>
+      <article id="two" data-rect="300,60,256,230">
+        <img data-rect="300,60,256,144">
+        <a id="t2" href="#b" data-rect="300,249,256,45">Another</a>
+        <button id="add" data-rect="500,220,30,30">+</button>
+      </article>
+      <nav data-rect="0,0,960,40"><a id="plain" href="#c" data-rect="10,10,60,20">Home</a></nav>
+      <section id="wide" data-rect="0,320,960,220"><img data-rect="0,320,960,200"><a id="t3" href="#d" data-rect="0,520,200,20">More</a></section>`;
+  });
+  const at = (id: string): Element => document.getElementById(id)!;
+
+  it('is the card that is ringed and grows', () => {
+    expect(cardAround(at('title'), window)?.id).toBe('card');
+    const nav = new SpatialNavigator(document);
+    nav.focus(at('title'));
+    expect(at('card').hasAttribute(ZOOM_ATTR)).toBe(true);
+    expect(at('title').hasAttribute(FOCUS_ATTR)).toBe(true);
+  });
+
+  it('is not taken when the card has another control, has no picture, or is not card-sized', () => {
+    expect(cardAround(at('t2'), window)).toBeNull();
+    expect(cardAround(at('plain'), window)).toBeNull();
+    expect(cardAround(at('t3'), window)).toBeNull();
   });
 });
