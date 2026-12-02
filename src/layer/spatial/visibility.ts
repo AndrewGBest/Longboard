@@ -3,6 +3,7 @@
 // asks these of every candidate, so the costly ones take a cache.
 import { isLongSlider } from './controls';
 import { composedParent, deepClosest, deepContains } from './deep';
+import { rowArrow } from './scrolling';
 
 /**
  * True when `el` is drawn where someone could see it or, for a transparent
@@ -145,17 +146,55 @@ export function clippedAwayFrom(el: Element, from: Element, view: Window, vertic
   return false;
 }
 
+/** Whether a hidden-overflow row had arrows of its own, asked at most once a quarter of a second. */
+const arrowsSeen = new WeakMap<Element, { at: number; has: boolean }>();
+
+function hasOwnArrows(node: Element, view: Window): boolean {
+  const now = Date.now();
+  const seen = arrowsSeen.get(node);
+  if (seen && now - seen.at < 250) return seen.has;
+  const has = rowArrow(node, 'right', view) !== null || rowArrow(node, 'left', view) !== null;
+  arrowsSeen.set(node, { at: now, has });
+  return has;
+}
+
 /**
  * The nearest thing around `el` that cuts off what lies outside it sideways
- * and cannot be scrolled (`overflow-x: clip`), or null. A row made this way
- * is moved only by its own arrows.
+ * and is moved only by its own arrows, or null. That is a row that cannot be
+ * scrolled at all (`overflow-x: clip`), or one that hides what overflows
+ * (`overflow-x: hidden`), holds more than it shows and has an arrow at an
+ * end. (Seen on a sports service: the row slides its cards along with a
+ * transform and puts its scroll position straight back to the start, so
+ * focusing a card past the edge showed nothing and the highlight walked off
+ * the screen.) A hidden row with no arrows is left to the browser, which
+ * scrolls it to what is focused.
  */
 export function clipRowOf(el: Element, view: Window): Element | null {
   for (let node = composedParent(el), i = 0; node && i < 40; node = composedParent(node), i++) {
-    if (view.getComputedStyle(node).overflowX !== 'clip') continue;
-    if (node.getBoundingClientRect().width >= 1) return node;
+    const overflow = view.getComputedStyle(node).overflowX;
+    if (overflow !== 'clip' && overflow !== 'hidden') continue;
+    if (node.getBoundingClientRect().width < 1) continue;
+    if (overflow === 'clip') return node;
+    if (overflowsSideways(node) && hasOwnArrows(node, view)) return node;
   }
   return null;
+}
+
+/**
+ * True when what `node` holds reaches past either side of it. Its scroll
+ * width alone does not tell: what a row has slid off to the left with a
+ * transform does not count in it, and a row turned to its end looked as
+ * though it held no more than it showed.
+ */
+function overflowsSideways(node: Element): boolean {
+  if (node.scrollWidth > node.clientWidth + 8) return true;
+  const box = node.getBoundingClientRect();
+  for (const child of [...node.children].slice(0, 24)) {
+    const r = child.getBoundingClientRect();
+    if (r.width < 1) continue;
+    if (r.left < box.left - 8 || r.right > box.right + 8) return true;
+  }
+  return false;
 }
 
 /**

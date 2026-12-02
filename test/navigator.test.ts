@@ -1459,3 +1459,63 @@ describe('what a site has shut away or keeps in a pane of its own', () => {
     expect(['one', 'two']).toContain(nav.focused?.id);
   });
 });
+
+describe('a row that hides what overflows and is moved by its own arrows', () => {
+  const card = (id: string, x: number): string => `<a href="#" id="${id}" data-rect="${x},100,220,120">x</a>`;
+  beforeEach(() => {
+    Object.defineProperty(window, 'innerWidth', { value: 960, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 540, configurable: true });
+    document.body.innerHTML = `
+      <div id="row" style="overflow-x: hidden" data-rect="0,100,960,120">
+        <button id="prev" disabled data-rect="0,130,40,40">p</button>
+        <ul id="belt" data-rect="0,100,1400,120">
+          <li>${card('c1', 36)}</li><li>${card('c2', 261)}</li><li>${card('c3', 485)}</li>
+          <li>${card('c4', 710)}</li><li>${card('c5', 934)}</li><li>${card('c6', 1159)}</li>
+        </ul>
+        <button id="more" data-rect="920,130,40,40">n</button>
+      </div>
+      <div id="plain" style="overflow-x: hidden" data-rect="0,300,960,120">${card('d1', 36)}${card('d2', 934)}</div>`;
+    for (const id of ['row', 'plain'])
+      Object.defineProperty(at(id), 'scrollWidth', { value: 1400, configurable: true });
+    for (const id of ['row', 'plain']) Object.defineProperty(at(id), 'clientWidth', { value: 960, configurable: true });
+  });
+  const at = (id: string): Element => document.getElementById(id)!;
+
+  it('is taken for a row moved only by its arrows, and its far cards for cut off', () => {
+    expect(clipRowOf(at('c1'), window)?.id).toBe('row');
+    expect(['c4', 'c5', 'c6'].map((id) => cutOffSideways(at(id), window))).toEqual([false, true, true]);
+    expect(rowArrow(at('row'), 'right', window)?.id).toBe('more');
+  });
+
+  it('is left to the browser when it has no arrows', () => {
+    expect(clipRowOf(at('d2'), window)).toBeNull();
+    expect(cutOffSideways(at('d2'), window)).toBe(false);
+  });
+
+  it('is left to the browser when it holds no more than it shows', () => {
+    Object.defineProperty(at('row'), 'scrollWidth', { value: 960, configurable: true });
+    at('belt').setAttribute('data-rect', '0,100,960,120');
+    expect(clipRowOf(at('c1'), window)).toBeNull();
+  });
+
+  it('is still that row when turned to its end, with what it holds slid off to the left', () => {
+    // A transform to the left does not count in the scroll width.
+    Object.defineProperty(at('row'), 'scrollWidth', { value: 960, configurable: true });
+    at('belt').setAttribute('data-rect', '-440,100,1400,120');
+    ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].forEach((id, i) =>
+      at(id).setAttribute('data-rect', `${-404 + i * 224.5},100,220,120`),
+    );
+    at('prev').removeAttribute('disabled');
+    at('more').setAttribute('disabled', '');
+    expect(clipRowOf(at('c6'), window)?.id).toBe('row');
+    expect(['c1', 'c2', 'c3'].map((id) => cutOffSideways(at(id), window))).toEqual([true, true, false]);
+  });
+
+  it('does not move on to a card past the edge', () => {
+    const nav = new SpatialNavigator(document, { skip: ['#more', '#prev'] });
+    nav.focus(at('c3'));
+    nav.move('right');
+    expect(nav.focused?.id).toBe('c4');
+    expect(nav.move('right')).toBe(false);
+  });
+});

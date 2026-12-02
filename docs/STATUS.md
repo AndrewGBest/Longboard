@@ -42,6 +42,36 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-01, night: Sportsnet+'s rows (0.3.34, not released)
+
+Andrew asked whether the Sportsnet+ problem of not being able to move
+sideways was fixed. It had not been reported before, and the 2026-11-23 test wrote
+"rows move sideways". Why is not known; a guess: that test did not go
+past the cards first shown, or the site has changed since.
+
+- **Measured on the live page (signed out, `--automation`):** on "Today
+  On Sportsnet" Right went to cards at x = 920 and 1220 of a 962-wide
+  page and the row did not move. The row is `overflow: hidden`, slides a
+  list with a transform, and puts any scroll straight back to 0 (set to
+  300, read back 0 after 0.3 s; focusing a card past the edge moved
+  nothing). Only its "More titles" arrow, transparent until hovered,
+  moves it. 0.3.31's handling for such rows knew only `overflow-x: clip`.
+- **Fixed:** a row that hides its overflow, holds more than it shows
+  (measured by its children too: what a transform has slid off to the
+  left is not in the scroll width) and has an arrow of its own at an end
+  is treated as one moved only by its arrows. A hidden row with no arrows
+  is left to the browser as before.
+- **Verified:** on the live page, Right along "Today On Sportsnet" to its
+  end (two turns, the highlight always on a card in view), Left back to
+  the start the same way, and the next row the same; unit tests (697);
+  the invented row page has a `?hidden` variant and scenario, which fails
+  5 checks without the fix and passes with it; the whole end-to-end suite
+  (681 checks) passed.
+- **Not verified:** on Andrew's TV; signed in (the saved sign-in had
+  lapsed; the rows look the same signed out); other Sportsnet+ pages.
+- **Known, not changed:** the banner at the top is reached by its own
+  Previous/Next arrows; Right on "Next" does nothing (OK turns it).
+
 ## 2026-12-01, later: the review's medium and low findings (0.3.34, not released)
 
 Andrew: "Handle all the medium and low findings yourself and give me a

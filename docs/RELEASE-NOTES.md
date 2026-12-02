@@ -5,6 +5,11 @@ edges.
 
 New in 0.3.34 (not released yet):
 
+- **Sportsnet+'s rows move again with the remote.** Right went on to
+  cards past the edge of the screen and the row stayed put, so the
+  highlight disappeared. Rows built like Sportsnet+'s (they hide what
+  overflows, slide their cards along and have arrows of their own) are
+  now moved by their own arrows, as Netflix's have been since 0.3.31.
 - **A remote can no longer lose its Back button in Settings.** While
   Settings waited for a button, Back on many remotes (which send the
   browser's Back key) was taken as the button and given the job. Every
