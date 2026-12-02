@@ -42,6 +42,26 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02: web apps' windows named after the app (0.3.35, not released)
+
+Andrew: "lets get icons and names for the webapps to match the webapp
+instead of saying longboard".
+
+- Their entries in the app list already had the app's name and, once
+  fetched, the site's icon. What said "Longboard" was the window: its
+  title was always Longboard's, and its icon the package's.
+- **Done:** while an app's site is in front, the window's title is the
+  app's name and its icon the app's (`windowIdentity` in
+  `src/shared/apps.ts`, `showIdentity` in `src/main/browser/apps.ts`); on
+  Home and other sites, Longboard's. Unit tests; two checks in the apps
+  scenario read the window's title with xdotool (skipped where there is
+  none, as on GitHub's runners). 713 unit tests; the full end-to-end
+  run, 696 checks.
+- **Not verified:** what Plasma Bigscreen shows. Under Wayland a desktop
+  usually takes a window's icon from the app-list entry matching the
+  program, not from the window [guess]; whether KWin takes the icon
+  Longboard sets is not known. The title is set either way.
+
 ## 2026-12-02: Sportsnet+'s rows on Andrew's TV (0.3.35, not released)
 
 Andrew, on 0.3.34, with photos: the rows still do not move. The highlight

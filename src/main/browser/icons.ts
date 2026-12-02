@@ -95,7 +95,10 @@ export function createIcons(core: Core): IconsPart {
           } else if (!added) {
             rmSync(join(core.iconsDir, `${id}.png`), { force: true });
             core.iconData.delete(id);
-          } else if (added.launcher) core.writeAppLauncher(added);
+          } else {
+            if (added.launcher) core.writeAppLauncher(added);
+            core.showIdentity();
+          }
           if (core.surface === 'home' && !core.win.isDestroyed()) core.layout();
         });
     }

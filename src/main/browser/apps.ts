@@ -1,9 +1,17 @@
 // Web apps: a site added to Home and to the desktop's app list.
-import { app, session } from 'electron';
+import { app, nativeImage, session } from 'electron';
 import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { launchCommand, removeLauncher, writeLauncher } from '../../platform';
-import { addApp, appPartition, launcherEntry, launcherFileName, removeApp, type WebApp } from '../../shared/apps';
+import {
+  addApp,
+  appPartition,
+  launcherEntry,
+  launcherFileName,
+  removeApp,
+  windowIdentity,
+  type WebApp,
+} from '../../shared/apps';
 import type { Core } from './core';
 
 /** What this part adds to the browser for the other parts to use. */
@@ -16,6 +24,8 @@ export interface AppsPart {
   removeAppById: (id: string) => void;
   /** Opens an app by its id; false when there is none. */
   openApp: (id: string) => boolean;
+  /** Names the window, and gives it its icon, after the app in front; Longboard's own anywhere else. */
+  showIdentity: () => void;
 }
 
 export function createApps(core: Core): AppsPart {
@@ -102,5 +112,24 @@ export function createApps(core: Core): AppsPart {
     core.open(item.url, false, appPartition(item));
     return true;
   };
-  return { writeAppLauncher, addCurrentAsApp, removeAppById, openApp };
+  // The window takes the name and icon of the app in front, so the TV's
+  // list of open windows and task switcher say which app it is. The icon is
+  // the one kept for the app's entry in the app list; until it has come,
+  // and away from apps, it is Longboard's own.
+  let shown = '';
+  const showIdentity = (): void => {
+    if (core.win.isDestroyed()) return;
+    const url = core.surface === 'page' && !core.page.isDestroyed() ? core.page.getURL() : null;
+    const { title, appId } = windowIdentity(core.apps, url);
+    const icon =
+      appId && core.iconOf(appId) ? join(core.iconsDir, `${appId}.png`) : join(app.getAppPath(), 'assets', 'icon.png');
+    if (`${title}\n${icon}` === shown) return;
+    shown = `${title}\n${icon}`;
+    core.win.setTitle(title);
+    const image = nativeImage.createFromPath(icon);
+    if (!image.isEmpty()) core.win.setIcon(image);
+  };
+  core.eachPage((wc) => wc.on('did-navigate', () => wc === core.page && showIdentity()));
+
+  return { writeAppLauncher, addCurrentAsApp, removeAppById, openApp, showIdentity };
 }

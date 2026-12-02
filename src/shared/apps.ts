@@ -91,6 +91,16 @@ export function appFor(list: readonly WebApp[], url: string): WebApp | null {
   return site ? (list.find((a) => siteKey(a.url) === site) ?? null) : null;
 }
 
+/**
+ * What the window is called while `url` is in front: the app's name (and
+ * its id, for its icon) when it is an app's page, Longboard's own otherwise.
+ * Null for Home and Longboard's own screens.
+ */
+export function windowIdentity(list: readonly WebApp[], url: string | null): { title: string; appId: string | null } {
+  const item = url ? appFor(list, url) : null;
+  return item ? { title: item.name, appId: item.id } : { title: PRODUCT.name, appId: null };
+}
+
 /** The session an app's pages live in: its own, kept on disk, or "" for the one everything shares. */
 export function appPartition(app: WebApp): string {
   return app.ownSession ? `persist:app-${app.id}` : '';

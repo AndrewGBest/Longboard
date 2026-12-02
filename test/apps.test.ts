@@ -10,6 +10,7 @@ import {
   newAppId,
   parseApps,
   removeApp,
+  windowIdentity,
   type WebApp,
 } from '../src/shared/apps';
 
@@ -85,6 +86,18 @@ describe('web apps', () => {
       { id: 'named', url: 'https://named.test/', name: 'named.test', ownSession: false, launcher: false },
     ]);
     expect(parseApps(null)).toEqual([]);
+  });
+});
+
+describe('what the window is called', () => {
+  const apps = [{ id: 'tv-one', name: 'TV One', url: 'https://www.tvone.example/', ownSession: false, launcher: true }];
+  it("is the app's name, with its id for the icon, while one of its pages is in front", () => {
+    expect(windowIdentity(apps, 'https://tvone.example/watch/5')).toEqual({ title: 'TV One', appId: 'tv-one' });
+  });
+  it("is Longboard's on any other site, on Home and on its own screens", () => {
+    expect(windowIdentity(apps, 'https://elsewhere.example/')).toEqual({ title: 'Longboard', appId: null });
+    expect(windowIdentity(apps, null)).toEqual({ title: 'Longboard', appId: null });
+    expect(windowIdentity([], 'https://tvone.example/')).toEqual({ title: 'Longboard', appId: null });
   });
 });
 

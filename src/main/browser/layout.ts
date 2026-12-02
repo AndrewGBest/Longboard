@@ -140,6 +140,7 @@ export function createLayout(core: Core): Omit<LayoutPart, 'covering' | 'coverTi
     const front = core.active();
     if (!front.isDestroyed()) front.focus();
     tellFront();
+    core.showIdentity();
   };
 
   const notify = (text: string): void => {

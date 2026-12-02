@@ -1,8 +1,23 @@
 // Sites added as apps.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { check, sleep, until } from '../harness.mjs';
 import { scenario, site } from './setup.mjs';
+
+/** Whether a window of this name is on the screen, by xdotool; null where there is no xdotool to ask. */
+const windowNamed = (name) => {
+  try {
+    execFileSync('xdotool', ['version'], { stdio: 'ignore' });
+  } catch {
+    return null;
+  }
+  try {
+    return execFileSync('xdotool', ['search', '--name', `^${name}$`], { encoding: 'utf8' }).trim().length > 0;
+  } catch {
+    return false;
+  }
+};
 
 /** Runs this file's scenarios, one after another. */
 export default async function run() {
@@ -93,6 +108,9 @@ export default async function run() {
       [existsSync(iconFile), entry.includes(`Icon=${iconFile}`)],
       [true, true],
     );
+    const named = windowNamed('Longboard fixture: generic streaming home');
+    if (named === null) console.log("(no xdotool here: the window's name is not checked)");
+    else check("while the app's site is in front, the window is called by the app's name", named, true);
 
     await page.press('ContextMenu', 500);
     check(
@@ -159,6 +177,7 @@ export default async function run() {
       ],
       ['visible', true, null],
     );
+    if (named !== null) check("and the window is Longboard's again", windowNamed('Longboard'), true);
     const shared = await app.page(site.origin);
     check('the shared session still has what it stored', await shared?.evaluate('document.cookie'), 'who=shared');
   });

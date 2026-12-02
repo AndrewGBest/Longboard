@@ -5,6 +5,11 @@ edges.
 
 New in 0.3.35 (not released yet):
 
+- **A web app's window carries its own name and icon.** While an app's
+  site is in front, Longboard's window is called by the app's name and
+  shows its icon, so the TV's list of open windows says which app it is.
+  On Home and any other site it is Longboard again.
+
 - **Sportsnet+'s rows, again.** 0.3.34's fix held on the test machine but
   not on Andrew's TV: the highlight went onto the half-hidden card at the
   edge and on past it, and the page slid sideways. Sportsnet+ hangs a
