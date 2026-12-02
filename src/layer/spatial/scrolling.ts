@@ -72,7 +72,11 @@ export function rowArrow(row: Element, dir: 'left' | 'right', view: Window): Ele
     for (const control of holder.querySelectorAll('button, [role="button"]')) {
       const r = control.getBoundingClientRect();
       if (r.width < 4 || r.height < 4 || r.width > box.width / 4 || isOff(control)) continue;
-      if (r.bottom <= box.top || r.top >= box.bottom) continue;
+      // One inside the row itself is the row's even when the site hangs it
+      // just outside the row's box: Sportsnet+ puts its Right arrow at the
+      // row's height, touching the bottom edge or a fraction of a pixel under it.
+      const slack = deepContains(row, control) ? r.height : 0;
+      if (r.bottom <= box.top - slack || r.top >= box.bottom + slack) continue;
       // A card's own button (add to list, like) is not the row's arrow, even on the last card cut off.
       if (deepContains(row, control) && control.parentElement?.closest('a[href], [role="link"], li, article')) continue;
       const middle = (r.left + r.right) / 2;

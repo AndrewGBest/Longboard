@@ -42,6 +42,32 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-02: Sportsnet+'s rows on Andrew's TV (0.3.35, not released)
+
+Andrew, on 0.3.34, with photos: the rows still do not move. The highlight
+sat on the sliver of the fourth card at the screen's edge, and the next
+press slid the whole page left by a card, with nothing drawn on the right.
+
+- **Cause, measured** on the live site at 1920x1080: the row's "More
+  titles" arrow is inside the row but placed at the row's height
+  (`top: 279.028px` on a row 279.0x high), so it touches the row's
+  bottom edge. `rowArrow` wanted an arrow overlapping the row; here it
+  passed by a fraction of a pixel, on the TV evidently not [inferred from
+  the photos]. Pushing the arrow half a pixel lower here reproduced the
+  TV's highlight on the sliver card, then off the screen.
+- **Done:** an arrow inside the row itself may lie up to its own height
+  outside the row's box. Unit tests (the arrow half a pixel under; one
+  outside the row is still not taken), and a third variant of the rows
+  scenario (`cliprow.html?hidden&below`), which fails 5 checks without
+  the change.
+- **Verified:** live, signed in, with the arrow pushed half a pixel under
+  the row: Right turns the row and the highlight takes the first new
+  card, Left turns it back, the page never slides. 711 unit tests; the
+  full end-to-end run, 694 checks.
+- **Not verified:** on Andrew's TV. The sideways slide of the whole page
+  was not reproduced here (only the highlight leaving the screen was);
+  with the arrow found, the layer no longer reaches that state.
+
 ## 2026-12-02: the KDE Wallet window (0.3.35, not released)
 
 Andrew: on opening services like Sportsnet+, KDE's wallet sometimes asks

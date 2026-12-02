@@ -1555,6 +1555,22 @@ describe('a row that hides what overflows and is moved by its own arrows', () =>
     expect(['c1', 'c2', 'c3'].map((id) => cutOffSideways(at(id), window))).toEqual([true, true, false]);
   });
 
+  it("finds its arrow when the site hangs it just below the row's edge", () => {
+    // Sportsnet+: the Right arrow sits at the row's height, touching its
+    // bottom edge or a fraction of a pixel under it, depending on the screen.
+    at('more').setAttribute('data-rect', '920,220.5,40,40');
+    expect(rowArrow(at('row'), 'right', window)?.id).toBe('more');
+    expect(clipRowOf(at('c1'), window)?.id).toBe('row');
+  });
+
+  it('does not take an arrow outside the row for its own, however close', () => {
+    at('more').remove();
+    const outside = document.createElement('button');
+    outside.setAttribute('data-rect', '920,222,40,40');
+    at('row').parentElement!.appendChild(outside);
+    expect(rowArrow(at('row'), 'right', window)).toBeNull();
+  });
+
   it('does not move on to a card past the edge', () => {
     const nav = new SpatialNavigator(document, { skip: ['#more', '#prev'] });
     nav.focus(at('c3'));

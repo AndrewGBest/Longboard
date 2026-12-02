@@ -7,7 +7,8 @@
      Each row cuts off the cards that lie beyond it with overflow-x: clip, which nothing can scroll: the cards are moved
      four at a time by the row's own arrows, which are transparent until a pointer is over the row. The fifth card peeps in at the edge.
      With ?hidden the rows hide what overflows instead (overflow: hidden), hold their arrows inside themselves, and put any scroll
-     straight back to the start, so that focusing a card past the edge shows nothing of it. -->
+     straight back to the start, so that focusing a card past the edge shows nothing of it.
+     With ?hidden&below the Right arrow, still inside the row, hangs half a pixel under the row's bottom edge. -->
 <style>
   body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
   h2 { margin: 24px 36px 8px; font-size: 18px; }
@@ -21,6 +22,7 @@
   .prev { left: 20px; }
   .prev[hidden] { display: none; }
   .hidden .row { overflow: hidden; }
+  .below .next { top: calc(100% + 0.5px); }
 </style>
 </head>
 <body>
@@ -38,6 +40,7 @@
 <script>
   const hiddenRows = new URLSearchParams(location.search).has('hidden');
   if (hiddenRows) document.body.classList.add('hidden');
+  if (hiddenRows && new URLSearchParams(location.search).has('below')) document.body.classList.add('below');
   for (const section of document.querySelectorAll('section')) {
     const cards = section.querySelector('.cards');
     for (let i = 1; i <= 10; i++) {

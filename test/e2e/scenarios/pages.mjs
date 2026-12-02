@@ -92,6 +92,7 @@ export default async function run() {
   for (const [name, query] of [
     ['rows that only their own arrows move', ''],
     ['rows that hide what overflows and throw back any scroll', '?hidden'],
+    ['rows whose Right arrow hangs just under them', '?hidden&below'],
   ])
     await scenario(name, { url: `${site.origin}/cliprow.html${query}` }, async (app) => {
       const page = await app.page(site.origin);

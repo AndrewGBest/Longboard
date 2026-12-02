@@ -5,6 +5,14 @@ edges.
 
 New in 0.3.35 (not released yet):
 
+- **Sportsnet+'s rows, again.** 0.3.34's fix held on the test machine but
+  not on Andrew's TV: the highlight went onto the half-hidden card at the
+  edge and on past it, and the page slid sideways. Sportsnet+ hangs a
+  row's Right arrow from the row's bottom edge, touching it or a fraction
+  of a pixel under it depending on the screen, and Longboard only looked
+  for arrows that overlap the row. An arrow inside the row itself is now
+  the row's wherever the site draws it.
+
 - **No more KDE Wallet window holding pages up.** Since 0.3.34 the
   desktop's keyring was asked for the key cookies are encrypted with, and
   where the wallet was locked, KDE showed a window of its own asking for
