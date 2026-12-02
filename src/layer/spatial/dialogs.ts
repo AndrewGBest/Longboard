@@ -60,15 +60,54 @@ export function openMenuOf(el: Element, doc: Document): { menu: Element; trigger
 }
 
 /**
+ * True when a dialog that does not call itself modal is one all the same:
+ * shown, over the middle of the screen, and inside a layer over the whole
+ * screen that takes the pointer at each corner, so nothing of the page
+ * beneath can be reached. (Seen on a sports service: its "watch live"
+ * pop-up is a dialog without `aria-modal`, on a backdrop over the whole
+ * page, and the highlight stayed on the page underneath it.) A notice in a
+ * corner, a side panel or a dialog parked out of sight is none of this.
+ */
+function actsModal(el: Element, doc: Document, view: Window): boolean {
+  if (typeof doc.elementFromPoint !== 'function') return false;
+  if (el.closest('[aria-hidden="true"], [inert]') || !isVisible(el, view)) return false;
+  const r = el.getBoundingClientRect();
+  const w = view.innerWidth;
+  const h = view.innerHeight;
+  if (r.left > w / 2 || r.right < w / 2 || r.top > h / 2 || r.bottom < h / 2) return false;
+  let layer: Element | null = null;
+  for (let node: Element | null = el, i = 0; node && node !== doc.body && i < 20; node = composedParent(node), i++) {
+    if (view.getComputedStyle(node).position !== 'fixed') continue;
+    const b = node.getBoundingClientRect();
+    if (b.left <= 2 && b.top <= 2 && b.right >= w - 2 && b.bottom >= h - 2) layer = node;
+  }
+  if (!layer) return false;
+  const covering = layer;
+  const corners = [
+    [0.03, 0.03],
+    [0.97, 0.03],
+    [0.03, 0.97],
+    [0.97, 0.97],
+  ] as const;
+  return corners.every(([x, y]) => {
+    const hit = doc.elementFromPoint(w * x, h * y);
+    return !!hit && deepContains(covering, hit);
+  });
+}
+
+/**
  * The pop-up the page has put in front of everything, if any: the last
- * laid-out modal dialog. While one is open, only its controls can be reached.
+ * laid-out modal dialog, or one that acts as such without saying so.
+ * While one is open, only its controls can be reached.
  */
 export function openDialog(doc: Document): Element | null {
   let found: Element | null = null;
-  for (const el of doc.querySelectorAll('[role="dialog"][aria-modal="true"], dialog[open]')) {
+  for (const el of doc.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')) {
     const r = el.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) continue;
     const view = doc.defaultView;
+    const modal = el.getAttribute('aria-modal') === 'true' || el.matches('dialog[open]');
+    if (!modal && (!view || !actsModal(el, doc, view))) continue;
     if (view && view.innerWidth > 0 && view.innerHeight > 0) {
       // Parked off the screen: not open, whatever it says. (Seen on a shop:
       // its side menu is built when its button gets the cursor, sits off the

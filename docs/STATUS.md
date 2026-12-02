@@ -42,6 +42,30 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-01, night: Sportsnet+'s "watch live" pop-up (0.3.34, not released)
+
+Andrew: "a button pops up when you click a steam to watch live or close
+and the cursor is underneath the buttons".
+
+- **Not seen open:** signed out, OK on a stream opens its page, with no
+  pop-up; the saved sign-in had lapsed. **Seen:** the pop-up's holder is
+  on every page, put away: a full-screen fixed layer, transparent, taking
+  no pointer, `aria-hidden`, holding a `role="dialog"` box with no
+  `aria-modal` and a backdrop that is a button. Longboard took only
+  dialogs saying `aria-modal="true"` (or `<dialog open>`) for pop-ups, so
+  the highlight was not moved in and Back did not close it. **A guess,
+  from that structure:** this is what Andrew saw.
+- **Changed:** a dialog that does not say it is modal counts as a pop-up
+  when it is shown (not hidden, not `aria-hidden` or inert), lies over
+  the middle of the screen and sits in a fixed layer over the whole screen
+  that takes the pointer at all four corners. A notice in a corner, a
+  side panel, or a holder put away is none of these.
+- **Verified:** unit tests; an invented page built that way
+  (`softmodal.html`) and its scenario, which fails 3 of 5 checks without
+  the change; the whole suite (686 checks) passed.
+- **Not verified:** on the live pop-up, which needs Andrew to sign in
+  again; on his TV.
+
 ## 2026-12-01, night: Sportsnet+'s rows (0.3.34, not released)
 
 Andrew asked whether the Sportsnet+ problem of not being able to move

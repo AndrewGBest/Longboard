@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longboard fixture: a pop-up that does not say it is modal</title>
+<!-- A made-up page for testing. It imitates no real service.
+     Its pop-up holder is on the page all the time, laid out over the whole screen: put away, it is transparent, takes no
+     pointer and is hidden from assistive technology. Opened, a backdrop takes the pointer everywhere and a box in the middle
+     calls itself a dialog, but not a modal one. Escape does nothing; the box's Close button or the backdrop closes it. -->
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  .cards { display: flex; gap: 16px; padding: 120px 36px; }
+  .cards a { flex: 0 0 200px; height: 120px; background: #345; color: #eee; display: block; }
+  .manager { position: fixed; inset: 0; display: flex; z-index: 50; transition: opacity 0.2s; }
+  .manager.away { opacity: 0; pointer-events: none; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.7); }
+  .box { position: relative; margin: auto; width: 420px; padding: 24px; background: #333; display: flex; gap: 16px; }
+  .box a, .box button { padding: 12px 20px; background: #556; color: #eee; border: 0; font: inherit; }
+</style>
+</head>
+<body>
+<div class="cards">
+  <a href="#game-1" id="card1">Game 1</a>
+  <a href="#game-2" id="card2">Game 2</a>
+  <a href="#game-3" id="card3">Game 3</a>
+</div>
+<div class="manager away" id="manager" aria-hidden="true">
+  <div class="backdrop" id="backdrop" role="button" tabindex="-1" aria-label="Close"></div>
+  <div class="box" id="box" role="dialog" aria-label="Choose how to watch">
+    <a href="#live" id="watch">Watch live</a>
+    <a href="#start" id="start">From the start</a>
+    <button id="close">Close</button>
+  </div>
+</div>
+<script>
+  window.__s = { watched: 0, closed: 0 };
+  const manager = document.getElementById('manager');
+  const show = (on) => {
+    manager.classList.toggle('away', !on);
+    if (on) manager.removeAttribute('aria-hidden');
+    else manager.setAttribute('aria-hidden', 'true');
+  };
+  for (const card of document.querySelectorAll('.cards a'))
+    card.addEventListener('click', (e) => { e.preventDefault(); show(true); });
+  document.getElementById('watch').addEventListener('click', (e) => { e.preventDefault(); __s.watched++; show(false); });
+  document.getElementById('start').addEventListener('click', (e) => e.preventDefault());
+  for (const id of ['close', 'backdrop'])
+    document.getElementById(id).addEventListener('click', () => { __s.closed++; show(false); });
+</script>
+</body>
+</html>

@@ -1519,3 +1519,53 @@ describe('a row that hides what overflows and is moved by its own arrows', () =>
     expect(nav.move('right')).toBe(false);
   });
 });
+
+describe('a dialog that does not say it is modal but acts so', () => {
+  const html = `
+    <a href="#p" id="page" data-rect="20,20,200,60">Page</a>
+    <div id="layer" style="position: fixed" data-rect="0,0,960,540">
+      <div id="backdrop" role="button" tabindex="-1" data-rect="0,0,960,540"></div>
+      <div id="pop" role="dialog" data-rect="280,170,400,200">
+        <a href="#w" id="watch" data-rect="300,300,160,40">Watch live</a>
+        <button id="close" data-rect="480,300,160,40">Close</button>
+      </div>
+    </div>`;
+  let original: typeof document.elementFromPoint;
+  beforeEach(() => {
+    Object.defineProperty(window, 'innerWidth', { value: 960, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 540, configurable: true });
+    document.body.innerHTML = html;
+    original = document.elementFromPoint;
+    // The backdrop takes the pointer everywhere but on the pop-up.
+    document.elementFromPoint = (x: number, y: number) =>
+      x > 280 && x < 680 && y > 170 && y < 370 ? document.getElementById('pop') : document.getElementById('backdrop');
+  });
+  afterEach(() => {
+    document.elementFromPoint = original;
+  });
+
+  it('is taken for the pop-up, and only its controls can be reached', () => {
+    expect(openDialog(document)?.id).toBe('pop');
+    const nav = new SpatialNavigator(document, { scope: () => openDialog(document) });
+    expect(ids(nav.candidates()).sort()).toEqual(['close', 'watch']);
+  });
+
+  it('is not while it and its layer are hidden from assistive technology, as when put away', () => {
+    document.getElementById('layer')!.setAttribute('aria-hidden', 'true');
+    expect(openDialog(document)).toBeNull();
+  });
+
+  it('is not when the page beneath still takes the pointer', () => {
+    document.elementFromPoint = (x: number, y: number) =>
+      x > 280 && x < 680 && y > 170 && y < 370 ? document.getElementById('pop') : document.getElementById('page');
+    expect(openDialog(document)).toBeNull();
+  });
+
+  it('is not without a layer over the whole screen, nor away from the middle', () => {
+    document.getElementById('layer')!.style.position = 'absolute';
+    expect(openDialog(document)).toBeNull();
+    document.getElementById('layer')!.style.position = 'fixed';
+    document.getElementById('pop')!.setAttribute('data-rect', '540,300,400,200');
+    expect(openDialog(document)).toBeNull();
+  });
+});

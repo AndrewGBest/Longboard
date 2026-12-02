@@ -10,6 +10,11 @@ New in 0.3.34 (not released yet):
   highlight disappeared. Rows built like Sportsnet+'s (they hide what
   overflows, slide their cards along and have arrows of their own) are
   now moved by their own arrows, as Netflix's have been since 0.3.31.
+- **The highlight goes into pop-ups that do not say they are pop-ups.**
+  Sportsnet+'s "watch live" pop-up left the highlight on the page
+  underneath it, and Back did not close it. A dialog over the middle of
+  the screen, on a layer that covers the whole page, is now treated as a
+  pop-up even when the site does not mark it as one.
 - **A remote can no longer lose its Back button in Settings.** While
   Settings waited for a button, Back on many remotes (which send the
   browser's Back key) was taken as the button and given the job. Every

@@ -139,6 +139,37 @@ export default async function run() {
       );
     });
 
+  await scenario('a pop-up that does not say it is modal', { url: `${site.origin}/softmodal.html` }, async (app) => {
+    const page = await app.page(site.origin);
+    const { evaluate, focused } = page;
+    const press = (key, wait = 500) => page.press(key, wait);
+    await sleep(1200);
+    await press('ArrowDown');
+    await press('ArrowRight');
+    check('put away, its holder over the whole page keeps nothing from being reached', await focused(), 'card2');
+    await press('Enter', 1500);
+    check('OK on a card opens it, and the highlight goes in, at what it is for', await focused(), 'watch');
+    await press('ArrowRight');
+    await press('ArrowRight');
+    await press('ArrowRight');
+    await press('ArrowDown');
+    await press('ArrowUp');
+    check('the highlight stays in it', await focused(), 'close');
+    await press('Escape', 2500);
+    check(
+      'Back closes it by its own Close button, and the highlight is back on the card',
+      [
+        await evaluate('__s.closed'),
+        await evaluate('document.getElementById("manager").classList.contains("away")'),
+        await focused(),
+      ],
+      [1, true, 'card2'],
+    );
+    await press('Enter', 1500);
+    await press('Enter', 1500);
+    check('OK on what it is for does it', [await evaluate('__s.watched'), await focused()], [1, 'card2']);
+  });
+
   await scenario('things that do not close when asked', { url: `${site.origin}/stubborn.html` }, async (app) => {
     const page = await app.page(site.origin);
     const { evaluate, focused } = page;
