@@ -45,26 +45,35 @@ the calendar in places** (the agent's slip; the commit dates are right).
 ## 2026-12-01, night: Sportsnet+'s "watch live" pop-up (0.3.34, not released)
 
 Andrew: "a button pops up when you click a steam to watch live or close
-and the cursor is underneath the buttons".
+and the cursor is underneath the buttons". He signed in again himself
+(a window with nothing attached); tested after, under `--automation`.
 
-- **Not seen open:** signed out, OK on a stream opens its page, with no
-  pop-up; the saved sign-in had lapsed. **Seen:** the pop-up's holder is
-  on every page, put away: a full-screen fixed layer, transparent, taking
-  no pointer, `aria-hidden`, holding a `role="dialog"` box with no
-  `aria-modal` and a backdrop that is a button. Longboard took only
+- **Found:** the pop-up's holder is on every page, put away: a fixed
+  layer over the whole screen, transparent, taking no pointer,
+  `aria-hidden`. Opened, it holds a `role="dialog"` box with no
+  `aria-modal`, on a backdrop that takes the pointer. Longboard took only
   dialogs saying `aria-modal="true"` (or `<dialog open>`) for pop-ups, so
-  the highlight was not moved in and Back did not close it. **A guess,
-  from that structure:** this is what Andrew saw.
+  the highlight was not moved in and Back did not close it.
 - **Changed:** a dialog that does not say it is modal counts as a pop-up
   when it is shown (not hidden, not `aria-hidden` or inert), lies over
   the middle of the screen and sits in a fixed layer over the whole screen
   that takes the pointer at all four corners. A notice in a corner, a
   side panel, or a holder put away is none of these.
-- **Verified:** unit tests; an invented page built that way
+- **Then seen live:** the highlight went in, but on the pop-up's close
+  button, which the site focuses and names "Close modal for <the game>";
+  since the review only "Close" with one word after it counted as a close
+  button. **Changed:** that word may say what it closes ("… for …").
+  And a pop-up is gone into at a control whose whole name starts
+  watching (Play, Watch live, Resume and a few more, English) when it has
+  one; here the choice of broadcast comes first in reading order.
+- **Verified on the live page, signed in:** OK on a live game opens the
+  pop-up with the highlight on Watch Live; the highlight stays in it
+  (Restart, both broadcasts, the close button); Back closes it and the
+  highlight is on the game's card; the next card the same; OK on Watch
+  Live starts the game. Unit tests; an invented page built that way
   (`softmodal.html`) and its scenario, which fails 3 of 5 checks without
-  the change; the whole suite (686 checks) passed.
-- **Not verified:** on the live pop-up, which needs Andrew to sign in
-  again; on his TV.
+  the first change; the whole suite (686 checks) passed.
+- **Not verified:** on Andrew's TV.
 
 ## 2026-12-01, night: Sportsnet+'s rows (0.3.34, not released)
 

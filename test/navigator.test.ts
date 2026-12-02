@@ -3,7 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boxOf } from '../src/layer/spatial/box';
 import { compareWithTabStops } from '../src/layer/diagnostics/referee';
 import { ZOOM_ATTR } from '../src/layer/spatial/controls';
-import { coveredByScreen, coveringLayer, isCloser, openDialog, openMenuOf } from '../src/layer/spatial/dialogs';
+import {
+  coveredByScreen,
+  coveringLayer,
+  isCloser,
+  isWatchAction,
+  openDialog,
+  openMenuOf,
+} from '../src/layer/spatial/dialogs';
 import { FOCUS_ATTR, SpatialNavigator } from '../src/layer/spatial/navigator';
 import { edgeControl, rowArrow, scrollWithinList } from '../src/layer/spatial/scrolling';
 import { clipRowOf, cutOffSideways } from '../src/layer/spatial/visibility';
@@ -484,6 +491,43 @@ describe('ways out of what a page has opened', () => {
       true,
       true,
     ]);
+  });
+
+  it('knows a close button that says what it closes, and still no other action', () => {
+    document.body.innerHTML =
+      '<button id="a" aria-label="Close modal for Home Team @ Away Team">.</button><button id="b">Close dialog for this game</button>' +
+      '<button id="c">Close for good</button><button id="d">Close account for this user</button><button id="e">Close modal and delete</button>';
+    expect(['a', 'b', 'c', 'd', 'e'].map((id) => isCloser(document.getElementById(id)!))).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('knows a control that starts watching by its whole name', () => {
+    document.body.innerHTML =
+      '<a id="a" href="#">Watch Live</a><button id="b">Play</button><button id="c" aria-label="Resume watching">.</button>' +
+      '<button id="d">Restart</button><button id="e">Watch trailer</button><button id="f">Play all songs</button>';
+    expect(['a', 'b', 'c', 'd', 'e', 'f'].map((id) => isWatchAction(document.getElementById(id)!))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('goes into a pop-up at its Play when it has one, though something else comes first', () => {
+    document.body.innerHTML = `<div id="box" data-rect="160,130,640,430"><button id="x" aria-label="Close modal for a game" data-rect="750,146,32,32">.</button><button id="home" data-rect="284,405,195,34">Home feed</button><button id="away" data-rect="483,405,195,34">Away feed</button><a id="live" href="#l" data-rect="317,475,152,50">Watch Live</a><a id="again" href="#r" data-rect="493,475,152,50">Restart</a></div>`;
+    const nav = new SpatialNavigator(document);
+    nav.focusFirstIn(document.getElementById('box')!, isCloser, isWatchAction);
+    expect(nav.focused?.id).toBe('live');
+    document.getElementById('live')!.remove();
+    nav.focusFirstIn(document.getElementById('box')!, isCloser, isWatchAction);
+    expect(nav.focused?.id).toBe('home');
   });
 
   it('goes into a pop-up at what it is for, not at its close button', () => {

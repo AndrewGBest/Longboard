@@ -612,11 +612,14 @@ export class SpatialNavigator {
   }
 
   /** Focuses the first candidate inside `container`, reading order. */
-  focusFirstIn(container: Element, pass?: (el: Element) => boolean): boolean {
+  focusFirstIn(container: Element, pass?: (el: Element) => boolean, prefer?: (el: Element) => boolean): boolean {
     const all = this.candidates().filter((el) => deepContains(container, el));
     // Passing over what `pass` names (a pop-up's close button), unless there is nothing else.
     const rest = pass ? all.filter((el) => !pass(el)) : all;
-    const inside = rest.length ? rest : all;
+    const some = rest.length ? rest : all;
+    // What `prefer` names (a pop-up's Play), when there is one.
+    const wanted = prefer ? some.filter(prefer) : [];
+    const inside = wanted.length ? wanted : some;
     return this.focus(inside[pickInitial(inside.map(toRect))] ?? null);
   }
 

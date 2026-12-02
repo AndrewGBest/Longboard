@@ -1,6 +1,6 @@
 // Pop-ups and dialogs: the highlight goes in when one opens and comes back when it closes.
 import { deepActiveElement, deepContains } from '../spatial/deep';
-import { isCloser, openDialog } from '../spatial/dialogs';
+import { isCloser, isWatchAction, openDialog } from '../spatial/dialogs';
 import { isVisible } from '../spatial/visibility';
 import type { LayerCore } from './core';
 
@@ -27,18 +27,19 @@ export function createDialogs(core: LayerCore): Omit<DialogsPart, 'openToggle' |
   let opener: Element | null = null;
   // Longboard's own screens put their way out first on purpose (the reader view starts on Close).
   const pass = core.hooks ? undefined : isCloser;
+  const prefer = core.hooks ? undefined : isWatchAction;
   // A pop-up is often still being filled in when it is first seen, and
   // what is first in it then is not what is first a moment later. (Seen on
   // a film service's page about a title: the highlight went to a link in
   // its text before its Play button was there.) Looked at once more, if
   // the highlight is still where it was put.
   const goIn = (dialog: Element): void => {
-    core.nav.focusFirstIn(dialog, pass);
+    core.nav.focusFirstIn(dialog, pass, prefer);
     // Never on Longboard's own screens: a question there starts on the answer that changes nothing.
     if (core.hooks) return;
     const chosen = core.nav.focused;
     core.view.setTimeout(() => {
-      if (core.nav.focused === chosen && openDialog(core.doc) === dialog) core.nav.focusFirstIn(dialog, pass);
+      if (core.nav.focused === chosen && openDialog(core.doc) === dialog) core.nav.focusFirstIn(dialog, pass, prefer);
     }, 900);
   };
   const enterDialog = (): boolean => {

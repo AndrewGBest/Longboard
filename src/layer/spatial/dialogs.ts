@@ -11,9 +11,11 @@ export const MENU_ENTRY =
 /**
  * True for a control whose only job is to shut what it is in: its whole
  * name is "close" or "dismiss", alone or with one word for the thing shut
- * ("Close dialog"), or it shows nothing but a cross. A name that goes on
- * ("Close account", "Dismiss all notifications") is something else, and
- * Back presses what this says yes to. English and the symbols only.
+ * ("Close dialog"), that word then saying what for ("Close modal for
+ * <the game>", seen on a sports service), or it shows nothing but a cross.
+ * A name that goes on otherwise ("Close account", "Dismiss all
+ * notifications") is something else, and Back presses what this says yes
+ * to. English and the symbols only.
  */
 export function isCloser(el: Element): boolean {
   const named = (attr: string): string | null => {
@@ -22,8 +24,23 @@ export function isCloser(el: Element): boolean {
   };
   const name = (named('aria-label') ?? named('title') ?? el.textContent ?? '').trim().replace(/\s+/g, ' ');
   return (
-    /^(close|dismiss)( (dialog|window|this|panel|popup|pop-up|modal|overlay|message|banner|notice))?$/i.test(name) ||
-    /^[x\u00d7\u2715\u2716\u2a2f]$/i.test(name)
+    /^(close|dismiss)( (dialog|window|this|panel|popup|pop-up|modal|overlay|message|banner|notice)( for .+)?)?$/i.test(
+      name,
+    ) || /^[x\u00d7\u2715\u2716\u2a2f]$/i.test(name)
+  );
+}
+
+/**
+ * True for a control whose whole name says it starts watching: "Play",
+ * "Watch live", "Resume". A pop-up about something to watch is gone into
+ * there when it has one. (Andrew, 2026-11-29, of a film service: start "on
+ * play or resume"; and on a sports service the pop-up's first control was
+ * the choice of broadcast, above "Watch Live".) English only.
+ */
+export function isWatchAction(el: Element): boolean {
+  const name = (el.getAttribute('aria-label')?.trim() || el.textContent || '').trim().replace(/\s+/g, ' ');
+  return /^(play|play now|watch|watch now|watch live|resume|resume watching|resume playing|continue watching|start watching)$/i.test(
+    name,
   );
 }
 
