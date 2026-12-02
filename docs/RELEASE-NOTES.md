@@ -3,7 +3,7 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
-New in 0.3.34 (not released yet):
+New in 0.3.34:
 
 - **Sportsnet+'s rows move again with the remote.** Right went on to
   cards past the edge of the screen and the row stayed put, so the
@@ -14,7 +14,8 @@ New in 0.3.34 (not released yet):
   Sportsnet+'s "watch live" pop-up left the highlight on the page
   underneath it, and Back did not close it. A dialog over the middle of
   the screen, on a layer that covers the whole page, is now treated as a
-  pop-up even when the site does not mark it as one.
+  pop-up even when the site does not mark it as one. A pop-up with a
+  Play, Watch live or Resume button now starts there.
 - **A remote can no longer lose its Back button in Settings.** While
   Settings waited for a button, Back on many remotes (which send the
   browser's Back key) was taken as the button and given the job. Every
@@ -24,7 +25,8 @@ New in 0.3.34 (not released yet):
 - **Back no longer presses a "Close account" button.** Since 0.3.33 Back
   presses a pop-up's close button when the site ignores Escape. It took
   any button whose name began with "Close" or "Dismiss"; now only one
-  named just that, or a cross.
+  named just that ("Close", "Close dialog", "Close modal for …"), or a
+  cross.
 - **A new version is installed only when it can be shown to be built by
   this project.** Before the AppImage replaces itself it checks the new
   file's build record: signed through Sigstore for this repository's
