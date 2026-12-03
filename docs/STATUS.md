@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.35, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.36, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -41,6 +41,26 @@ the calendar in places** (the agent's slip; the commit dates are right).
   rule 2); a proper trademark search (LEGAL-GUARDRAILS, "The name").
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-12-02, night: 0.3.36 released
+
+Andrew: "release". Tag `v0.3.36` on b9a14f4: Back in pointer mode, Up
+twice at the top in pointer mode, Netflix's "More Like This" cards and
+the middle card of a cut-off row.
+
+- **Before the tag:** "Build packages" passed for both processors on
+  b9a14f4 (an earlier build, on 4a58eb6, failed two arm64 scenarios that
+  never found their page; a re-run passed, so timing). Its x64 AppImage,
+  unpacked here, says 0.3.36 and passed the pointer, button-card,
+  empty-frame and title-card scenarios; on live Sportsnet+ (a copy of
+  the signed-in folder) Right walked a row, pressed its arrow at the
+  edge and went on. **Not tried live:** Netflix (its sign-in is lost,
+  see below), TSN, Prime Video.
+- **After:** "Release" passed (both packages' end-to-end runs, then
+  publish). Eight files, `immutable: true`, `SHA256SUMS.txt` matches the
+  AppImage downloaded, both attestations listed (the build record and
+  GitHub's release attestation), and the updater's check says VERIFIED
+  for 0.3.36 and refuses it as 0.3.37.
 
 ## 2026-12-02, night: the middle card of a cut-off row (not released)
 
