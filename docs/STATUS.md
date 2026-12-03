@@ -42,6 +42,34 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-03: Disney+ rows' arrows (catalogue profile, no release needed)
+
+Andrew: "Theres this weird arrow that keeps getting selected on Disney's
+website to the left than doesnt seem to do anything. Maybe we make the
+recipe ignore it?"
+
+**Measured, signed in** (his sign-in of 2026-11-22 is still there; a copy
+of the folder was used and deleted after, the dev build only): every row
+on the home page, and the carousel at the top, has `button[data-testid=
+"arrow-left"]` and `"arrow-right"` strips 56 px wide at its ends, the left
+one over the first card. Generic mode stopped on them: Down went onto the
+carousel's left arrow, then the first row's. At a row's start the left
+arrow is `aria-disabled="true"`, so pressing it did nothing.
+
+**Done:** a Disney+ profile in the catalogue (Longboard-Profiles 7a1ccd4)
+naming them as `focus.scrollPrevious` / `scrollNext`, like Prime Video's:
+never highlighted, pressed when Left or Right runs out. Evidence: an outline
+of the live home page, trimmed and checked for names and titles (rule 10's
+exception). Installed copies fetch it within a day; no release.
+
+**Verified** by script, the profile placed locally: Down from the
+carousel's button reaches the first card; Right walks a 30-card row to its
+end and stays; Left walks back and stays on the first card; Left on the
+carousel still turns it. A title's page has no such arrows.
+
+**Not verified:** with a remote; Disney+'s other pages (search, brand
+pages, lists).
+
 ## 2026-12-02, night: 0.3.36 released
 
 Andrew: "release". Tag `v0.3.36` on b9a14f4: Back in pointer mode, Up
