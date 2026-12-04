@@ -99,10 +99,11 @@ export function extensionFacts(manifest: unknown): ExtensionFacts {
   if (has('nativeMessaging')) can.push('Talk to programs on this machine');
   if (!can.length) can.push('Nothing on the pages you open');
   const cannot: string[] = [];
-  // Measured 2026-11-19 on castLabs Electron 45.2.1: the engine keeps such rules and never acts on them (DECISIONS.md).
+  // Measured 2026-11-19 on castLabs Electron 45.2.1: the engine keeps such rules and never acts on them.
+  // Since 2026-12-03 Longboard acts on those that block or allow (shared/dnr.ts); the rest stay unacted on.
   if (has('declarativeNetRequest', 'declarativeNetRequestWithHostAccess') || m['declarative_net_request'])
     cannot.push(
-      'It blocks by handing the browser a list of rules, and this browser does not act on such rules. It will start, and block nothing',
+      'It works by handing the browser a list of rules. Rules that block a request are acted on here; rules that send a request elsewhere or change what it says are not',
     );
   return {
     popup: ownPage(action?.['default_popup']),

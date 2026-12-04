@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-03: extensions gone over again: a panel beside the page, rules that block are acted on](#2026-12-03-extensions-gone-over-again-a-panel-beside-the-page-rules-that-block-are-acted-on)
 - [2026-12-03: the covered rule: what lies wholly under a banner or a pop-up cannot take the highlight](#2026-12-03-the-covered-rule-what-lies-wholly-under-a-banner-or-a-pop-up-cannot-take-the-highlight)
 - [2026-12-02: Back is Back in pointer mode; holding it leaves pointer mode](#2026-12-02-back-is-back-in-pointer-mode-holding-it-leaves-pointer-mode)
 - [2026-12-02: OK on a player in a page fills the screen; a card whose only link is its title is ringed whole](#2026-12-02-ok-on-a-player-in-a-page-fills-the-screen-a-card-whose-only-link-is-its-title-is-ringed-whole)
@@ -88,6 +89,40 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-03: extensions gone over again: a panel beside the page, rules that block are acted on
+
+Andrew, 2026-12-03: "lets figure out some solutions to our extension support
+being rather lackluster", then, to the six things proposed, "Do all of them".
+He was told again that the store's terms speak of Chrome and forbid
+"automated means" (the entry of 2026-11-19), and that a survey by script
+leans on that; "do all of them" is his answer. The shapes below are **the
+agent's choices (assumptions)** unless marked.
+
+| Question | Decision | Why |
+|---|---|---|
+| Where an extension's toolbar panel opens | In a strip down the right of the tab it was opened over (`panel:<id>`, a view that is not a tab). The tab is still shown, is not frozen or muted, and is still "the tab in front" for every extension | Opened as a tab (2026-11-19), the panel was itself the tab in front, so "this site" switches and a password manager's "fill this page" acted on nothing. Measured after: a made-up panel is told the page's tab, and marks the page through it |
+| How it is reached | Each installed extension's toolbar button is a row of the menu on a website, with the few characters the extension puts on its button. Choosing it opens the panel; choosing it again, Back, or the panel closing itself puts the tab back | A toolbar is a desk idea. The menu is where everything else about the page is |
+| A button with no panel | The extension is told it was pressed for that tab, as a click would tell it | That is all such a button does in any browser |
+| "activeTab" | An extension that asked for it is told the address and title of the one tab its button was pressed for, until that tab shows another page | That is what the permission means. Everything else it is told stays stripped (2026-11-19) |
+| `chrome` could not be added to | It is an ordinary object again in extensions' workers and pages | **Measured, 2026-12-03:** the helper library leaves it frozen; an extension that sets `chrome.contentScripts` as it starts (one that skips parts of videos) stopped there. After: its worker runs |
+| Welcome pages at every start | A page an extension opens by itself in the first 20 seconds after the extensions are loaded is refused, unless the person added that extension in this run | **Measured:** three of twelve opened their welcome page in front of the page asked for, on a second start. The engine tells every extension it was "just installed" each time it is loaded from its folder |
+| Rules that block (`declarativeNetRequest`) | Longboard reads them itself and refuses what they say to block: the lists an extension ships, switched on as its manifest and the extension say, and the rules it adds while running. "Allow" rules and "allow everything this page asks for" are honoured with their priorities (`shared/dnr.ts`) | The engine keeps such rules and never acts on them (measured 2026-11-19). **Measured after, with uBlock Origin Lite from the store and Longboard's own blocking off:** three ad and tracker addresses refused, two ordinary ones answered; with no extension all five answered |
+| How Longboard learns the rules | The shipped lists from the extension's own files. What is switched on and what was added: the extension's worker or page reports it after each call that changes them, and a worker once as it starts, through the call the helper library already gives extensions. The shell hears only an extension that asked to block by rules, speaking from its own worker or page. The last report is written to `extension-rules.json` so the rules are in force at the next start before the worker is | No interface of the engine gives the shell another program's rules. **Nothing new is exposed** to any page or worker (Hard rule 13; `exposeInMainWorld` was tried first, the rule check refused it, and it was taken out) |
+| Rules that change a request | **Not acted on:** redirect, upgrade to https, rewrite headers. The question asked when such an extension is added says so | Longboard's one request handler can say "refuse" and nothing else, and Hard rule 5 says blocking is refusing requests, "never anti-detection". A blocker's redirect rules mostly serve stand-in scripts so that a site does not notice. **For Andrew to decide** whether an extension the person added may do that |
+| The page itself | Never refused by an extension's rule | As with Longboard's own blocking: the page the person asked for always opens |
+| The site's ad-blocking switch | Does not govern an extension's rules; the extension has its own switches | The switch is Longboard's blocking (rule 5). What an extension blocks is the extension's doing, which the person chose by adding it |
+| Cost | 0.04 ms a request against uBlock Origin Lite's 18,150 rules in force (it was 1.1 ms before rules were filed by host and by a word of their pattern) | Measured in Node on this machine, 10,000 requests |
+
+**Corrected:** the list given to Andrew said an extension's updates were
+checked "by name only". That was true on 2026-11-19 and has not been since
+2026-12-01: updates go through the same signature check as a first install.
+Nothing needed doing.
+
+**Not done:** an extension's entries for the right-click menu, its keyboard
+shortcuts and its notifications still go nowhere. The interfaces the engine
+lacks altogether (`userScripts`, `sidePanel`, `identity`) cannot be supplied
+from here.
 
 ## 2026-12-03: the covered rule: what lies wholly under a banner or a pop-up cannot take the highlight
 

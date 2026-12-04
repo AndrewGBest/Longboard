@@ -55,13 +55,100 @@ function fill(): void {
   }
 }
 
+/**
+ * An extension that blocks by handing the browser rules: the engine keeps
+ * the rules and never acts on them, so Longboard does (shared/dnr.ts). For
+ * that it has to know them. Each call that changes the rules is followed by
+ * a report of what is in force now, and a worker reports once as it starts.
+ * The rules interface itself is left doing what it did.
+ */
+function watchRules(reportAtStart: boolean): void {
+  const g = globalThis as unknown as {
+    chrome?: Record<string, unknown> & { runtime?: { id?: string } };
+    browser?: Record<string, unknown>;
+  };
+  type Rules = Record<string, (...args: unknown[]) => unknown>;
+  const rules = g.chrome?.['declarativeNetRequest'] as Rules | undefined;
+  const id = g.chrome?.runtime?.id;
+  if (!rules || !id || !g.chrome) return;
+  // Said through the call the helper library already gives extensions for its own interfaces; the
+  // shell checks who is speaking (main/extensions.ts). Nothing more is handed to the extension.
+  const invoke = (
+    globalThis as unknown as {
+      electron?: { invokeExtension?: (id: string, name: string, opts: object, json: string) => unknown };
+    }
+  ).electron?.invokeExtension;
+  if (typeof invoke !== 'function') return;
+  const tell = (from: string, json: string): void => {
+    void Promise.resolve(invoke(from, 'longboard.rules', {}, json)).catch(() => undefined);
+  };
+  const asked = (name: string): Promise<unknown> =>
+    new Promise((done) => {
+      try {
+        const answer = rules[name]?.call(rules, done);
+        if (answer && typeof (answer as Promise<unknown>).then === 'function')
+          (answer as Promise<unknown>).then(done, () => done(undefined));
+      } catch {
+        done(undefined);
+      }
+    });
+  let waiting: ReturnType<typeof setTimeout> | undefined;
+  const report = (): void => {
+    clearTimeout(waiting);
+    waiting = setTimeout(() => {
+      void Promise.all([asked('getEnabledRulesets'), asked('getDynamicRules'), asked('getSessionRules')]).then(
+        ([enabled, dynamic, session]) => {
+          try {
+            tell(id, JSON.stringify({ enabled: enabled ?? [], dynamic: dynamic ?? [], session: session ?? [] }));
+          } catch {
+            // not told this time
+          }
+        },
+      );
+    }, 150);
+  };
+  const open: Rules = {};
+  for (const key of Reflect.ownKeys(rules)) {
+    const d = Object.getOwnPropertyDescriptor(rules, key);
+    if (d) Object.defineProperty(open, key, { ...d, configurable: true });
+  }
+  for (const name of ['updateDynamicRules', 'updateSessionRules', 'updateEnabledRulesets', 'updateStaticRules']) {
+    const original = rules[name];
+    if (typeof original !== 'function') continue;
+    open[name] = function (...args: unknown[]): unknown {
+      const answer = original.apply(rules, args);
+      if (answer && typeof (answer as Promise<unknown>).then === 'function')
+        (answer as Promise<unknown>).then(report, () => undefined);
+      else setTimeout(report, 300);
+      return answer;
+    };
+  }
+  try {
+    g.chrome['declarativeNetRequest'] = open;
+    if (g.browser && g.browser !== g.chrome)
+      Object.defineProperty(g.browser, 'declarativeNetRequest', { value: open, enumerable: true, configurable: true });
+  } catch {
+    // left as the engine made it: then only the report at the start is had
+  }
+  if (reportAtStart) report();
+}
+
 const extensionPage = typeof location !== 'undefined' && location.protocol === 'chrome-extension:';
 if ((process as unknown as { type?: string }).type === 'service-worker' || extensionPage) {
+  const inMainWorld = (
+    contextBridge as unknown as {
+      executeInMainWorld: (script: { func: (...args: never[]) => void; args?: unknown[] }) => void;
+    }
+  ).executeInMainWorld.bind(contextBridge);
+  const worker = (process as unknown as { type?: string }).type === 'service-worker';
   try {
-    (contextBridge as unknown as { executeInMainWorld: (script: { func: () => void }) => void }).executeInMainWorld({
-      func: fill,
-    });
+    inMainWorld({ func: fill });
   } catch {
     // an engine without this call: extensions that use `browser` stay as they were
+  }
+  try {
+    inMainWorld({ func: watchRules, args: [worker] });
+  } catch {
+    // without it, only the lists an extension ships are acted on
   }
 }

@@ -18,5 +18,22 @@
   "action": {
     "default_popup": "panel.html",
     "default_title": "Fixture panel"
+  },
+  "permissions": [
+    "declarativeNetRequest"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "made-up",
+        "enabled": true,
+        "path": "rules.json"
+      },
+      {
+        "id": "off",
+        "enabled": false,
+        "path": "rules-off.json"
+      }
+    ]
   }
 }

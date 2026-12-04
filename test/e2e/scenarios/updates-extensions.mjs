@@ -123,7 +123,7 @@ export default async function run() {
       seed: (data) => {
         const to = join(data, 'Extensions', fixtureExtensionId, '1.0.0_0');
         mkdirSync(to, { recursive: true });
-        for (const f of ['mark.js', 'options.html', 'panel.html', 'panel.js'])
+        for (const f of ['mark.js', 'options.html', 'panel.html', 'panel.js', 'rules.json', 'rules-off.json'])
           copyFileSync(join(root, 'test/fixtures/extension', f), join(to, f));
         writeFileSync(
           join(to, 'manifest.json'),
@@ -150,6 +150,23 @@ export default async function run() {
           30,
         ),
         'ran',
+      );
+      // Its rules: the engine keeps them and does nothing with them, so Longboard refuses what they say to block.
+      const fetched = (path) =>
+        page.evaluate(`fetch(${JSON.stringify(path)}).then((r) => 'answered ' + r.status, () => 'refused')`);
+      check(
+        'a request an extension’s shipped rule blocks is refused; others are not, nor is one a rule would redirect',
+        [
+          await until(
+            () => fetched('/refused-by-shipped-rule'),
+            (v) => v === 'refused',
+            30,
+          ),
+          await fetched('/home.html'),
+          await fetched('/would-be-redirected'),
+          await fetched('/refused-only-when-switched-on'),
+        ],
+        ['refused', 'answered 200', 'answered 404', 'answered 404'],
       );
       // Its toolbar button is a row of the menu; its panel opens beside the page, which stays the tab in front.
       await page.press('ContextMenu', 500);
@@ -258,7 +275,33 @@ export default async function run() {
         ),
         true,
       );
-      // The fixture extension asks for no permissions: it gets no cookies, and is not told which pages are open.
+      // A rule added while running, and a shipped list switched on: the extension's own page reports them (its
+      // worker would too, but in a scripted run without the engine's sandbox a worker has no way to).
+      await own.evaluate(
+        `chrome.declarativeNetRequest.updateDynamicRules({ addRules: [{ id: 7, priority: 1, action: { type: 'block' }, condition: { urlFilter: '/refused-by-added-rule', resourceTypes: ['xmlhttprequest'] } }] }).then(() => chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: ['off'] }))`,
+      );
+      const fromOwn = (path) =>
+        own.evaluate(
+          `fetch(${JSON.stringify(site.origin)} + ${JSON.stringify(path)}, { mode: 'no-cors' }).then(() => 'answered', () => 'refused')`,
+        );
+      check(
+        'a rule the extension adds while running is acted on, and so is a shipped list it switches on',
+        [
+          await until(
+            () => fromOwn('/refused-by-added-rule'),
+            (v) => v === 'refused',
+            30,
+          ),
+          await until(
+            () => fromOwn('/refused-only-when-switched-on'),
+            (v) => v === 'refused',
+            30,
+          ),
+          await fromOwn('/home.html'),
+        ],
+        ['refused', 'refused', 'answered'],
+      );
+      // The fixture extension asks for nothing to do with pages or cookies: it gets no cookies, and is not told which pages are open.
       check(
         'an extension that did not ask for cookies cannot read them',
         // The library turns a refusal into an empty answer.

@@ -295,22 +295,32 @@ is a pad of digits for OK, and takes a remote's number buttons. Wrong tries
 are slowed. It keeps a child with the remote out; deleting `lock.json`
 removes it, and Settings says so.
 
-### 4.11 Extensions **[Decision, Andrew, 2026-11-19; the shape is the agent's assumption]**
+### 4.11 Extensions **[Decision, Andrew, 2026-11-19 and 2026-12-03; the shape is the agent's assumption]**
 
 Extensions come from the Chrome Web Store. Settings, "Extensions", opens the
 store; on an extension's page there, the menu's page about the site has "Add
 this extension". Longboard fetches it and asks, naming it and saying what it
-will be able to do; the question starts on "Do not add it". Settings lists
-the extensions installed, opens each one's own page in the tab (where the
-arrows and pointer mode work as on any page), and removes one on a second
-press. Not every extension works, and extensions do not run in private tabs
-or in apps that keep their own sign-ins.
+will be able to do; the question starts on "Do not add it".
+
+**Using one.** On a website, the menu has a row for each installed
+extension: its toolbar button, with the few characters the extension shows
+on it. Choosing it opens the extension's panel in a strip down the right of
+the page. The page stays where it is and stays "the tab in front" for the
+extension, so what the panel does, it does to that page. The arrows work in
+the panel as on any page; Back, or choosing the row again, shuts it.
+Settings lists the extensions installed, opens each one's settings page in
+the tab, and removes one on a second press.
+
+**What works and what does not** is in `docs/EXTENSIONS.md`, from a survey
+that adds real extensions and looks. In short: extensions do not run in
+private tabs or in apps that keep their own sign-ins; an extension that
+blocks by rules blocks here, but its rules that redirect a request or
+rewrite its headers are not acted on, and the question says so before it is
+added; an extension may not open a page by itself while Longboard is
+starting.
 
 What comes from the store is checked against the extension's own signature
-before it is unpacked. An extension that blocks by handing the browser a
-list of rules (uBlock Origin Lite is one) starts and blocks nothing, because
-the engine does not act on such rules; the question says so before it is
-added (DECISIONS.md, 2026-11-19).
+before it is unpacked, on a first install and on every update.
 
 ## 5. Ad blocking **[Decision, 2026-11-18]**
 

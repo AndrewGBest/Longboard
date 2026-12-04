@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/refused-by-shipped-rule",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://example.invalid/"
+      }
+    },
+    "condition": {
+      "urlFilter": "/would-be-redirected",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  }
+]

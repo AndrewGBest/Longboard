@@ -10,6 +10,7 @@
 // Extensions run in the session everything shares. A private tab, and an app
 // that keeps its own sign-ins, have none.
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import AdmZip from 'adm-zip';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
@@ -28,6 +29,17 @@ import {
   withoutPages,
   type ExtensionFacts,
 } from '../shared/extensions';
+import {
+  pageAllowanceOf,
+  readReport,
+  readRules,
+  refusedBy,
+  RuleList,
+  shippedLists,
+  type RuleRequest,
+  type RuleResourceType,
+} from '../shared/dnr';
+import { type RequestKind } from './adblock';
 import { openCrx } from './crx';
 import { entryPath } from './unpack';
 
@@ -71,6 +83,34 @@ export interface ExtensionHooks {
   note: (line: string) => void;
 }
 
+/** The kinds of request as the shell reports them, in the words extensions' rules use. */
+const RULE_TYPE: Record<RequestKind, RuleResourceType> = {
+  mainFrame: 'main_frame',
+  subFrame: 'sub_frame',
+  stylesheet: 'stylesheet',
+  script: 'script',
+  image: 'image',
+  font: 'font',
+  object: 'object',
+  xhr: 'xmlhttprequest',
+  ping: 'ping',
+  cspReport: 'csp_report',
+  media: 'media',
+  webSocket: 'websocket',
+  other: 'other',
+};
+/** The rules one extension has in force (shared/dnr.ts). */
+interface RuleBook {
+  /** The lists it ships, by id; null until a list's file has been read. */
+  shipped: Map<string, { path: string; list: RuleList | null }>;
+  enabled: Set<string>;
+  dynamic: RuleList;
+  session: RuleList;
+  /** Those of the above that are in force, worked out when something changes. */
+  inForce: RuleList[];
+}
+const NO_RULES = new RuleList([]);
+
 /** How long after the installed extensions are loaded Longboard still counts as starting. */
 const STARTING_MS = 20_000;
 /** The most an extension may weigh as it comes from the store. */
@@ -92,6 +132,10 @@ export class Extensions {
       removeTab: () => undefined,
     });
     this.guard();
+    session.extensions.on('extension-loaded', (_event, extension) => this.openBook(extension));
+    session.extensions.on('extension-unloaded', (_event, extension) => {
+      this.books.delete(extension.id);
+    });
     // After the library's own preload: gives `browser` what it gave `chrome` (src/extension/preload.ts).
     const fill = join(__dirname, 'extension-preload.js');
     session.registerPreloadScript({ id: 'longboard-extension-worker', type: 'service-worker', filePath: fill });
@@ -167,6 +211,23 @@ export class Extensions {
           : withoutPages(result, this.pressedFor.get(event.extension?.id ?? ''));
       };
     }
+    // An extension's worker says which blocking rules it has in force (extension/preload.ts). Only
+    // an extension that asked to block by rules, speaking from its own worker or page, is heard.
+    (handlers as Map<string, Handler & { extensionContext: boolean; allowRemote: boolean }>).set('longboard.rules', {
+      extensionContext: true,
+      allowRemote: false,
+      callback: (event: ExtEvent, json: unknown) => {
+        const id = event.extension?.id;
+        if (!id || !own(event) || typeof json !== 'string' || !this.books.has(id)) return;
+        let report;
+        try {
+          report = readReport(JSON.parse(json));
+        } catch {
+          return;
+        }
+        if (report) this.takeReport(id, report, true);
+      },
+    });
     // Events tell every listening extension about pages and cookies: each is told only what it may know.
     const send = (sendEvent as (target: string | undefined, name: string, ...args: unknown[]) => void).bind(router);
     (router as Record<string, unknown>)['sendEvent'] = (
@@ -197,6 +258,146 @@ export class Extensions {
    * permission means, until the tab goes to another page.
    */
   private readonly pressedFor = new Map<string, number>();
+  // Blocking by rules (shared/dnr.ts). The engine keeps an extension's rules and never acts on
+  // them, so they are kept here too and the shell's one request handler asks `refuses`.
+  private readonly books = new Map<string, RuleBook>();
+  /** For each tab, each extension's "allow everything this page asks for", as its priority. */
+  private readonly allowances = new WeakMap<Electron.WebContents, Map<string, number>>();
+  private rulesFile(): string {
+    return join(dirname(this.folder), 'extension-rules.json');
+  }
+  /** What each extension last reported, as written down: its rules are in force at the next start before its worker is. */
+  private kept: Record<string, { enabled: string[]; dynamic: unknown[] }> | null = null;
+  private keptRules(): Record<string, { enabled: string[]; dynamic: unknown[] }> {
+    if (this.kept) return this.kept;
+    this.kept = {};
+    try {
+      const raw = JSON.parse(readFileSync(this.rulesFile(), 'utf8')) as Record<string, unknown>;
+      for (const [id, value] of Object.entries(raw)) {
+        const report = isExtensionId(id) ? readReport(value) : null;
+        if (report) this.kept[id] = { enabled: report.enabled, dynamic: report.dynamic };
+      }
+    } catch {
+      // nothing was written down yet
+    }
+    return this.kept;
+  }
+  private saveTimer: NodeJS.Timeout | undefined;
+  private saveRules(): void {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => {
+      try {
+        writeFileSync(this.rulesFile(), JSON.stringify(this.keptRules()));
+      } catch {
+        // not written this time
+      }
+    }, 2000);
+    this.saveTimer.unref();
+  }
+
+  /** Starts keeping the rules of an extension that asked to block by rules; forgets one that did not. */
+  private openBook(extension: Electron.Extension): void {
+    const manifest: unknown = extension.manifest;
+    if (!mayUse(manifest, 'declarativeNetRequest') && !mayUse(manifest, 'declarativeNetRequestWithHostAccess')) {
+      this.books.delete(extension.id);
+      return;
+    }
+    const lists = shippedLists(manifest);
+    const book: RuleBook = {
+      shipped: new Map(lists.map((l) => [l.id, { path: l.path, list: null }])),
+      enabled: new Set(lists.filter((l) => l.enabled).map((l) => l.id)),
+      dynamic: NO_RULES,
+      session: NO_RULES,
+      inForce: [],
+    };
+    this.books.set(extension.id, book);
+    const kept = this.keptRules()[extension.id];
+    if (kept) this.takeReport(extension.id, { ...kept, session: [] }, false);
+    else this.readLists(extension.id);
+  }
+
+  /** What an extension has in force changed: by its own report, or as written down from the last run. */
+  private takeReport(
+    id: string,
+    report: { enabled: string[]; dynamic: unknown[]; session: unknown[] },
+    fromWorker: boolean,
+  ): void {
+    const book = this.books.get(id);
+    if (!book) return;
+    book.enabled = new Set(report.enabled.filter((name) => book.shipped.has(name)));
+    book.dynamic = new RuleList(readRules(report.dynamic));
+    if (fromWorker) book.session = new RuleList(readRules(report.session));
+    this.readLists(id);
+    if (fromWorker) {
+      this.keptRules()[id] = { enabled: [...book.enabled], dynamic: report.dynamic };
+      this.saveRules();
+    }
+  }
+
+  /** Reads the files of the switched-on lists that have not been read yet, then works out what is in force. */
+  private readLists(id: string): void {
+    const book = this.books.get(id);
+    const extension = this.session.extensions.getExtension(id);
+    if (!book || !extension) return;
+    const settle = (): void => {
+      book.inForce = [
+        ...[...book.shipped].filter(([name, s]) => book.enabled.has(name) && s.list).map(([, s]) => s.list!),
+        book.dynamic,
+        book.session,
+      ].filter((l) => l.size > 0);
+    };
+    settle();
+    for (const [name, shipped] of book.shipped) {
+      if (!book.enabled.has(name) || shipped.list) continue;
+      const file = entryPath(extension.path, shipped.path.replace(/^\/+/, ''));
+      if (!file) continue;
+      void readFile(file, 'utf8').then(
+        (text) => {
+          try {
+            shipped.list = new RuleList(readRules(JSON.parse(text)));
+          } catch {
+            shipped.list = NO_RULES;
+          }
+          if (this.books.get(id) === book) settle();
+        },
+        () => undefined,
+      );
+    }
+  }
+
+  /**
+   * True when an installed extension's rules say to refuse this request. The
+   * page the person asked for is never refused; it is only looked at for
+   * rules that allow everything it will ask for.
+   */
+  refuses(url: string, kind: RequestKind, tab: Electron.WebContents, method: string, from: string | null): boolean {
+    if (this.books.size === 0 || tab.session !== this.session) return false;
+    const request: RuleRequest = {
+      url,
+      type: RULE_TYPE[kind] ?? 'other',
+      method: method.toLowerCase(),
+      initiator: from || null,
+      tabId: tab.id,
+    };
+    if (kind === 'mainFrame') {
+      const allowed = new Map<string, number>();
+      for (const [id, book] of this.books) {
+        const priority = book.inForce.length ? pageAllowanceOf(book.inForce, request) : 0;
+        if (priority) allowed.set(id, priority);
+      }
+      this.allowances.set(tab, allowed);
+      return false;
+    }
+    const allowed = this.allowances.get(tab);
+    for (const [id, book] of this.books)
+      if (book.inForce.length && refusedBy(book.inForce, request, allowed?.get(id) ?? 0)) return true;
+    return false;
+  }
+  /** How many rules each extension has in force, for the tests and for saying so. */
+  rulesInForce(id: string): number {
+    return (this.books.get(id)?.inForce ?? []).reduce((n, l) => n + l.size, 0);
+  }
+
   /** Until when Longboard counts as starting, for the pages extensions open by themselves (guard). */
   private startingUntil = 0;
   /** Extensions the person added in this run: these may open their welcome page. */
@@ -446,7 +647,12 @@ export class Extensions {
   }
 
   async remove(id: string): Promise<void> {
-    if (isExtensionId(id)) await uninstallExtension(id, { session: this.session, extensionsPath: this.folder });
+    if (!isExtensionId(id)) return;
+    await uninstallExtension(id, { session: this.session, extensionsPath: this.folder });
+    if (this.keptRules()[id]) {
+      delete this.keptRules()[id];
+      this.saveRules();
+    }
   }
 
   /** Newer versions that would be able to do more than the version installed: not taken, and said in Settings. */

@@ -191,7 +191,7 @@ export function filterSession(
     url: string,
     kind: RequestKind,
     contents: Electron.WebContents | undefined,
-    from: { topDocument: boolean; referrer: string },
+    from: { topDocument: boolean; referrer: string; method: string; document: string | null },
   ) => boolean,
 ): void {
   ses.webRequest.onBeforeRequest(
@@ -203,6 +203,9 @@ export function filterSession(
         cancel = refuse(details.url, details.resourceType, details.webContents, {
           topDocument: !!frame && frame.parent === null,
           referrer: details.referrer,
+          method: details.method,
+          // The document that asked: what an extension's rules call the initiator.
+          document: frame ? frame.url : null,
         });
       } catch {
         cancel = false;

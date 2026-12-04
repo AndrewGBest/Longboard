@@ -42,6 +42,55 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-03, night: extensions gone over again (not released)
+
+Andrew: "lets figure out some solutions to our extension support being
+rather lackluster", then "Do all of them". DECISIONS.md, 2026-12-03, has
+each choice; docs/EXTENSIONS.md has the table.
+
+**Built:**
+- An extension's toolbar button is a row of the menu; its panel opens in a
+  strip beside the page, which stays the tab in front for extensions.
+- A survey script (`test/scorecard/extensions.mjs`) that adds twelve real
+  extensions through Longboard's own screens and records what works.
+- Two faults the survey found, mended: `chrome` was frozen for extensions
+  (one extension's worker stopped as it started); several extensions opened
+  their welcome page in front at every start.
+- Rules that block (`declarativeNetRequest`) are acted on by Longboard
+  (`shared/dnr.ts`), in its one request handler: block, allow, and "allow
+  everything this page asks for".
+
+**Verified:**
+- Unit tests: 754 (15 new for the rules).
+- End to end: 737 checks pass, with a made-up extension: its panel is told
+  the page's tab and changes the page; Back and the panel itself shut it;
+  a shipped rule, a rule added while running and a list switched on later
+  are each acted on; a rule that would redirect is not.
+- The survey, sandbox on, twice: all twelve added and their workers run
+  (ten of twelve before the two fixes).
+- uBlock Origin Lite from the store, Longboard's own blocking off: three ad
+  and tracker addresses refused, two ordinary ones answered; with no
+  extension all five answered. 0.04 ms a request against its 18,150 rules.
+
+**Not verified:**
+- Signing in to any password manager, or filling a password: they need a
+  person's account. Bitwarden's panel shows its start screen and is told
+  the page in front; no more is known.
+- Anything with a remote on a TV; how the strip looks at 1080p or 4K (the
+  panel is scaled for a pop-up 400 wide, a guess).
+- SponsorBlock and the video extensions on a real video.
+- An extension that changes its rules often (the report is the whole set
+  each time; up to 35,000 added rules).
+
+**For Andrew to decide:** whether an extension the person added may have
+its redirect rules acted on. Hard rule 5 says Longboard's blocking only
+refuses requests and is "never anti-detection"; blockers' redirect rules
+mostly serve stand-in scripts so a site does not notice. Left unacted on.
+
+**Correction:** "updates are checked by name only" in the list given to
+Andrew was out of date; they have gone through the signature check since
+2026-12-01.
+
 ## 2026-12-03, later: the covered rule (not released)
 
 Andrew: "we need to make a system for handling not selecting things under

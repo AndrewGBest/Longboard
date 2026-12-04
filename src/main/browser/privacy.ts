@@ -40,6 +40,9 @@ export function createPrivacy(core: Core): PrivacyPart {
   core.eachSession((web) =>
     filterSession(web, (url, kind, wc, from) => {
       if (!wc || wc.isDestroyed() || !core.isPageView(wc)) return false;
+      // What an installed extension's own rules say to block (shared/dnr.ts): the extension's doing,
+      // not the switch for the site, and not counted with what Longboard's own blocking refused.
+      if (core.extensions.refuses(url, kind, wc, from.method, from.document ?? from.referrer)) return true;
       const pageUrl = pageOfRequest(wc.getURL(), onItsWay.get(wc) ?? null, from);
       if (!core.blockingAt(pageUrl)) return false;
       if (!core.deps.adBlock.filters()?.refuses(url, pageUrl, kind)) return false;

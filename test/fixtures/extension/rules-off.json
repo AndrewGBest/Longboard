@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/refused-only-when-switched-on",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  }
+]
