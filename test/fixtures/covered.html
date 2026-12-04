@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longboard fixture: a bar, a banner and a pop-up lying over the page</title>
+<!-- A made-up page for testing. It imitates no real service. A bar stays at the top while the page scrolls
+     under it, a notice is fixed across the bottom, and "Offer" opens a panel over the middle. None of them
+     says what it is in its markup (no roles), and each lies over cards of the page. -->
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  a { color: #9cf; }
+  #bar { position: sticky; top: 0; z-index: 5; height: 70px; background: #223; display: flex; gap: 24px; align-items: center; padding: 0 36px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 260px); gap: 20px; padding: 20px 36px 40px; }
+  .card { display: block; height: 150px; background: #234; padding: 12px; box-sizing: border-box; }
+  #banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; height: 130px; background: #432; padding: 16px 36px; box-sizing: border-box; }
+  #panel { position: fixed; left: 300px; top: 140px; z-index: 7; width: 330px; height: 260px; background: #353; padding: 20px; box-sizing: border-box; }
+  #nothanks { display: block; margin-top: 70px; padding: 12px 20px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="bar"><a href="#home" id="home">Home</a><button id="offer">Offer</button></div>
+<div class="grid" id="grid"></div>
+<div id="banner"><p>This made-up page keeps a notice here.</p><button id="agree">Agree</button></div>
+<div id="panel" hidden><p>A made-up offer.</p><button id="nothanks">No thanks</button></div>
+<script>
+  const grid = document.getElementById('grid');
+  for (let i = 1; i <= 18; i++) {
+    const a = document.createElement('a');
+    a.className = 'card';
+    a.id = `card${i}`;
+    a.href = `#card-${i}`;
+    a.textContent = `Card ${i}`;
+    grid.append(a);
+  }
+  document.getElementById('agree').addEventListener('click', () => { document.getElementById('banner').hidden = true; });
+  document.getElementById('offer').addEventListener('click', () => { document.getElementById('panel').hidden = false; });
+  document.getElementById('nothanks').addEventListener('click', () => { document.getElementById('panel').hidden = true; });
+</script>
+</body>
+</html>

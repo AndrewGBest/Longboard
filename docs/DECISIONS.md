@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-03: the covered rule: what lies wholly under a banner or a pop-up cannot take the highlight](#2026-12-03-the-covered-rule-what-lies-wholly-under-a-banner-or-a-pop-up-cannot-take-the-highlight)
 - [2026-12-02: Back is Back in pointer mode; holding it leaves pointer mode](#2026-12-02-back-is-back-in-pointer-mode-holding-it-leaves-pointer-mode)
 - [2026-12-02: OK on a player in a page fills the screen; a card whose only link is its title is ringed whole](#2026-12-02-ok-on-a-player-in-a-page-fills-the-screen-a-card-whose-only-link-is-its-title-is-ringed-whole)
 - [2026-12-02: the desktop's keyring is asked only when wanted (a KWallet window held pages up)](#2026-12-02-the-desktops-keyring-is-asked-only-when-wanted-a-kwallet-window-held-pages-up)
@@ -87,6 +88,29 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-03: the covered rule: what lies wholly under a banner or a pop-up cannot take the highlight
+
+Andrew, 2026-12-03: "we need to make a system for handling not selecting
+things under banners and pop ups." Until now each kind was a rule of its
+own (`dialogs.ts`: a dialog that says it is modal, one that acts modal, a
+layer over the whole screen, a notice that calls itself a dialog), each
+added after a site was seen doing it. A pop-up that fitted none of them left
+the highlight wandering underneath it.
+
+| Question | Decision | Why |
+|---|---|---|
+| The general rule | Last of all, the list of targets loses whatever is **covered**: the browser is asked what is on top at five points of the part of a control that shows (`elementFromPoint`), and when at every point the answer is another layer, the control is not a target (`src/layer/spatial/covered.ts`) | **The agent's choice (assumption).** It asks the one thing that knows what is in front, the engine, and needs nothing in the page's markup. It is also what a mouse could not click |
+| What "another layer" is | Something outside the control and not round it, with a positioned box (fixed, sticky, absolute or relative) between it and what the two have in common, and that common part more than four times the control's size | Without the first, a link stretched over its card by a pseudo-element would hide the card's other links; without the second, a toggle under its own drawn switch would vanish. Both are in the unit tests |
+| A bar pinned to an edge, over what scrolls | Does not count, as long as it does not also lie over the middle of the screen in line with the control | Measured on the invented page: with it counted, Down jumped over a card under a notice at the bottom, though moving there scrolls the card into the open. A pinned layer over the middle is a pop-up: no scrolling brings the control out |
+| What is only partly under | Stays a target | It can be seen, and the ring on it says where the highlight is |
+| When the rule would leave nothing on screen | The list is given back whole | A layer that takes the pointer everywhere and holds nothing to press is something the rule does not understand; nothing must ever be made unreachable by it |
+| The pop-up's own controls | A pinned layer found covering controls is a pop-up, and its controls are moved to like the page's, not kept for when the page runs out as a bar's are | Measured: Right from the card beside an unmarked pop-up went over its button to the card beyond |
+| What it does not do | It does not hold the highlight inside the pop-up, start the highlight in it, or make Back close it: the rules of `dialogs.ts` still do that for what they recognise | Holding the highlight in something that is not really modal locks the page; that needs the surer signs those rules ask for |
+| Cost | Measured on an encyclopedia article with 1,782 targets: listing them took 128 ms before and 138 ms after (median of 20); on pages of a few dozen targets under 1 ms | Only what is on the screen is asked about |
+
+**Not known:** how it does on Andrew's sites with a remote. Tested on
+invented pages, by the whole end-to-end suite and by the ten-site scorecard.
 
 ## 2026-12-02: Back is Back in pointer mode; holding it leaves pointer mode
 

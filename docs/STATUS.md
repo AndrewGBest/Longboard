@@ -42,6 +42,45 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-03, later: the covered rule (not released)
+
+Andrew: "we need to make a system for handling not selecting things under
+banners and pop ups."
+
+**Built** (`src/layer/spatial/covered.ts`; DECISIONS.md, 2026-12-03): the
+last step of listing targets asks the browser what is on top at five points
+of each control on screen, and drops a control that lies wholly under
+another layer. A bar pinned to an edge over what scrolls does not count
+(the highlight scrolls the control out from under it); a pinned layer over
+the middle of the screen does. A pinned layer found covering controls is
+treated as a pop-up: its own buttons are moved to like the page's. The
+older rules for dialogs (holding the highlight in, Back closes) are as
+they were.
+
+**Verified:**
+- Unit tests: 739 (9 new, `test/covered.test.ts`).
+- End to end: 726 checks pass (11 new), on an invented page with a bar, a
+  notice fixed across the bottom and an unmarked panel over the middle: the
+  card under the notice is scrolled out, not jumped over; the card under
+  the panel is skipped; the panel's button is reached from the card beside
+  it; the card comes back when the panel is shut.
+- The ten-site scorecard, run with the rule and straight after without it:
+  the same on every site (every Tab stop still reached; key times the
+  same). Wikipedia counted 142 stops in one run and 147 in the other, all
+  reached both times.
+- Cost: 128 ms before and 138 ms after to list 1,782 targets on an
+  encyclopedia article; under 1 ms on pages of a few dozen.
+
+**Not verified:** on any signed-in service; with a remote; on a real
+site's pop-up (none of the ten public sites showed one that covered
+controls). What is only partly under a banner still takes the highlight,
+and so does the last row of a page that cannot scroll out from under a
+notice at the bottom.
+
+**Also:** the background watch on CI run 46932036202 (a re-run of 0.3.35's
+build from 2026-12-02) was stopped: the run has sat "queued" since. It was
+not cancelled.
+
 ## 2026-12-03: Disney+ rows' arrows (catalogue profile, no release needed)
 
 Andrew: "Theres this weird arrow that keeps getting selected on Disney's

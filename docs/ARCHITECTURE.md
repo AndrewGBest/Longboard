@@ -180,8 +180,8 @@ pointer mode.
 
 The folders beside it hold what the parts use and what can be tested on
 its own: `spatial/` (which element an arrow leads to: the navigator, and
-beside it what counts as visible, as a dialog, as a control, and how lists
-scroll), `profile/` (reading
+beside it what counts as visible, as covered by something in front, as a
+dialog, as a control, and how lists scroll), `profile/` (reading
 a profile's rules), `generic/`, `input/` (keys and controllers to
 actions), `guard/`, `edit/`, `diagnostics/`, `ui/` (the highlight and the
 keyboard as drawn).

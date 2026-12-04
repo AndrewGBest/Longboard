@@ -569,6 +569,52 @@ export default async function run() {
     },
   );
 
+  // The covered rule (src/layer/spatial/covered.ts). A bar at the top, a notice
+  // fixed across the bottom and a panel over the middle, none of which says
+  // what it is in its markup.
+  await scenario(
+    'a bar, a banner and a pop-up lying over the page',
+    { url: `${site.origin}/covered.html` },
+    async (app) => {
+      const page = await app.page(site.origin);
+      const { evaluate, focused } = page;
+      const press = (key, wait = 600) => page.press(key, wait);
+      // Whether the middle of what has the highlight is in front, by the browser's own answer.
+      const inFront = () =>
+        evaluate(
+          `(() => { const f = document.querySelector('[data-longboard-focus]'); if (!f) return false; const r = f.getBoundingClientRect(); const t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!t && f.contains(t); })()`,
+        );
+      await sleep(800);
+      await press('ArrowDown');
+      check('the first press takes the first card', await focused(), 'card1');
+      await press('ArrowDown');
+      await press('ArrowDown');
+      check('a card under the notice at the bottom is not jumped over', await focused(), 'card7');
+      check('and the page has scrolled it out from under the notice', await inFront(), true);
+      await press('ArrowUp');
+      await press('ArrowUp');
+      await press('ArrowUp');
+      check('up from the first card goes to the bar', await focused(), 'home');
+      await press('ArrowRight');
+      await press('Enter', 800);
+      check('OK on the bar’s button opens the panel', await evaluate(`document.getElementById('panel').hidden`), false);
+      await press('ArrowDown');
+      await press('ArrowDown');
+      check('down the first column as before', await focused(), 'card4');
+      await press('ArrowRight');
+      check('right goes to the panel’s button, not to the card under the panel', await focused(), 'nothanks');
+      await press('ArrowRight');
+      check('and right again to the card beyond the panel', await focused(), 'card6');
+      await press('ArrowLeft');
+      check('left comes back to the panel’s button', await focused(), 'nothanks');
+      await press('Enter', 800);
+      check('OK on it shuts the panel', await evaluate(`document.getElementById('panel').hidden`), true);
+      await press('ArrowRight');
+      await press('ArrowLeft');
+      check('and the card that was under it can be reached again', await focused(), 'card5');
+    },
+  );
+
   await scenario('a long article: reading with the arrows', { url: `${site.origin}/article.html` }, async (app) => {
     const page = await app.page(site.origin);
     const { evaluate, press, focused } = page;

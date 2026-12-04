@@ -16,6 +16,7 @@ import {
   ZOOM_ATTR,
   zoomTarget,
 } from './controls';
+import { uncovered } from './covered';
 import { composedParent, deepClosest, deepContains, deepQueryAll } from './deep';
 import { MENU_ENTRY, openMenuOf, pinnedNotices } from './dialogs';
 import { aligned, pickInitial, pickNext, type Rect } from './geometry';
@@ -412,7 +413,29 @@ export class SpatialNavigator {
       if (!held || rank(el) > rank(held)) bySpot.set(spot, el);
     }
     const kept = new Set(bySpot.values());
-    return front.filter((el) => kept.has(el));
+    // Last, the covered rule: nothing that lies wholly under a banner, a
+    // pop-up or a bar pinned in front of it (covered.ts).
+    this.popups.clear();
+    return uncovered(
+      front.filter((el) => kept.has(el)),
+      view,
+      this.popups,
+    );
+  }
+
+  /**
+   * Pinned layers found, when the targets were last listed, to lie over
+   * controls of the page: pop-ups that do not say they are. Their own
+   * controls are in the page's way and are moved to like the page's; a bar
+   * pinned to an edge is gone to only when the page runs out.
+   */
+  private readonly popups = new Set<Element>();
+
+  /** True for what sits in a bar pinned to the screen, as opposed to the page or a pop-up over it. */
+  private inBar(el: Element, view: Window, cache: Map<Element, boolean>): boolean {
+    if (!isPinned(el, view, cache)) return false;
+    for (const layer of this.popups) if (deepContains(layer, el)) return false;
+    return true;
   }
 
   /**
@@ -887,8 +910,8 @@ export class SpatialNavigator {
     // a target when there is no page content left in that direction.
     if (view && (dir === 'up' || dir === 'down')) {
       const cache = new Map<Element, boolean>();
-      if (!isPinned(from, view, cache)) {
-        const flowing = others.filter((el) => !isPinned(el, view, cache));
+      if (!this.inBar(from, view, cache)) {
+        const flowing = others.filter((el) => !this.inBar(el, view, cache));
         if (pickNext(toRect(from), flowing.map(toRect), dir) !== -1) others = flowing;
         else {
           // And then only a bar on the side of the screen the key points to:
@@ -897,7 +920,7 @@ export class SpatialNavigator {
           // to a button in the top bar, which was "below" it; the page jumped
           // back, and Down went round between the two.)
           others = others.filter((el) => {
-            if (!isPinned(el, view, cache)) return true;
+            if (!this.inBar(el, view, cache)) return true;
             const r = el.getBoundingClientRect();
             const middle = (r.top + r.bottom) / 2;
             return dir === 'down' ? middle > view.innerHeight / 2 : middle < view.innerHeight / 2;
@@ -914,8 +937,8 @@ export class SpatialNavigator {
     // takes over); elsewhere only when no page content lies that way.
     if (view && (dir === 'left' || dir === 'right')) {
       const cache = new Map<Element, boolean>();
-      if (!isPinned(from, view, cache)) {
-        const flowing = others.filter((el) => !isPinned(el, view, cache));
+      if (!this.inBar(from, view, cache)) {
+        const flowing = others.filter((el) => !this.inBar(el, view, cache));
         if (rowOf(from, view) || pickNext(toRect(from), flowing.map(toRect), dir) !== -1) others = flowing;
       }
     }
