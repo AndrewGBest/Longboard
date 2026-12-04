@@ -71,6 +71,8 @@ export interface ChromeState {
      * `open` marks the one whose panel is showing.
      */
     extensionButtons: Array<{ id: string; name: string; badge: string; open: boolean }>;
+    /** What extensions add to a page's right-click menu, for the page as a whole: rows of the menu's page about the site. */
+    extensionEntries: Array<{ key: string; extension: string; title: string }>;
     /** The user names saved for this page's sign-in form, when it has one; and the name of a sign-in just typed that can be kept ("" when it had no name), or null. */
     logins: string[];
     keepPassword: string | null;
@@ -358,6 +360,8 @@ export type ChromeMessage =
   | { kind: 'extension'; op: 'open' | 'remove'; id: string }
   /** An extension's toolbar button, chosen in the menu; `id` null shuts the panel that is open. */
   | { kind: 'extensionButton'; id: string | null }
+  /** One of the entries an extension adds to a page's right-click menu, chosen in the menu. */
+  | { kind: 'extensionEntry'; key: string }
   /** Take a tile off Home. Removing an app does what `removeApp` in the menu does. */
   | { kind: 'removeRecent'; url: string }
   | { kind: 'removeApp'; id: string }

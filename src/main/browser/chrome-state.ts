@@ -151,6 +151,10 @@ export function createChromeState(core: Core): Omit<ChromeStatePart, 'offeredSea
                   .buttons(core.views.get(place)?.webContents ?? null)
                   .map((b) => ({ id: b.id, name: b.name, badge: b.badge, open: core.partition === `panel:${b.id}` }))
               : [])(core.isPanel(core.partition) ? core.lastTab : core.partition),
+          extensionEntries:
+            core.surface === 'page' && core.isTab(core.partition) && !core.isPrivate(core.partition)
+              ? core.extensions.pageEntries(core.page)
+              : [],
           storeExtension:
             storeExtensionId(core.page.getURL()) !== null &&
             !core.extensions.ids().includes(storeExtensionId(core.page.getURL()) ?? ''),

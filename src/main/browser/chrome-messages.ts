@@ -343,6 +343,14 @@ export function createChromeMessages(core: Core): ChromeMessagesPart {
         if (typeof msg.id === 'string') core.pressExtensionButton(msg.id);
         else if (msg.id === null) core.closeExtensionPanel();
         break;
+      case 'extensionEntry':
+        if (core.panel !== 'menu' || typeof msg.key !== 'string' || core.surface !== 'page') break;
+        if (!core.isTab(core.partition) || core.isPrivate(core.partition)) break;
+        if (core.extensions.chooseEntry(msg.key, core.page)) {
+          core.panel = null;
+          core.layout();
+        }
+        break;
       case 'fillLogin': {
         const at = core.surface === 'page' ? core.page.getURL() : '';
         const user = msg.user;

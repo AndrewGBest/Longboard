@@ -140,6 +140,7 @@ export function createShell(
     window: () => win,
     allowed: (url) => !blockReason(url, core.navRules()),
     note: (line) => console.log(`[longboard] ${line}`),
+    say: (text) => core.notify(text),
   });
 
   const hardened = { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true } as const;

@@ -301,6 +301,44 @@ export default async function run() {
         ],
         ['refused', 'refused', 'answered'],
       );
+      // What it adds to the right-click menu of a page is a row of the menu's page about the site; a notice it
+      // puts up is said in Longboard's own notice.
+      await own.evaluate(
+        `(chrome.contextMenus.onClicked.addListener((info) => { document.title = 'entry chosen: ' + info.menuItemId; }), chrome.contextMenus.create({ id: 'made-up', title: 'Made-up entry', contexts: ['page'] }), chrome.contextMenus.create({ id: 'for-links', title: 'Only for links', contexts: ['link'] }), 1)`,
+      );
+      await sleep(500);
+      await own.press('ContextMenu', 500);
+      await siteMenu(chrome);
+      check(
+        'the extension’s entry for a page is in the menu; its entry for links is not',
+        await chrome.evaluate(
+          '[...document.querySelectorAll("[id^=menu-extension-entry-]")].map((b) => b.textContent)',
+        ),
+        ['Made-up entryLongboard fixture extension'],
+      );
+      await reach('menu-extension-entry-0');
+      await chrome.press('Enter', 600);
+      check(
+        'choosing it tells the extension',
+        await until(
+          () => own.evaluate('document.title'),
+          (v) => v.startsWith('entry chosen'),
+          20,
+        ),
+        'entry chosen: made-up',
+      );
+      await own.evaluate(
+        `chrome.notifications.create('made-up', { type: 'basic', iconUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', title: 'Made-up notice', message: 'Something happened' })`,
+      );
+      check(
+        'a notice the extension puts up is shown as Longboard’s own',
+        await until(
+          () => own.toastText(),
+          (v) => !!v,
+          20,
+        ),
+        'Longboard fixture extension: Made-up notice: Something happened',
+      );
       // The fixture extension asks for nothing to do with pages or cookies: it gets no cookies, and is not told which pages are open.
       check(
         'an extension that did not ask for cookies cannot read them',

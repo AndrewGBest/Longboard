@@ -59,6 +59,9 @@ each choice; docs/EXTENSIONS.md has the table.
 - Rules that block (`declarativeNetRequest`) are acted on by Longboard
   (`shared/dnr.ts`), in its one request handler: block, allow, and "allow
   everything this page asks for".
+- What an extension adds to a page's right-click menu is a row on the
+  menu's "This page"; a notice it puts up is shown as Longboard's own.
+  Tested with the made-up extension only (741 end-to-end checks in all).
 
 **Verified:**
 - Unit tests: 754 (15 new for the rules).

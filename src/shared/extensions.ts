@@ -146,6 +146,9 @@ function asked(manifest: unknown): { permissions: Set<string>; hosts: boolean } 
 export function permissionFor(name: string): string | null {
   if (name.startsWith('cookies.')) return 'cookies';
   if (name.startsWith('webNavigation.')) return 'webNavigation';
+  // The library asks for neither; Chrome asks for both.
+  if (name.startsWith('contextMenus.')) return 'contextMenus';
+  if (name.startsWith('notifications.')) return 'notifications';
   return null;
 }
 

@@ -20,7 +20,9 @@
     "default_title": "Fixture panel"
   },
   "permissions": [
-    "declarativeNetRequest"
+    "declarativeNetRequest",
+    "contextMenus",
+    "notifications"
   ],
   "declarative_net_request": {
     "rule_resources": [

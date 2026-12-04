@@ -81,6 +81,8 @@ export interface ExtensionHooks {
   allowed: (url: string) => boolean;
   window: () => Electron.BaseWindow;
   note: (line: string) => void;
+  /** A line shown to the person over whatever is in front. */
+  say: (text: string) => void;
 }
 
 /** The kinds of request as the shell reports them, in the words extensions' rules use. */
@@ -209,6 +211,23 @@ export class Extensions {
         return seesPages(event.extension?.manifest)
           ? result
           : withoutPages(result, this.pressedFor.get(event.extension?.id ?? ''));
+      };
+    }
+    // A notice an extension puts up. The library hands it to the desktop's notices, which a TV box
+    // mostly does not have; so its title and words are also said in Longboard's own notice.
+    const notices = (handlers as Map<string, Handler>).get('notifications.create');
+    if (notices) {
+      const original = notices.callback;
+      notices.callback = (event: ExtEvent, ...args: unknown[]) => {
+        const opts = args.find((a) => a && typeof a === 'object') as { title?: unknown; message?: unknown } | undefined;
+        const words = [opts?.title, opts?.message]
+          .filter((w): w is string => typeof w === 'string' && w.trim() !== '')
+          .map((w) => w.replace(/\s+/g, ' ').trim())
+          .join(': ')
+          .slice(0, 200);
+        const from = extensionName(event.extension?.manifest);
+        if (words && own(event)) this.hooks.say(from ? `${from}: ${words}` : words);
+        return original(event, ...args);
       };
     }
     // An extension's worker says which blocking rules it has in force (extension/preload.ts). Only
@@ -534,6 +553,69 @@ export class Extensions {
     if (url?.startsWith(`chrome-extension://${id}/`)) return url;
     toolbar.sendClicked(id, tab.id);
     return null;
+  }
+
+  /** Where the library keeps the entries extensions add to the right-click menu; null if a new version keeps them elsewhere. */
+  private menuEntries(): {
+    menus: Map<string, Map<string | number, Record<string, unknown>>>;
+    clicked: (extension: string, entry: string | number, tab: Electron.WebContents, params: object) => void;
+  } | null {
+    const api = (this.api as unknown as { api?: { contextMenus?: { menus?: unknown; onClicked?: unknown } } }).api
+      ?.contextMenus;
+    if (!api || !(api.menus instanceof Map) || typeof api.onClicked !== 'function') return null;
+    const onClicked = api.onClicked as (e: string, m: string | number, t: Electron.WebContents, p: object) => void;
+    return {
+      menus: api.menus as Map<string, Map<string | number, Record<string, unknown>>>,
+      clicked: (extension, entry, tab, params) => onClicked.call(api, extension, entry, tab, params),
+    };
+  }
+
+  /**
+   * What extensions add to a page's right-click menu, for the page as a
+   * whole: Longboard has no such menu, so they are rows of its own menu's
+   * page about the site. Entries for a link, a picture or chosen text are
+   * left out: nothing here says which link or which words.
+   */
+  pageEntries(tab: Electron.WebContents | null): Array<{ key: string; extension: string; title: string }> {
+    const entries = this.menuEntries();
+    if (!entries || this.unguarded || !tab || tab.isDestroyed() || tab.session !== this.session) return [];
+    const out: Array<{ key: string; extension: string; title: string }> = [];
+    for (const e of this.list()) {
+      for (const [entryId, props] of entries.menus.get(e.id) ?? []) {
+        const contexts = Array.isArray(props['contexts']) ? (props['contexts'] as unknown[]) : ['page'];
+        const title = typeof props['title'] === 'string' ? props['title'].replace(/\s+/g, ' ').trim() : '';
+        if (!title || title.includes('%s') || (props['type'] ?? 'normal') !== 'normal') continue;
+        if (props['enabled'] === false || props['visible'] === false) continue;
+        if (!contexts.includes('page') && !contexts.includes('all')) continue;
+        // An entry that only holds others is not something to press.
+        if ([...(entries.menus.get(e.id) ?? [])].some(([, other]) => other['parentId'] === entryId)) continue;
+        out.push({ key: `${e.id}/${String(entryId)}`, extension: e.name, title: title.slice(0, 80) });
+        if (out.length >= 12) return out;
+      }
+    }
+    return out;
+  }
+  /** The person chose one of those rows: the extension is told, as a click in a right-click menu would tell it. */
+  chooseEntry(key: string, tab: Electron.WebContents): boolean {
+    const entries = this.menuEntries();
+    if (!entries || !this.pageEntries(tab).some((e) => e.key === key)) return false;
+    const [extension = '', ...rest] = key.split('/');
+    const name = rest.join('/');
+    const entry = [...(entries.menus.get(extension)?.keys() ?? [])].find((k) => String(k) === name);
+    if (entry === undefined) return false;
+    if (mayUse(this.session.extensions.getExtension(extension)?.manifest, 'activeTab'))
+      this.pressedFor.set(extension, tab.id);
+    const url = tab.getURL();
+    entries.clicked(extension, entry, tab, {
+      pageURL: url,
+      frameURL: url,
+      mediaType: 'none',
+      selectionText: '',
+      isEditable: false,
+      linkURL: '',
+      srcURL: '',
+    });
+    return true;
   }
 
   /** Tells the extension interfaces a view is not a tab after all (an extension's panel is not one). */

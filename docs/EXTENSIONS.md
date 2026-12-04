@@ -54,8 +54,14 @@ extensions ask for only as a fallback.
 - `userScripts`, `sidePanel`, `identity`, `devtools`, `fontSettings` and
   `browsingData` are not there. An extension that cannot do without one of
   them does not work.
-- Right-click menu entries, keyboard shortcuts and notifications from
-  extensions go nowhere.
+- What an extension adds to the right-click menu for a page as a whole is
+  a row under "From extensions" on the menu's "This page". Its entries for
+  a link, a picture or chosen text are not offered: Longboard has no way to
+  say which link or which words.
+- A notice an extension puts up is shown as Longboard's own notice: its
+  title and words, for a few seconds. It cannot be pressed.
+- An extension's keyboard shortcuts do nothing: a remote has no keys for
+  them.
 - Extensions do not run in private tabs or in apps that keep their own
   sign-ins.
 - An extension cannot open a page by itself in the first 20 seconds after

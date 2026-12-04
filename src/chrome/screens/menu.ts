@@ -48,6 +48,17 @@ export function menuPanel(s: ChromeState): Node[] {
         sub: 'The full-width layout, with smaller words',
       }),
     ];
+    // What extensions add to the right-click menu of a page, which Longboard does not have.
+    if (page.extensionEntries.length)
+      items.push(
+        el('h2', { text: 'From extensions' }),
+        ...page.extensionEntries.map((e, i) =>
+          row(`menu-extension-entry-${i}`, e.title, () => tell({ kind: 'extensionEntry', key: e.key }), {
+            icon: 'plug',
+            sub: e.extension,
+          }),
+        ),
+      );
     if (page.answers)
       items.push(
         el('h2', { text: 'This site' }),

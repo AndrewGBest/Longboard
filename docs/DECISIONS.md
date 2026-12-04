@@ -119,10 +119,18 @@ checked "by name only". That was true on 2026-11-19 and has not been since
 2026-12-01: updates go through the same signature check as a first install.
 Nothing needed doing.
 
-**Not done:** an extension's entries for the right-click menu, its keyboard
-shortcuts and its notifications still go nowhere. The interfaces the engine
-lacks altogether (`userScripts`, `sidePanel`, `identity`) cannot be supplied
-from here.
+**Also, the same night** (assumptions): what an extension adds to a page's
+right-click menu, for the page as a whole, is a row under "From extensions"
+on the menu's "This page" (Longboard has no right-click menu; entries for a
+link, a picture or chosen text are left out, since nothing says which). A
+notice an extension puts up is also said in Longboard's own notice, because
+a TV box mostly has no desktop notices to show it. Both interfaces now need
+the permission Chrome asks for (`contextMenus`, `notifications`); the helper
+library asked for neither.
+
+**Not done:** an extension's keyboard shortcuts (a remote has no keys for
+them). The interfaces the engine lacks altogether (`userScripts`,
+`sidePanel`, `identity`) cannot be supplied from here.
 
 ## 2026-12-03: the covered rule: what lies wholly under a banner or a pop-up cannot take the highlight
 
