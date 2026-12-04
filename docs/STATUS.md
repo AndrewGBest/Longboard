@@ -42,7 +42,32 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
-## 2026-12-03, night: extensions gone over again (not released)
+## 2026-12-04: 0.3.37 released
+
+At Andrew's word ("set that up then release"). Tag v0.3.37 on d3a84f6.
+
+**Before the tag:** both builds passed their end-to-end tests on GitHub.
+The Intel/AMD AppImage, unpacked here: the extension, pop-up, pointer and
+button-card scenarios pass; uBlock Origin Lite was added to it from the
+store, its panel opened beside the page, and with Longboard's own blocking
+off three ad and tracker addresses were refused and two others answered.
+
+**After publishing:** eight files; the release is immutable; the AppImage
+matches SHA256SUMS (e68bb4cb...); both attestations are listed (release
+and build provenance); the updater's check accepts the file as 0.3.37 and
+refuses it as 0.3.38.
+
+**Not tested in this release:** anything signed in (no streaming service
+was opened on this build); a remote; the ARM package beyond its automated
+tests. The covered rule has met no real site's pop-up.
+
+**A slip:** `longboard --version` was run bare on the unpacked package. It
+is not an option Longboard has, so a window opened on this machine's own
+screen without `--automation` and stayed until stopped some minutes later.
+It showed Home and nothing was pressed. Noted in the machine's notes so it
+is not done again.
+
+## 2026-12-03, night: extensions gone over again (released in 0.3.37)
 
 Andrew: "lets figure out some solutions to our extension support being
 rather lackluster", then "Do all of them". DECISIONS.md, 2026-12-03, has
@@ -96,7 +121,7 @@ still not acted on.
 Andrew was out of date; they have gone through the signature check since
 2026-12-01.
 
-## 2026-12-03, later: the covered rule (not released)
+## 2026-12-03, later: the covered rule (released in 0.3.37)
 
 Andrew: "we need to make a system for handling not selecting things under
 banners and pop ups."
