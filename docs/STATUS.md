@@ -42,6 +42,27 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-04, later: the keyring's window at start (not released)
+
+Andrew: KDE's wallet asks for its password and the remote cannot type it;
+"put kwallet on the vm and test this".
+
+- **Measured** with a throwaway KWallet on a virtual screen (DECISIONS,
+  2026-12-04): its window starts with the cursor in the password field,
+  Enter is OK, Escape is Cancel; Cancel signs the person out of sites; an
+  empty wallet password means no window at all. With 0.3.37 the wallet's
+  window and Longboard's fought for the front and the wallet's ended up
+  underneath.
+- **Done:** with the keyring in use, Longboard waits for its answer before
+  opening its window (at most 90 seconds). Settings says how never to be
+  asked and what Cancel costs.
+- **Verified:** on a package built here, same set-up: wallet's window alone
+  on screen with the keys; typed answer, then Longboard opened and the page
+  loaded; Cancel, the same; wallet open or empty-password, window after
+  0.2 s. Unit test for the wait; full end-to-end run passed, all six parts.
+- **Not verified:** Wayland; GNOME Keyring; KDE unlocking the wallet at
+  sign-in; Andrew's TV.
+
 ## 2026-12-04: 0.3.37 released
 
 At Andrew's word ("set that up then release"). Tag v0.3.37 on d3a84f6.

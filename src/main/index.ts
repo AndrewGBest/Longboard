@@ -6,12 +6,12 @@ import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { join } from 'node:path';
 import * as electron from 'electron';
-import { app, nativeTheme, protocol, session } from 'electron';
+import { app, nativeTheme, protocol, safeStorage, session } from 'electron';
 import { blockingMode, DEFAULT_FILTER_LISTS, effectiveVerified, parseVerified } from '../shared/adblock';
 import { resolveAddress } from '../shared/address';
 import { DEFAULT_INDEX_URL } from '../shared/catalogue';
 import { parseConfig, type UserConfig } from '../shared/config';
-import { passwordStoreSwitch } from '../shared/keyring';
+import { KEYRING_WAIT_MS, answeredWithin, passwordStoreSwitch } from '../shared/keyring';
 import { listLogins, parseVault } from '../shared/passwords';
 import { listsInUse } from '../shared/privacy';
 import { PRODUCT } from '../shared/product';
@@ -132,6 +132,14 @@ async function main(): Promise<void> {
   app.on('session-created', (s) => s.setSpellCheckerEnabled(false));
   await app.whenReady();
   session.defaultSession.setSpellCheckerEnabled(false);
+  // With the desktop's keyring in use, its key is asked for before there is a
+  // window: a locked keyring answers with a window of its own, which must
+  // have the screen and the keys to itself (shared/keyring.ts).
+  if (process.platform === 'linux' && !app.commandLine.hasSwitch('password-store')) {
+    const answered = await answeredWithin(safeStorage.isAsyncEncryptionAvailable(), KEYRING_WAIT_MS);
+    if (!answered)
+      console.log(`[longboard] keyring: no answer after ${KEYRING_WAIT_MS / 1000} seconds; starting anyway`);
+  }
   // Said once in the terminal, so "is the graphics chip decoding?" has an answer.
   void app
     .getGPUInfo('basic')

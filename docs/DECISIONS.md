@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-04: the keyring is asked before the window opens](#2026-12-04-the-keyring-is-asked-before-the-window-opens)
 - [2026-12-03: extensions gone over again: a panel beside the page, rules that block are acted on](#2026-12-03-extensions-gone-over-again-a-panel-beside-the-page-rules-that-block-are-acted-on)
 - [2026-12-03: the covered rule: what lies wholly under a banner or a pop-up cannot take the highlight](#2026-12-03-the-covered-rule-what-lies-wholly-under-a-banner-or-a-pop-up-cannot-take-the-highlight)
 - [2026-12-02: Back is Back in pointer mode; holding it leaves pointer mode](#2026-12-02-back-is-back-in-pointer-mode-holding-it-leaves-pointer-mode)
@@ -89,6 +90,58 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-04: the keyring is asked before the window opens
+
+Andrew (2026-12-04): KDE's wallet "pops up to have input put in now when
+needed, but theres no on screen remote or anything to actually enter the
+password"; asked where its cursor starts, then "put kwallet on the vm and
+test this".
+
+**Measured** on the dev machine, with KWallet 6.13 (kwalletd6), KWin on X11
+on a virtual screen, a throwaway home folder and a throwaway wallet with a
+made-up password; keys sent with xdotool; a made-up local site that sets one
+cookie:
+
+- The wallet's window opens with the typing cursor **in the password
+  field**. Enter is OK (empty: "possibly incorrect password", and it asks
+  again). Arrow keys do not leave the field. Escape is Cancel.
+- With the 0.3.37 package, keyring on and the wallet locked: the wallet's
+  window and Longboard's full-screen window opened at the same moment and
+  fought for the front. The wallet's window took the keys, Longboard
+  minimised itself (it does when another program takes the screen), came
+  back some ten seconds later **over** the wallet's window, and sat there
+  with the page waiting: nothing to see, and the keys going to Longboard.
+  In one run of three the wallet's window was underneath from the start.
+- Cancel: the page loads, but the site did not get its cookie back, and the
+  cookie the wallet had locked (`v11`) was replaced by one under the
+  engine's fixed key (`v10`). Cancel signs the person out.
+- A wallet with an **empty password** never shows a window: Longboard's
+  window was up in 0.2 s, cookies stored `v11` and read back after the
+  wallet service was restarted.
+
+**Decided (assumption, the agent's):** when the desktop's keyring is in use
+on Linux, Longboard asks for its key before it makes its window, and waits
+for the answer (`shared/keyring.ts`, `main/index.ts`). The keyring's window
+then has the screen and the keys to itself; Longboard opens the moment it is
+answered or cancelled. It is the one ask the engine makes anyway (one window,
+not two: measured). The wait is capped at 90 seconds so a keyring that never
+answers cannot look like an app that did not start; 90 is a guess at "long
+enough to fetch a keyboard". With the keyring open, or off, nothing changes
+(window after 0.2 s).
+
+**Not done, and why:** Longboard cannot put its highlight or its on-screen
+keyboard on that window: it is another program's. The only way to hand the
+wallet a password without its window is the interface its login module
+uses, which would mean Longboard handling the desktop's own password; not
+taken. Typing it needs a keyboard, or a wallet that does not ask: unlocked
+at sign-in by the desktop (KDE's login module, **not tested here**: it needs
+root and a real login), or given an empty password (tested, above). Settings
+now says both, and what Cancel costs.
+
+**Not measured:** Wayland (Andrew's desktop may be); GNOME Keyring; a wallet
+that locks again in the middle of a session (Longboard would minimise for
+its window and has to be picked again afterwards).
 
 ## 2026-12-03: extensions gone over again: a panel beside the page, rules that block are acted on
 

@@ -3,9 +3,9 @@
 // rule is unit-tested.
 //
 // Asking it is not free on a TV: a locked keyring answers with a window of
-// the desktop's own, asking for its password, which the remote cannot reach,
-// and pages do not load until it is answered (measured 2026-12-02 with
-// KWallet, docs/DECISIONS.md). Without it the engine uses a fixed key of its
+// the desktop's own, asking for its password, which the remote cannot type
+// into, and pages do not load until it is answered (measured 2026-12-02 and
+// again 2026-12-04 with KWallet, docs/DECISIONS.md). Without it the engine uses a fixed key of its
 // own ("basic"), which needs nothing from the desktop.
 
 /**
@@ -30,4 +30,28 @@ export function passwordStoreSwitch(q: {
 }): 'basic' | null {
   if (q.platform !== 'linux' || q.given) return null;
   return usesKeyring(q.setting, q.keptPasswords) ? null : 'basic';
+}
+
+/**
+ * How long Longboard holds its window back at start for the keyring to hand
+ * over its key. A locked keyring asks for its password in a window of the
+ * desktop's own; with Longboard's full-screen window opening at the same
+ * moment the two fought for the front, and the desktop's window ended up
+ * underneath with the page waiting on it (measured 2026-12-04 with KWallet,
+ * docs/DECISIONS.md). An open keyring answers in milliseconds. After this
+ * long the window opens anyway, so a keyring that never answers cannot look
+ * like an app that did not start.
+ */
+export const KEYRING_WAIT_MS = 90_000;
+
+/** Resolves when `answer` does, or after `ms`, whichever is first; never rejects. True when it answered in time. */
+export function answeredWithin(answer: Promise<unknown>, ms: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), ms);
+    const done = (): void => {
+      clearTimeout(timer);
+      resolve(true);
+    };
+    answer.then(done, done);
+  });
 }

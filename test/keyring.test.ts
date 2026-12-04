@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passwordStoreSwitch, usesKeyring } from '../src/shared/keyring';
+import { KEYRING_WAIT_MS, answeredWithin, passwordStoreSwitch, usesKeyring } from '../src/shared/keyring';
 import { parseConfig } from '../src/shared/config';
 import { changeSetting, resetSettings } from '../src/shared/settings';
 
@@ -37,5 +37,13 @@ describe("the desktop's keyring", () => {
     expect(changeSetting({}, 'keyring', false)).toEqual({ keyring: false });
     expect(changeSetting({}, 'keyring', 'kwallet')).toBeNull();
     expect(resetSettings({ keyring: true, keys: {} })).toEqual({});
+  });
+
+  it("waits for the keyring's answer at start, but never for ever, and whatever the answer is", async () => {
+    expect(await answeredWithin(Promise.resolve(true), 50)).toBe(true);
+    // Cancel in the keyring's window, or no keyring at all: still an answer.
+    expect(await answeredWithin(Promise.reject(new Error('no keyring')), 50)).toBe(true);
+    expect(await answeredWithin(new Promise(() => undefined), 20)).toBe(false);
+    expect(KEYRING_WAIT_MS).toBeGreaterThanOrEqual(60_000);
   });
 });

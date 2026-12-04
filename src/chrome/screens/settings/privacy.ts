@@ -243,11 +243,18 @@ function keyringRows(st: Settings): Node[] {
       set('keyring', !kr.on),
       kr.on !== kr.now
         ? 'Takes effect the next time it starts'
-        : 'KWallet or GNOME Keyring. Needed to keep passwords. When it is locked, the desktop asks for its password in a window the remote cannot reach, and pages wait for it',
+        : `KWallet or GNOME Keyring. Needed to keep passwords. When it is locked, the desktop asks for its password before ${PRODUCT.name} opens, in a window of its own that needs a keyboard`,
     ),
     note(
       "Off, cookies are still stored encrypted, with the engine's own fixed key: safe from a glance at the files, not from a program on this machine. Turning it off may sign you out of sites you signed into while it was on.",
     ),
+    ...(kr.on
+      ? [
+          note(
+            "To never be asked: have the desktop unlock its keyring when you sign in to it, or give the keyring an empty password in the desktop's own settings. Choosing Cancel in its window signs you out of sites.",
+          ),
+        ]
+      : []),
   ];
 }
 
@@ -266,7 +273,7 @@ export function passwordsPage(st: Settings): Node[] {
             "Use the desktop's keyring",
             false,
             set('keyring', true),
-            'Takes effect the next time it starts. When it is locked, the desktop then asks for its password in a window the remote cannot reach',
+            'Takes effect the next time it starts. When it is locked, the desktop then asks for its password in a window of its own that needs a keyboard',
           ),
       ...(kept
         ? [
