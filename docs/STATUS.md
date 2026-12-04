@@ -65,8 +65,13 @@ want people to not use a keyboard at any step."
   wrong password, opened, already open, Close, no password). Passed here
   three times running on the source tree and once on a package. CI installs
   the keyring programs; where one is missing its scenarios say "skipped".
-- **Not verified:** a controller on that screen; Wayland; ksecretd;
-  Andrew's TV.
+- **CI, and what it found** (run 47398160449, both machines green): the
+  ARM machine tests KDE Wallet 5, the Intel one KDE Wallet 6.24, which is
+  two programs and at first never showed Longboard's screen. Fixed in two
+  steps (DECISIONS, "What CI added"); the dev machine has 6.13. So three
+  KDE Wallet versions and two GNOME Keyring versions are now tested at
+  every push.
+- **Not verified:** a controller on that screen; Wayland; Andrew's TV.
 
 ## 2026-12-04, later: the keyring's window at start (not released)
 
