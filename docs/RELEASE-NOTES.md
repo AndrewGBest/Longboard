@@ -3,6 +3,27 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.38:
+
+- **A locked wallet is unlocked from the remote.** When KDE Wallet or
+  GNOME Keyring is locked, Longboard used to leave the desktop to ask for
+  its password in a window of its own, which a remote cannot type into.
+  Now, as it starts, Longboard asks on a screen of its own, with the
+  on-screen keyboard, and hands the password to the wallet. It is not
+  kept or written down. This only concerns people who keep passwords in
+  Longboard or have turned on "Lock cookies and passwords with the
+  desktop's keyring".
+- **No wallet yet? Longboard makes one.** On a desktop with no wallet,
+  the same screen makes it. Left with no password, it never asks again.
+- **A wallet Longboard cannot open is no longer hidden.** Other wallets,
+  and KDE wallets of the GPG kind, still ask in their own window, which
+  needs a keyboard. Longboard now waits for that answer before opening,
+  so that window is not left underneath. Choosing Cancel there signs you
+  out of sites.
+- Tested with KDE Wallet 5, 6.13 and 6.24 and with GNOME Keyring, on
+  throw-away wallets. Not tested with a game controller on that screen,
+  or on Wayland.
+
 New in 0.3.37:
 
 - **Extensions are easier to use.** On a website, the menu now has a row
