@@ -84,7 +84,12 @@ The reasoning for each is in `docs/LEGAL-GUARDRAILS.md`.
     Longboard's own may take its password from the person and hand it to
     the keyring on this machine, to open it or make it; that password is
     never kept, logged or sent anywhere else (Andrew, 2026-12-04: "we want
-    people to not use a keyboard at any step"). Never commit cookies,
+    people to not use a keyboard at any step"). On that screen alone the
+    on-screen keyboard works in a scripted run too, so it can be tested
+    against a throwaway keyring with a made-up password (Andrew,
+    2026-12-04: "in this case with the wallet testing I'm not worried
+    about that, you may bypass that rule for testing this feature"); never
+    a real keyring's password. Never commit cookies,
     profiles of browsing data, HAR files or anything captured from a
     signed-in session. The one exception (Andrew, 2026-12-01): a page
     outline, which is structure only, may come from a signed-in session

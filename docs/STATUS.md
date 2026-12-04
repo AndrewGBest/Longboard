@@ -55,9 +55,12 @@ want people to not use a keyboard at any step."
   made-up passwords: make, unlock, wrong password, sign-in surviving a
   lock, empty password, Close. Unit tests for the bus format and the
   keyring rules. `npm run check` and the full end-to-end run.
-- **Not verified:** the on-screen keyboard and a controller on that screen
-  (rule 10 bars a scripted run from password fields; real keys were used);
-  Wayland; kwalletd5, ksecretd; Andrew's TV.
+- **Verified later the same day**, at Andrew's word that the keyboard may
+  be used on this screen in a scripted run: the on-screen keyboard alone
+  (arrows and OK) made and unlocked a throwaway keyring on both.
+- **Not verified:** a controller on that screen; Wayland; kwalletd5,
+  ksecretd; Andrew's TV. No permanent end-to-end test: the harness runs
+  without a keyring.
 
 ## 2026-12-04, later: the keyring's window at start (not released)
 

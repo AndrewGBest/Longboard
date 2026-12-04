@@ -147,11 +147,22 @@ stand in as the secret service have their own unlocking and are left
 alone. A new GNOME keyring is labelled "login", the name its login module
 looks for (from memory).
 
-**Not tested.** The on-screen keyboard typing into this screen's field: a
-scripted run is barred from password fields (rule 10), so the password was
-typed with real key events; the keyboard's letters and keys take the same
-path as on every other Longboard field, through twelve lines repeated in
-`keyring-ask.ts`. A controller. Wayland. kwalletd5; KDE releases where
+**The on-screen keyboard there, in a scripted run.** Rule 10 keeps the
+on-screen keyboard out of password fields under `--automation`, which at
+first left this screen's keyboard untested. Andrew (2026-12-04): "the
+spirit of that rule is to stop you from accidentally purchasing or doing
+things on accounts youre signed into for testing, in this case with the
+wallet testing I'm not worried about that, you may bypass that rule for
+testing this feature." So on this screen alone the layer is started as for
+a person (`src/keyring/index.ts`); `--automation` stays on for the run and
+the purchase guard is untouched (the screen has nothing to buy). Rule 10
+says so, and says never a real keyring's password. Then measured, both
+keyrings, arrows and OK only: OK on the field opens the keyboard; letters,
+delete and its enter key made a keyring with a made-up password; after a
+lock the same picks opened it and the made-up site got its cookie back;
+the GNOME one was opened afterwards with the same password by other means.
+
+**Not tested.** A controller. Wayland. kwalletd5; KDE releases where
 `ksecretd` has taken over from kwalletd; GNOME Keyring versions other than
 48. A keyring that locks again mid-session (its own window would appear).
 Both private interfaces can change under Longboard: when a call fails the

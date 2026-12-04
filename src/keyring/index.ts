@@ -110,7 +110,11 @@ const start = (): void => {
   document.title = PRODUCT.name;
   layer = startLayer({
     doc: document,
-    options: boot.options,
+    // The on-screen keyboard stays out of password fields in a scripted run
+    // (Hard rule 10). Not on this screen: it is Longboard's own, never a
+    // website's sign-in, and it has nothing on it that spends money (Andrew,
+    // 2026-12-04, rule 10's last sentence on the keyring).
+    options: { ...boot.options, automation: false },
     rules: { ...genericRules(), generic: false },
     send,
     hooks: {
