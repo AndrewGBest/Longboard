@@ -80,7 +80,12 @@ export function createPrivacy(core: Core): PrivacyPart {
       wc.setWebRTCIPHandlingPolicy(core.config.hideLocalAddress === true ? 'default_public_interface_only' : 'default');
   };
   core.eachSession(signalSession);
-  core.eachPage((wc) => core.extensions.addTab(wc));
+  // Every website view is a tab to the extensions, except an extension's own panel: with the panel
+  // open, the tab it was opened over is still the one in front for them.
+  core.eachPage((wc) => {
+    const place = [...core.views].find(([, view]) => view.webContents === wc)?.[0] ?? '';
+    if (!core.isPanel(place)) core.extensions.addTab(wc);
+  });
   void core.extensions.load().then(() => {
     // Newer versions of installed extensions, a minute after starting and once a day. Not in a scripted run.
     const refresh = (): void => {

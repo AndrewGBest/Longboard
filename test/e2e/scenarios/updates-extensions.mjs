@@ -123,7 +123,7 @@ export default async function run() {
       seed: (data) => {
         const to = join(data, 'Extensions', fixtureExtensionId, '1.0.0_0');
         mkdirSync(to, { recursive: true });
-        for (const f of ['mark.js', 'options.html'])
+        for (const f of ['mark.js', 'options.html', 'panel.html', 'panel.js'])
           copyFileSync(join(root, 'test/fixtures/extension', f), join(to, f));
         writeFileSync(
           join(to, 'manifest.json'),
@@ -150,6 +150,68 @@ export default async function run() {
           30,
         ),
         'ran',
+      );
+      // Its toolbar button is a row of the menu; its panel opens beside the page, which stays the tab in front.
+      await page.press('ContextMenu', 500);
+      await reach('menu-extension-0');
+      check(
+        'the menu lists the extension’s toolbar button',
+        await chrome.evaluate('document.getElementById("menu-extension-0")?.textContent ?? null'),
+        'Longboard fixture extensionExtension',
+      );
+      await chrome.press('Enter', 600);
+      const panelView = () => app.view((u) => u.startsWith('chrome-extension://') && u.endsWith('/panel.html'), 40);
+      let panel = await panelView();
+      check(
+        'choosing it opens the extension’s panel, and the page is still shown beside it',
+        [!!panel, await page.evaluate('document.visibilityState')],
+        [true, 'visible'],
+      );
+      check(
+        'the panel is told the page’s tab is the one in front, not itself',
+        await until(
+          () => panel.evaluate('document.getElementById("tab").textContent'),
+          (v) => /^front tab \d+$/.test(v),
+          30,
+        ).then((v) => String(v).replace(/ \d+$/, '')),
+        'front tab',
+      );
+      await panel.press('ArrowDown', 400);
+      check('the arrows move on the panel', await panel.focused(), 'mark');
+      await panel.press('Enter', 600);
+      check(
+        'and what the panel does, it does to the page',
+        await until(
+          () => page.evaluate('document.documentElement.getAttribute("data-fixture-panel")'),
+          (v) => v === 'marked',
+          30,
+        ),
+        'marked',
+      );
+      // The panel's view goes as the key is dealt with, so the press may never be answered.
+      await Promise.race([panel.press('Escape', 600).catch(() => undefined), sleep(1500)]);
+      await page.press('ArrowDown', 400);
+      check(
+        'Back shuts the panel, and the keys are the page’s again',
+        [await app.view((u) => u.endsWith('/panel.html'), 3).catch(() => null), (await page.focused()) !== null],
+        [null, true],
+      );
+      await page.press('ContextMenu', 500);
+      await reach('menu-extension-0');
+      await chrome.press('Enter', 600);
+      panel = await panelView();
+      await panel.press('ArrowDown', 300);
+      await panel.press('ArrowDown', 300);
+      check('the panel opens again', await panel.focused(), 'shut');
+      await Promise.race([panel.press('Enter', 800).catch(() => undefined), sleep(1500)]);
+      await page.press('ArrowDown', 400);
+      check(
+        'a panel that shuts itself leaves the page in front',
+        [
+          await app.view((u) => u.endsWith('/panel.html'), 3).catch(() => null),
+          await page.evaluate('document.visibilityState'),
+        ],
+        [null, 'visible'],
       );
       check(
         "a page that is not an extension's page in the store is not offered one",

@@ -154,6 +154,8 @@ describe("what an extension may use of the library's interfaces", () => {
     };
     expect(withoutPages(tab)).toEqual({ id: 3, active: true });
     expect(withoutPages([tab])).toEqual([{ id: 3, active: true }]);
+    // The one tab an extension's button was pressed for is left as it is.
+    expect(withoutPages([tab, { ...tab, id: 4 }], 3)).toEqual([tab, { id: 4, active: true }]);
     expect(withoutPages({ id: 1, focused: true, tabs: [tab] })).toEqual({
       id: 1,
       focused: true,

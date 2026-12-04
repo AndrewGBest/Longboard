@@ -245,7 +245,8 @@ export function createKeys(core: Core): Omit<KeysPart, 'frameField' | 'awayAt'> 
         core.tabAction('reopen', undefined);
         break;
       case 'closeTab':
-        if (core.isTab(core.partition)) core.tabAction('close', core.partition);
+        if (core.isPanel(core.partition)) core.closeExtensionPanel();
+        else if (core.isTab(core.partition)) core.tabAction('close', core.partition);
         break;
       case 'nextTab':
         step(1);

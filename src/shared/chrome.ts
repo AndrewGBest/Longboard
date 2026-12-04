@@ -65,6 +65,12 @@ export interface ChromeState {
     secure: boolean;
     /** True on a Chrome Web Store page about an extension that is not installed. */
     storeExtension: boolean;
+    /**
+     * The installed extensions' toolbar buttons for the tab in front (none in a private tab or an app
+     * of its own): the extension's name, and the few characters it shows on its button, if any.
+     * `open` marks the one whose panel is showing.
+     */
+    extensionButtons: Array<{ id: string; name: string; badge: string; open: boolean }>;
     /** The user names saved for this page's sign-in form, when it has one; and the name of a sign-in just typed that can be kept ("" when it had no name), or null. */
     logins: string[];
     keepPassword: string | null;
@@ -350,6 +356,8 @@ export type ChromeMessage =
   | { kind: 'lock'; op: 'set' | 'remove' | 'homeOnly' }
   /** An installed extension: open its own page, or remove it. */
   | { kind: 'extension'; op: 'open' | 'remove'; id: string }
+  /** An extension's toolbar button, chosen in the menu; `id` null shuts the panel that is open. */
+  | { kind: 'extensionButton'; id: string | null }
   /** Take a tile off Home. Removing an app does what `removeApp` in the menu does. */
   | { kind: 'removeRecent'; url: string }
   | { kind: 'removeApp'; id: string }

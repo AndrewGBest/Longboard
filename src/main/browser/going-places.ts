@@ -59,6 +59,14 @@ export interface GoingPlacesPart {
   /** Opens a page in a tab of the session everything shares: where extensions live. Not put on Home. */
   openInSharedTab: (url: string) => void;
   /**
+   * An extension's toolbar button, chosen in the menu for the tab in front:
+   * its panel opens in a strip beside the tab, which stays the tab in front
+   * for extensions; a button with no panel just tells its extension.
+   */
+  pressExtensionButton: (id: string) => void;
+  /** Shuts an extension's panel, if one is open, and puts the tab under it in front again. */
+  closeExtensionPanel: () => void;
+  /**
    * Where Back leads in the view's history, or -1 when it leads Home.
    * - Longboard's own notices are never gone back to.
    * - From a notice, the page it is about is passed over too: stepping onto
@@ -188,6 +196,7 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
   };
 
   const showHome = (): void => {
+    if (core.isPanel(core.partition)) usePartition(core.lastTab);
     core.covering = null;
     clearTimeout(core.coverTimer);
     if (core.edit) core.endEdit(false);
@@ -272,7 +281,14 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
         if (windowClosing || core.win.isDestroyed() || core.views.get(place) !== gone) return;
         core.views.delete(place);
         if (gone) core.win.contentView.removeChildView(gone);
-        if (place === core.partition) {
+        if (place === core.partition && core.isPanel(place)) {
+          // An extension's panel shut itself, as they do when their work is done: the tab under it is in front again.
+          core.pageView = core.views.get(core.lastTab) ?? core.makeView(core.lastTab);
+          core.page = core.pageView.webContents;
+          core.partition = core.lastTab;
+          pageShown = core.pageLoaded();
+          showPage();
+        } else if (place === core.partition) {
           console.error('[longboard] the page closed itself: Home is shown');
           releaseDisplay();
           core.pageView = core.makeView(place);
@@ -294,17 +310,23 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
   };
   const usePartition = (next: string): void => {
     if (next === core.partition) return;
+    // From an extension's panel to anywhere but the tab under it: by way of that tab, so that it is left as a tab is.
+    if (core.isPanel(core.partition) && next !== core.lastTab) usePartition(core.lastTab);
     core.setPointer(false);
     clearTimeout(core.retryTimer);
     if (core.pending?.what === 'permission') core.answerPrompt(false, false);
-    if (!core.page.isDestroyed()) {
+    // An extension's panel opens over the tab in front, which goes on as it was beneath it.
+    const over = core.isPanel(next) && core.isTab(core.partition);
+    if (!core.page.isDestroyed() && !over) {
       core.page.send('longboard:away');
       core.page.setAudioMuted(true);
       // A tab left behind stands still until it is in front again.
       if (core.isTab(core.partition)) core.freezeSoon(core.page);
     }
-    core.pageView.setVisible(false);
-    releaseDisplay();
+    if (!over) {
+      core.pageView.setVisible(false);
+      releaseDisplay();
+    }
     const leaving = core.partition;
     const left = core.pageView;
     core.pageView = core.views.get(next) ?? core.makeView(next);
@@ -404,7 +426,39 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
     }
     const i = backIndex();
     if (i >= 0) core.page.navigationHistory.goToIndex(i);
+    else if (core.isPanel(core.partition)) closeExtensionPanel();
     else showHome();
+  };
+
+  const closeExtensionPanel = (): void => {
+    if (!core.isPanel(core.partition)) return;
+    usePartition(core.lastTab);
+    showPage();
+  };
+  const pressExtensionButton = (id: string): void => {
+    // The tab the button is pressed for: the one in front, or the one under a panel already open.
+    const place = core.isPanel(core.partition) ? core.lastTab : core.partition;
+    const tab = core.views.get(place)?.webContents;
+    if (core.surface !== 'page' || !tab || !core.isTab(place) || core.isPrivate(place)) return;
+    const item = core.extensions.buttons(tab).find((b) => b.id === id);
+    if (!item) return;
+    const url = core.extensions.pressButton(id, tab);
+    if (core.edit) core.endEdit(false);
+    if (!url) {
+      // A button with no panel of its own: the extension has been told, and does what it does to the page.
+      closeExtensionPanel();
+      core.panel = null;
+      core.layout();
+      core.notify(`"${item.name}" was pressed`);
+      return;
+    }
+    usePartition(`panel:${id}`);
+    core.surface = 'page';
+    core.panel = null;
+    pageShown = true;
+    core.layout();
+    core.applyZoom();
+    void core.page.loadURL(url).catch(() => undefined);
   };
 
   core.eachPage((wc) =>
@@ -601,6 +655,8 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
     usePartition,
     open,
     openInSharedTab,
+    pressExtensionButton,
+    closeExtensionPanel,
     backIndex,
     goBack,
   };

@@ -18,7 +18,7 @@ import { type DownloadedExtension } from '../extensions';
 import { blockingOn } from '../../shared/adblock';
 import { parseHistory, type Visit } from '../../shared/history';
 import type { Core } from './core';
-import { isNotice } from './core';
+import { isNotice, PANEL_WIDTH } from './core';
 import type { Download } from './types';
 
 /** What this part adds to the browser for the other parts to use. */
@@ -153,10 +153,17 @@ export function createState(
   const pageLoaded = (): boolean => core.page.navigationHistory.getAllEntries().some((e) => !isNotice(e.url));
   const pageArea = (): { x: number; y: number; width: number; height: number } => {
     const [width = 0, height = 0] = core.win.getContentSize();
+    // An extension's panel is a strip down the right of the window, as Longboard's own menu is.
+    if (core.isPanel(core.partition)) {
+      const strip = Math.round(width * PANEL_WIDTH);
+      return { x: width - strip, y: 0, width: strip, height };
+    }
     return pageBounds({ width, height }, profileFor(core.page.getURL())?.profile.view?.safeMargin);
   };
   const autoZoom = (): number => {
     const { width, height } = pageArea();
+    // An extension's panel is drawn for a pop-up some 400 wide and at most 600 high: it is scaled so that fits the strip.
+    if (core.isPanel(core.partition)) return Math.max(0.5, Math.min(width / 400, height / 600));
     // A profile may say what size the site should be drawn at.
     const canvas = canvasOf(profileFor(core.page.getURL())?.profile ?? null);
     const usual = tvZoom(

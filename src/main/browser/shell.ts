@@ -69,6 +69,8 @@ export interface ShellPart {
   isPrivate: (place: string) => boolean;
   /** True for the place of any tab, as against an app's own session. */
   isTab: (place: string) => boolean;
+  /** True for the place of an extension's panel, shown beside the tab it was opened over. */
+  isPanel: (place: string) => boolean;
   /** Makes the website view for a place and sets it up. It starts hidden. */
   makeView: (place: string) => WebContentsView;
   /** True for the contents of any website view, in front or not. */
@@ -181,8 +183,16 @@ export function createShell(
   // stored is gone when it is closed.
   const isPrivate = (place: string): boolean => place.startsWith('private:');
   const isTab = (place: string): boolean => place === '' || place.startsWith('tab:') || isPrivate(place);
+  // An extension's panel ("panel:<its id>"): its toolbar pop-up, shown in a
+  // strip beside the tab it was opened over. It lives in the session
+  // everything shares, is not a tab, and is closed when it is left.
+  const isPanel = (place: string): boolean => place.startsWith('panel:');
   const makeView = (place: string): WebContentsView => {
-    const partition = isPrivate(place) ? `longboard-${place.replace(':', '-')}` : isTab(place) ? '' : place;
+    const partition = isPrivate(place)
+      ? `longboard-${place.replace(':', '-')}`
+      : isTab(place) || isPanel(place)
+        ? ''
+        : place;
     const view = new WebContentsView({
       webPreferences: {
         ...hardened,
@@ -238,6 +248,7 @@ export function createShell(
     eachSession,
     isPrivate,
     isTab,
+    isPanel,
     makeView,
     isPageView,
   };

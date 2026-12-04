@@ -164,13 +164,18 @@ export function ownPagesOnly(name: string): boolean {
   return /^(cookies|tabs|windows|webNavigation)\./.test(name);
 }
 
-/** What the tab and window interfaces say, with every page's address, title and icon taken out. */
-export function withoutPages(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withoutPages);
+/**
+ * What the tab and window interfaces say, with every page's address, title
+ * and icon taken out. `except` is the id of one tab left as it is: the tab
+ * an extension that asked for "activeTab" had its button pressed for.
+ */
+export function withoutPages(value: unknown, except?: number): unknown {
+  if (Array.isArray(value)) return value.map((v) => withoutPages(v, except));
   if (!value || typeof value !== 'object') return value;
   const out: Record<string, unknown> = { ...(value as Record<string, unknown>) };
+  if (Array.isArray(out['tabs'])) out['tabs'] = out['tabs'].map((v) => withoutPages(v, except));
+  if (except !== undefined && out['id'] === except && 'active' in out) return out;
   for (const key of ['url', 'pendingUrl', 'title', 'favIconUrl']) delete out[key];
-  if (Array.isArray(out['tabs'])) out['tabs'] = out['tabs'].map(withoutPages);
   return out;
 }
 

@@ -120,11 +120,13 @@ export function createLayout(core: Core): Omit<LayoutPart, 'covering' | 'coverTi
     if (core.panel !== 'reader') core.reading = null;
     if (core.panel !== 'pin') core.pinFor = null;
     core.shownPanel = core.panel;
-    core.extensions.selectTab(core.page);
+    // Under an extension's panel lies the tab it was opened over: still shown, and still the tab in front for extensions.
+    const under = core.isPanel(core.partition) ? (core.views.get(core.lastTab) ?? null) : null;
+    core.extensions.selectTab(under?.webContents ?? core.page);
     const [width = 0, height = 0] = core.win.getContentSize();
     for (const view of core.views.values()) {
       view.setBounds(view === core.pageView ? core.pageArea() : { x: 0, y: 0, width, height });
-      if (view !== core.pageView) view.setVisible(false);
+      if (view !== core.pageView) view.setVisible(view === under && core.surface === 'page');
     }
     // Home and the reader view fill the window; every other panel is a strip beside the website.
     const covered = core.surface === 'page' && !core.panel && core.covering !== null;

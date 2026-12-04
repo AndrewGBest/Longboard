@@ -338,6 +338,11 @@ export function createChromeMessages(core: Core): ChromeMessagesPart {
       case 'menu':
         if (MENU_ACTIONS.includes(msg.action)) core.menu(msg.action);
         break;
+      case 'extensionButton':
+        if (core.panel !== 'menu') break;
+        if (typeof msg.id === 'string') core.pressExtensionButton(msg.id);
+        else if (msg.id === null) core.closeExtensionPanel();
+        break;
       case 'fillLogin': {
         const at = core.surface === 'page' ? core.page.getURL() : '';
         const user = msg.user;

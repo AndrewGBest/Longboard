@@ -132,6 +132,21 @@ export function menuPanel(s: ChromeState): Node[] {
         ),
       );
   }
+  // The installed extensions' toolbar buttons: what a desk browser shows beside its address bar.
+  if (page && onPage)
+    page.extensionButtons.forEach((b, i) =>
+      items.push(
+        row(
+          `menu-extension-${i}`,
+          b.open ? `Close ${b.name}` : b.name,
+          () => tell({ kind: 'extensionButton', id: b.open ? null : b.id }),
+          {
+            icon: 'plug',
+            sub: b.open ? 'Its panel is open beside the page' : b.badge ? `Extension: ${b.badge}` : 'Extension',
+          },
+        ),
+      ),
+    );
   if (onPage) items.push(row('menu-home', 'Home', act('home'), { icon: 'home' }));
   else if (page) items.push(row('menu-resume', `Back to ${page.site}`, act('resume'), { icon: 'back' }));
   if (page && onPage) {

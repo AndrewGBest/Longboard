@@ -45,6 +45,22 @@ export interface DownloadedExtension extends InstalledExtension {
   path: string;
 }
 
+/** An extension's toolbar button, as the menu lists it. */
+export interface ExtensionButton {
+  id: string;
+  name: string;
+  /** What the extension calls its button; often its own name again. */
+  title: string;
+  badge: string;
+}
+/** What the library keeps about one toolbar button; `tabs` holds what an extension set for one tab only. */
+interface ActionDetails {
+  title?: unknown;
+  text?: unknown;
+  popup?: unknown;
+  tabs?: Record<number, { title?: unknown; text?: unknown; popup?: unknown } | undefined>;
+}
+
 /** What the extensions need from the shell. */
 export interface ExtensionHooks {
   /** An extension asks for a page to be opened. */
@@ -134,7 +150,9 @@ export class Extensions {
           if (!urls.every((u) => allowedUrl(event, u))) throw new Error('that address may not be opened');
         }
         const result = await original(event, ...args);
-        return seesPages(event.extension?.manifest) ? result : withoutPages(result);
+        return seesPages(event.extension?.manifest)
+          ? result
+          : withoutPages(result, this.pressedFor.get(event.extension?.id ?? ''));
       };
     }
     // Events tell every listening extension about pages and cookies: each is told only what it may know.
@@ -156,10 +174,17 @@ export class Extensions {
         const manifest: unknown = this.session.extensions.getExtension(id)?.manifest;
         const needs = permissionFor(name);
         if (needs && !mayUse(manifest, needs)) continue;
-        send(id, name, ...(seesPages(manifest) ? args : args.map(withoutPages)));
+        const pressed = this.pressedFor.get(id);
+        send(id, name, ...(seesPages(manifest) ? args : args.map((a) => withoutPages(a, pressed))));
       }
     };
   }
+  /**
+   * For an extension that asked for "activeTab": the tab its button was last
+   * pressed for. It is told that one tab's address and title, as the
+   * permission means, until the tab goes to another page.
+   */
+  private readonly pressedFor = new Map<string, number>();
   /** Set when the library's interfaces could not be guarded: then no extension is loaded. */
   private unguarded = false;
 
@@ -195,10 +220,105 @@ export class Extensions {
 
   /** Tells the extension interfaces about a page view, and which one is in front. */
   addTab(wc: Electron.WebContents): void {
-    if (wc.session === this.session) this.api.addTab(wc, this.hooks.window());
+    if (wc.session !== this.session) return;
+    this.api.addTab(wc, this.hooks.window());
+    const id = wc.id;
+    // What a press allowed an extension to know of this tab ends when the tab shows another page.
+    wc.on('did-start-navigation', (_e, _url, isInPlace, isMainFrame) => {
+      if (!isMainFrame || isInPlace) return;
+      for (const [extension, tab] of this.pressedFor) if (tab === id) this.pressedFor.delete(extension);
+    });
   }
   selectTab(wc: Electron.WebContents): void {
     if (wc.session === this.session && !wc.isDestroyed()) this.api.selectTab(wc);
+  }
+
+  /**
+   * The library's own table of toolbar buttons, and where it keeps the tabs.
+   * Both are reached into, as the handlers are in guard(); when a new version
+   * of the library keeps them elsewhere this is null and no button is offered.
+   */
+  private toolbar(): {
+    actionMap: Map<string, ActionDetails>;
+    getPopupUrl: (id: string, tabId: number) => string | undefined;
+    sendClicked: (id: string, tabId: number) => void;
+  } | null {
+    const lib = this.api as unknown as {
+      api?: { browserAction?: { actionMap?: unknown; getPopupUrl?: unknown } };
+      ctx?: { store?: { tabDetailsCache?: unknown }; router?: { sendEvent?: unknown } };
+    };
+    const action = lib.api?.browserAction;
+    const cache = lib.ctx?.store?.tabDetailsCache;
+    const router = lib.ctx?.router;
+    if (
+      !action ||
+      !(action.actionMap instanceof Map) ||
+      typeof action.getPopupUrl !== 'function' ||
+      !(cache instanceof Map) ||
+      typeof router?.sendEvent !== 'function'
+    )
+      return null;
+    const getPopupUrl = action.getPopupUrl as (id: string, tabId: number) => string | undefined;
+    return {
+      actionMap: action.actionMap as Map<string, ActionDetails>,
+      getPopupUrl: (id, tabId) => getPopupUrl.call(action, id, tabId),
+      // Through the router as guard() left it, so the extension is told only what it may know of the tab.
+      sendClicked: (id, tabId) =>
+        (router.sendEvent as (target: string, name: string, ...args: unknown[]) => void).call(
+          router,
+          id,
+          'browserAction.onClicked',
+          (cache as Map<number, unknown>).get(tabId),
+        ),
+    };
+  }
+
+  /**
+   * The toolbar buttons of the installed extensions, for the tab in front:
+   * what a desk browser shows beside its address bar. Longboard lists them
+   * in its menu. `badge` is the few characters an extension puts on its
+   * button (a count, "on").
+   */
+  buttons(tab: Electron.WebContents | null): ExtensionButton[] {
+    const toolbar = this.toolbar();
+    if (!toolbar || this.unguarded) return [];
+    const tabId = tab && !tab.isDestroyed() && tab.session === this.session ? tab.id : -1;
+    const out: ExtensionButton[] = [];
+    for (const e of this.list()) {
+      const action = toolbar.actionMap.get(e.id);
+      if (!action) continue;
+      const here = action.tabs?.[tabId];
+      const say = (v: unknown, most: number): string =>
+        typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, most) : '';
+      out.push({
+        id: e.id,
+        name: e.name,
+        title: say(here?.title ?? action.title, 80),
+        badge: say(here?.text ?? action.text, 6),
+      });
+    }
+    return out;
+  }
+
+  /**
+   * The person chose an extension's toolbar button with `tab` in front.
+   * Gives the address of the extension's panel to show; or, for a button
+   * with no panel, tells the extension it was pressed and gives null.
+   */
+  pressButton(id: string, tab: Electron.WebContents): string | null {
+    const toolbar = this.toolbar();
+    if (!toolbar || this.unguarded || !isExtensionId(id) || !toolbar.actionMap.has(id)) return null;
+    if (tab.isDestroyed() || tab.session !== this.session) return null;
+    if (mayUse(this.session.extensions.getExtension(id)?.manifest, 'activeTab')) this.pressedFor.set(id, tab.id);
+    const url = toolbar.getPopupUrl(id, tab.id);
+    if (url?.startsWith(`chrome-extension://${id}/`)) return url;
+    toolbar.sendClicked(id, tab.id);
+    return null;
+  }
+
+  /** Tells the extension interfaces a view is not a tab after all (an extension's panel is not one). */
+  removeTab(wc: Electron.WebContents): void {
+    if (wc.session === this.session) this.api.removeTab(wc);
   }
 
   /** Fetches an extension from the store and unpacks it, without switching it on. Throws when it cannot be had. */
