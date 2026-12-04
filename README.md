@@ -155,7 +155,7 @@ Compared with a mainstream browser, today:
   when asked; there is no other autofill. Speech is English only.
 - Extensions from the Chrome Web Store can be added, but not all work
   (`docs/EXTENSIONS.md` says which were tried). One that blocks by rule
-  lists blocks, but its rules that redirect requests are not acted on.
+  lists blocks; its rules that rewrite a request's headers are not acted on.
 - Ad blocking refuses requests that a public filter list names. It does not
   hide the gaps ads leave and does nothing about adverts inside a video.
 - USB, serial and screen capture are refused to every site.

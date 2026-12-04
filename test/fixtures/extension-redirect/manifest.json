@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Longboard fixture extension that redirects",
+  "version": "1.0.0",
+  "description": "A made-up extension for the tests: its rules send two made-up addresses elsewhere.",
+  "permissions": ["declarativeNetRequest"],
+  "host_permissions": ["<all_urls>"],
+  "declarative_net_request": { "rule_resources": [{ "id": "made-up", "enabled": true, "path": "rules.json" }] },
+  "web_accessible_resources": [{ "resources": ["stand-in.txt"], "matches": ["<all_urls>"] }]
+}

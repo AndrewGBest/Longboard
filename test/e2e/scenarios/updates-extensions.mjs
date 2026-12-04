@@ -116,6 +116,62 @@ export default async function run() {
   const fixtureExtensionId = [...createHash('sha256').update(fixtureKey).digest('hex').slice(0, 32)]
     .map((c) => String.fromCharCode(97 + parseInt(c, 16)))
     .join('');
+  // A second made-up extension, which asked for access to sites: its rules may send a request elsewhere.
+  const redirectKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({
+    type: 'spki',
+    format: 'der',
+  });
+  const redirectId = [...createHash('sha256').update(redirectKey).digest('hex').slice(0, 32)]
+    .map((c) => String.fromCharCode(97 + parseInt(c, 16)))
+    .join('');
+  await scenario(
+    'an extension whose rules send requests elsewhere',
+    {
+      url: `${site.origin}/home.html`,
+      seed: (data) => {
+        const to = join(data, 'Extensions', redirectId, '1.0.0_0');
+        mkdirSync(to, { recursive: true });
+        for (const f of ['rules.json', 'stand-in.txt'])
+          copyFileSync(join(root, 'test/fixtures/extension-redirect', f), join(to, f));
+        writeFileSync(
+          join(to, 'manifest.json'),
+          JSON.stringify({
+            ...JSON.parse(readFileSync(join(root, 'test/fixtures/extension-redirect/manifest.json'), 'utf8')),
+            key: redirectKey.toString('base64'),
+          }),
+        );
+      },
+    },
+    async (app) => {
+      const page = await app.page(site.origin);
+      await sleep(1500);
+      check(
+        'a request its rule sends to another path gets what is at that path',
+        await until(
+          () =>
+            page.evaluate(
+              `fetch('/sent-to-another-path').then((r) => r.status + ' ' + new URL(r.url).pathname, () => 'refused')`,
+            ),
+          (v) => v === '200 /home.html',
+          30,
+        ),
+        '200 /home.html',
+      );
+      check(
+        'a request its rule sends to a file of its own gets that file',
+        await page.evaluate(`fetch('/sent-to-a-stand-in').then((r) => r.text(), () => 'refused')`),
+        'a stand-in from the made-up extension\n',
+      );
+      check(
+        'and a request no rule names is left alone',
+        await page.evaluate(
+          `fetch('/home.html').then((r) => r.status + ' ' + new URL(r.url).pathname, () => 'refused')`,
+        ),
+        '200 /home.html',
+      );
+    },
+  );
+
   await scenario(
     'an extension',
     {
@@ -155,7 +211,7 @@ export default async function run() {
       const fetched = (path) =>
         page.evaluate(`fetch(${JSON.stringify(path)}).then((r) => 'answered ' + r.status, () => 'refused')`);
       check(
-        'a request an extension’s shipped rule blocks is refused; others are not, nor is one a rule would redirect',
+        'a shipped rule that blocks is acted on; one that redirects is not, for an extension with no access to sites',
         [
           await until(
             () => fetched('/refused-by-shipped-rule'),

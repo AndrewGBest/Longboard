@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  decide,
   pageAllowanceOf,
   readReport,
   readRules,
@@ -178,20 +179,118 @@ describe('rules', () => {
     expect(refusedBy(rules, ask('https://ads.example/a.js'), 2)).toBe(true);
   });
 
-  it('leaves out rules that change a request, and anything it cannot read', () => {
+  it('leaves out rules that rewrite headers, and anything it cannot read', () => {
     const read = readRules([
       { id: 1, action: { type: 'redirect', redirect: { url: 'https://x.example/' } }, condition: { urlFilter: 'a' } },
       { id: 2, action: { type: 'upgradeScheme' }, condition: {} },
       { id: 3, action: { type: 'modifyHeaders' }, condition: {} },
       { id: 4, action: { type: 'block' }, condition: { urlFilter: 'x'.repeat(3000) } },
+      { id: 5, action: { type: 'redirect', redirect: {} }, condition: { urlFilter: 'a' } },
       'nonsense',
       null,
       block({ urlFilter: 'kept' }),
     ]);
-    expect(read).toHaveLength(1);
+    expect(read).toHaveLength(3);
     expect(readRules('nonsense')).toEqual([]);
     // An expression this engine cannot read applies to nothing, and does not throw.
     expect(refusedBy([list(block({ regexFilter: '(?P<bad' }))], ask('https://a.example/x'), 0)).toBe(false);
+  });
+});
+
+describe('rules that send a request elsewhere', () => {
+  const ID = 'abcdefghijklmnopabcdefghijklmnop';
+  const redirect = (to: Record<string, unknown>, condition: Record<string, unknown>, priority = 1): unknown => ({
+    id: 3,
+    priority,
+    action: { type: 'redirect', redirect: to },
+    condition,
+  });
+  const go = (rules: RuleList[], url: string, more: Partial<RuleRequest> = {}, may = true): unknown =>
+    decide(rules, ask(url, more), 0, ID, may);
+
+  it('sends to an address, to a file of the extension, by an expression, or by changing parts', () => {
+    expect(
+      go([list(redirect({ url: 'https://b.example/x.js' }, { urlFilter: '/a.js' }))], 'https://a.example/a.js'),
+    ).toEqual({
+      redirect: 'https://b.example/x.js',
+    });
+    expect(
+      go([list(redirect({ extensionPath: '/noop.js' }, { urlFilter: '/a.js' }))], 'https://a.example/a.js'),
+    ).toEqual({
+      redirect: `chrome-extension://${ID}/noop.js`,
+    });
+    expect(
+      go(
+        [
+          list(
+            redirect(
+              { regexSubstitution: 'https://\\1.new.example/\\2' },
+              { regexFilter: '^https://([a-z]+)\\.old\\.example/(.*)$' },
+            ),
+          ),
+        ],
+        'https://eu.old.example/p/q?x=1',
+      ),
+    ).toEqual({ redirect: 'https://eu.new.example/p/q?x=1' });
+    expect(
+      go(
+        [
+          list(
+            redirect(
+              {
+                transform: {
+                  queryTransform: { removeParams: ['utm_source'], addOrReplaceParams: [{ key: 'v', value: '2' }] },
+                },
+              },
+              { urlFilter: 'utm_source=' },
+            ),
+          ),
+        ],
+        'https://a.example/p?utm_source=mail&id=7',
+      ),
+    ).toEqual({ redirect: 'https://a.example/p?id=7&v=2' });
+  });
+
+  it('never sends to a script, a file on this machine or outside the extension', () => {
+    for (const to of [
+      { url: 'javascript:alert(1)' },
+      { url: 'file:///etc/passwd' },
+      { extensionPath: '/../x' },
+      { extensionPath: 'x' },
+    ])
+      expect(go([list(redirect(to, { urlFilter: '/a.js' }))], 'https://a.example/a.js'), JSON.stringify(to)).toBeNull();
+    expect(
+      go([list(redirect({ transform: { scheme: 'file' } }, { urlFilter: '/a.js' }))], 'https://a.example/a.js'),
+    ).toBeNull();
+  });
+
+  it('is not acted on for an extension with no access to sites, and loses to a block of the same priority', () => {
+    const rule = redirect({ url: 'https://b.example/' }, { urlFilter: '/a.js' });
+    expect(go([list(rule)], 'https://a.example/a.js', {}, false)).toBeNull();
+    expect(go([list(rule, block({ urlFilter: '/a.js' }))], 'https://a.example/a.js')).toEqual({ refuse: true });
+    expect(go([list(rule, allow({ urlFilter: '/a.js' }))], 'https://a.example/a.js')).toBeNull();
+  });
+
+  it('asks over https when a rule says to, and only for a request over plain http', () => {
+    const up = [list({ id: 4, action: { type: 'upgradeScheme' }, condition: { urlFilter: '||a.example^' } })];
+    expect(go(up, 'http://a.example/a.js')).toEqual({ redirect: 'https://a.example/a.js' });
+    expect(go(up, 'https://a.example/a.js')).toBeNull();
+  });
+
+  it('may send the page itself elsewhere, though it never refuses it', () => {
+    const rules = [
+      list(
+        redirect(
+          { transform: { queryTransform: { removeParams: ['fbclid'] } } },
+          { urlFilter: 'fbclid=', resourceTypes: ['main_frame'] },
+        ),
+        block({ urlFilter: '||blocked.example^', resourceTypes: ['main_frame'] }),
+      ),
+    ];
+    expect(go(rules, 'https://a.example/?fbclid=1', { type: 'main_frame' })).toEqual({
+      redirect: 'https://a.example/',
+    });
+    expect(go(rules, 'https://blocked.example/', { type: 'main_frame' })).toBeNull();
   });
 });
 

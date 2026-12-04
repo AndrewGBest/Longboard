@@ -58,7 +58,10 @@ The reasoning for each is in `docs/LEGAL-GUARDRAILS.md`.
    ships a default that turns blocking on for a verified site. It works by
    refusing requests on public filter lists: never in-stream ad skipping,
    never anti-detection. The starting-state decision is a tested pure
-   function.
+   function. This is about Longboard's own blocking. An extension the
+   person added is theirs: its own rules are acted on, including rules
+   that send a request elsewhere (Andrew, 2026-12-03: "An extension you
+   added yourself should be allowed to").
 6. **No trademarks in the name, app ID, icon or artwork.** Plain-text
    descriptions of compatibility are fine, with the non-affiliation notice.
    Site icons shown in the UI come from the site at run time, never the repo.

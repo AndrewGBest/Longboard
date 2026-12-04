@@ -70,7 +70,7 @@ describe('what an extension is said to be able to do', () => {
   it('says when an extension is built on something this browser does not act on', () => {
     expect(extensionFacts({ permissions: ['storage'] }).cannot).toEqual([]);
     expect(extensionFacts({ permissions: ['declarativeNetRequest'] }).cannot[0]).toContain(
-      'Rules that block a request are acted on',
+      'Rules that block a request or send it elsewhere are acted on',
     );
     expect(extensionFacts({ declarative_net_request: { rule_resources: [] } }).cannot).toHaveLength(1);
     expect(extensionFacts(null).cannot).toEqual([]);

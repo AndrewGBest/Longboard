@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.36, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.37, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -85,10 +85,12 @@ each choice; docs/EXTENSIONS.md has the table.
 - An extension that changes its rules often (the report is the whole set
   each time; up to 35,000 added rules).
 
-**For Andrew to decide:** whether an extension the person added may have
-its redirect rules acted on. Hard rule 5 says Longboard's blocking only
-refuses requests and is "never anti-detection"; blockers' redirect rules
-mostly serve stand-in scripts so a site does not notice. Left unacted on.
+**Decided by Andrew the same night, and built:** an extension the person
+added may have its redirect rules acted on ("An extension you added
+yourself should be allowed to"). Rule 5 says so now. Tested with a second
+made-up extension (a request sent to another path, and one sent to a file
+of the extension's own) and 20 unit tests. Rules that rewrite headers are
+still not acted on.
 
 **Correction:** "updates are checked by name only" in the list given to
 Andrew was out of date; they have gone through the signature check since

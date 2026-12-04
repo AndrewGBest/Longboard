@@ -314,9 +314,9 @@ the tab, and removes one on a second press.
 **What works and what does not** is in `docs/EXTENSIONS.md`, from a survey
 that adds real extensions and looks. In short: extensions do not run in
 private tabs or in apps that keep their own sign-ins; an extension that
-blocks by rules blocks here, but its rules that redirect a request or
-rewrite its headers are not acted on, and the question says so before it is
-added; an extension may not open a page by itself while Longboard is
+blocks by rules blocks here, and its rules that send a request elsewhere
+are acted on too, but rules that rewrite a request's headers are not, and
+the question says so before it is added; an extension may not open a page by itself while Longboard is
 starting.
 
 What comes from the store is checked against the extension's own signature

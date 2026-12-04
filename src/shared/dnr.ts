@@ -3,12 +3,13 @@
 // and never acts on them (measured 2026-11-19), so Longboard reads them
 // itself and refuses what they say to block.
 //
-// Only refusing is done. A rule can say four things that matter here:
-// "block", "allow", "allowAllRequests" (allow everything a page asks for),
-// and things that change a request (redirect it, upgrade it to https,
-// rewrite its headers). The last kind is never acted on: Longboard's one
-// request handler can say "refuse" and nothing else (main/adblock.ts, Hard
-// rule 5). The page the person asked for is never refused either.
+// A rule can say "block", "allow", "allowAllRequests" (allow everything a
+// page asks for), "redirect" (send the request somewhere else) or
+// "upgradeScheme" (ask over https instead). All of those are acted on
+// (redirects since Andrew's word of 2026-12-03: an extension the person
+// added may do that). A rule that rewrites a request's headers is not. The
+// page the person asked for is never refused, though a rule may send it
+// elsewhere.
 //
 // This file is pure: reading rules, and deciding about one request.
 
@@ -42,8 +43,19 @@ export interface RuleRequest {
   tabId: number;
 }
 
-type Action = 'block' | 'allow' | 'allowAllRequests';
-const RANK: Record<Action, number> = { allow: 3, allowAllRequests: 2, block: 1 };
+type Action = 'block' | 'allow' | 'allowAllRequests' | 'upgradeScheme' | 'redirect';
+// Which wins between rules of the same priority: Chrome's order.
+const RANK: Record<Action, number> = { allow: 5, allowAllRequests: 4, block: 3, upgradeScheme: 2, redirect: 1 };
+
+/** Where a redirect rule sends a request: one of these, as the rule wrote it. */
+export interface RedirectTo {
+  url?: string;
+  /** A file of the extension's own, as a path from its folder. */
+  extensionPath?: string;
+  /** With an expression for the address: the new address, with \\1 to \\9 standing for what its brackets caught. */
+  regexSubstitution?: string;
+  transform?: Record<string, unknown>;
+}
 
 /** A rule that was understood and is acted on. */
 export interface Rule {
@@ -61,6 +73,8 @@ export interface Rule {
   party: 'firstParty' | 'thirdParty' | null;
   tabs: ReadonlySet<number> | null;
   notTabs: ReadonlySet<number> | null;
+  /** For a redirect rule, where to. */
+  redirect?: RedirectTo;
   /** The address pattern as written, made into an expression the first time it is needed. */
   filter: { text: string; regex: boolean; caseSensitive: boolean } | null;
   compiled?: RegExp | null;
@@ -90,7 +104,16 @@ export function readRules(raw: unknown): Rule[] {
     if (!item || typeof item !== 'object') continue;
     const r = item as { priority?: unknown; action?: { type?: unknown }; condition?: Record<string, unknown> };
     const action = r.action?.type;
-    if (action !== 'block' && action !== 'allow' && action !== 'allowAllRequests') continue;
+    if (
+      action !== 'block' &&
+      action !== 'allow' &&
+      action !== 'allowAllRequests' &&
+      action !== 'upgradeScheme' &&
+      action !== 'redirect'
+    )
+      continue;
+    const redirect = action === 'redirect' ? readRedirect((r.action as { redirect?: unknown }).redirect) : undefined;
+    if (action === 'redirect' && !redirect) continue;
     const c = r.condition && typeof r.condition === 'object' ? r.condition : {};
     const text =
       typeof c['regexFilter'] === 'string'
@@ -121,6 +144,7 @@ export function readRules(raw: unknown): Rule[] {
       party,
       tabs: numbers(c['tabIds']),
       notTabs: numbers(c['excludedTabIds']),
+      ...(redirect ? { redirect } : {}),
       filter: text
         ? {
             text,
@@ -131,6 +155,18 @@ export function readRules(raw: unknown): Rule[] {
     });
   }
   return out;
+}
+
+function readRedirect(raw: unknown): RedirectTo | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const short = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 4000;
+  if (short(r['url'])) return { url: r['url'] };
+  if (short(r['extensionPath'])) return { extensionPath: r['extensionPath'] };
+  if (short(r['regexSubstitution'])) return { regexSubstitution: r['regexSubstitution'] };
+  if (r['transform'] && typeof r['transform'] === 'object')
+    return { transform: r['transform'] as Record<string, unknown> };
+  return undefined;
 }
 
 /** An address pattern in the rules' own short form (`||host^`, `|start`, `end|`, `*`) as an expression. */
@@ -223,6 +259,7 @@ export function wordOfFilter(filter: Rule['filter']): string | null {
 export interface RuleVerdict {
   action: Action;
   priority: number;
+  rule: Rule;
 }
 
 /** A set of rules, filed so that one request is asked about as few of them as can be. */
@@ -268,7 +305,7 @@ export class RuleList {
           (rule.priority < best.priority || (rule.priority === best.priority && RANK[rule.action] <= RANK[best.action]))
         )
           continue;
-        if (applies(rule, request, host, from)) best = { action: rule.action, priority: rule.priority };
+        if (applies(rule, request, host, from)) best = { action: rule.action, priority: rule.priority, rule };
       }
     };
     // Rules filed under the host, and under every name above it.
@@ -290,6 +327,8 @@ export class RuleList {
 }
 
 function applies(rule: Rule, request: RuleRequest, host: string, from: string): boolean {
+  // Only a request over plain http can be asked for over https instead.
+  if (rule.action === 'upgradeScheme' && !/^(http|ws):/i.test(request.url)) return false;
   // With no kinds named, a rule is for everything but the page itself.
   if (rule.types ? !rule.types.has(request.type) : request.type === 'main_frame' && rule.action !== 'allowAllRequests')
     return false;
@@ -321,15 +360,25 @@ function applies(rule: Rule, request: RuleRequest, host: string, from: string): 
 
 const ALLOW_ALL: ReadonlySet<Action> = new Set<Action>(['allowAllRequests']);
 
+/** What an extension's rules say to do with a request: refuse it, send it to another address, or nothing. */
+export type RuleDecision = { refuse: true } | { redirect: string } | null;
+
 /**
- * Everything one extension has in force: the lists shipped in it that are
- * switched on, and the rules it added while running. `pageAllowance` is the
- * priority of an "allow everything this page asks for" rule that matched the
- * page the request is for, or 0.
+ * Decides about one request for one extension. `lists` is everything it has
+ * in force: the lists shipped in it that are switched on, and the rules it
+ * added while running. `pageAllowance` is the priority of an "allow
+ * everything this page asks for" rule that matched the page the request is
+ * for, or 0. `extensionId` is for a redirect to one of its own files;
+ * `mayRedirect` is false for an extension that did not ask for access to
+ * sites, whose redirect rules are then not acted on (as in Chrome).
  */
-export function refusedBy(lists: readonly RuleList[], request: RuleRequest, pageAllowance: number): boolean {
-  // The page the person asked for is never refused.
-  if (request.type === 'main_frame') return false;
+export function decide(
+  lists: readonly RuleList[],
+  request: RuleRequest,
+  pageAllowance: number,
+  extensionId: string,
+  mayRedirect: boolean,
+): RuleDecision {
   let best: RuleVerdict | null = null;
   for (const list of lists) {
     const v = list.verdict(request);
@@ -339,7 +388,82 @@ export function refusedBy(lists: readonly RuleList[], request: RuleRequest, page
     )
       best = v;
   }
-  return !!best && best.action === 'block' && pageAllowance < best.priority;
+  if (!best || pageAllowance >= best.priority) return null;
+  if (best.action === 'block') return request.type === 'main_frame' ? null : { refuse: true };
+  if (best.action === 'upgradeScheme') return { redirect: request.url.replace(/^(http|ws):/i, '$1s:') };
+  if (best.action !== 'redirect' || !mayRedirect) return null;
+  const to = redirectTarget(best.rule, request.url, extensionId);
+  return to && to !== request.url ? { redirect: to } : null;
+}
+
+/** True when an extension's rules say to refuse this request. The page the person asked for is never refused. */
+export function refusedBy(lists: readonly RuleList[], request: RuleRequest, pageAllowance: number): boolean {
+  const decision = decide(lists, request, pageAllowance, '', false);
+  return !!decision && 'refuse' in decision;
+}
+
+/**
+ * Where a redirect rule sends an address, or null when it names nowhere
+ * usable. The result is always http, https, ws, wss, or a file of the
+ * extension's own: never a script or a file on this machine.
+ */
+export function redirectTarget(rule: Rule, url: string, extensionId: string): string | null {
+  const to = rule.redirect;
+  if (!to) return null;
+  const usable = (address: string): string | null => {
+    try {
+      return /^(https?|wss?):$/.test(new URL(address).protocol) ? new URL(address).href : null;
+    } catch {
+      return null;
+    }
+  };
+  if (to.url) return usable(to.url);
+  if (to.extensionPath)
+    return /^[a-p]{32}$/.test(extensionId) && to.extensionPath.startsWith('/') && !to.extensionPath.includes('..')
+      ? `chrome-extension://${extensionId}${to.extensionPath}`
+      : null;
+  if (to.regexSubstitution) {
+    if (!rule.filter?.regex) return null;
+    try {
+      const found = new RegExp(rule.filter.text, rule.filter.caseSensitive ? '' : 'i').exec(url);
+      if (!found) return null;
+      return usable(to.regexSubstitution.replace(/\\([0-9])/g, (_all, n: string) => found[Number(n)] ?? ''));
+    } catch {
+      return null;
+    }
+  }
+  if (to.transform) {
+    try {
+      const next = new URL(url);
+      const t = to.transform;
+      const text = (key: string): string | null => (typeof t[key] === 'string' ? t[key] : null);
+      const scheme = text('scheme');
+      if (scheme) next.protocol = `${scheme}:`;
+      const host = text('host');
+      if (host) next.hostname = host;
+      if (text('port') !== null) next.port = text('port') ?? '';
+      if (text('path') !== null) next.pathname = text('path') ?? '';
+      if (text('query') !== null) next.search = text('query') ?? '';
+      if (text('fragment') !== null) next.hash = text('fragment') ?? '';
+      if (text('username') !== null) next.username = text('username') ?? '';
+      if (text('password') !== null) next.password = text('password') ?? '';
+      const q = t['queryTransform'] as { removeParams?: unknown; addOrReplaceParams?: unknown } | undefined;
+      if (q && typeof q === 'object') {
+        if (Array.isArray(q.removeParams))
+          for (const name of q.removeParams) if (typeof name === 'string') next.searchParams.delete(name);
+        if (Array.isArray(q.addOrReplaceParams))
+          for (const p of q.addOrReplaceParams as Array<Record<string, unknown>>) {
+            if (!p || typeof p['key'] !== 'string' || typeof p['value'] !== 'string') continue;
+            if (p['replaceOnly'] === true && !next.searchParams.has(p['key'])) continue;
+            next.searchParams.set(p['key'], p['value']);
+          }
+      }
+      return usable(next.href);
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 /** The priority of the strongest "allow everything this page asks for" rule that matches a page, or 0. */

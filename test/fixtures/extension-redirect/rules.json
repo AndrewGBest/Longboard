@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "redirect", "redirect": { "transform": { "path": "/home.html" } } },
+    "condition": { "urlFilter": "/sent-to-another-path", "resourceTypes": ["xmlhttprequest"] }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "redirect", "redirect": { "extensionPath": "/stand-in.txt" } },
+    "condition": { "urlFilter": "/sent-to-a-stand-in", "resourceTypes": ["xmlhttprequest"] }
+  }
+]

@@ -42,7 +42,9 @@ What remains forbidden, by the rules that are left:
   and recorded cases rule 3 now allows; never another maker's device, and
   never to get past DRM, a paywall or a region limit (rule 3).
 - Skipping or hiding advertising inside a video stream, and defeating a
-  site's detection of ad blocking (rule 5).
+  site's detection of ad blocking (rule 5). This is about what Longboard
+  does itself. What an extension the person added does by its own rules is
+  that extension's doing (Andrew, 2026-12-03).
 
 What no rule forbids any longer (confirmed by Andrew, 2026-11-19: "Now that
 rule 4 is gone they aren't forbidden"): region or VPN workarounds, and

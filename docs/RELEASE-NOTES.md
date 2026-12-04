@@ -3,6 +3,32 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.37:
+
+- **Extensions are easier to use.** On a website, the menu now has a row
+  for each extension you have added. Choosing it opens the extension's
+  panel in a strip beside the page, and what the panel does, it does to
+  that page. Back closes it. Before, a panel opened as a page of its own
+  and its "this site" switches acted on nothing.
+- **Extensions that block by rule lists now block.** uBlock Origin Lite
+  and others like it used to start and block nothing. Longboard now acts
+  on their rules that block a request or send it elsewhere. Rules that
+  rewrite a request's headers are still not acted on.
+- **More extensions start.** One that stopped as it started now runs, and
+  extensions no longer open their welcome page in front of your page each
+  time Longboard starts. `docs/EXTENSIONS.md` lists the twelve that were
+  tried and what was seen; none was tried signed in.
+- **Extensions' own menu entries and notices.** What an extension adds to
+  the right-click menu for a page is under "From extensions" on the menu's
+  "This page". A notice an extension puts up is shown on screen.
+- **The highlight keeps out from under pop-ups and banners.** Something
+  lying wholly under a pop-up can no longer be highlighted, and a pop-up's
+  own buttons are reached like the rest of the page. A card under a bar
+  at the edge of the screen is scrolled into the open, not skipped.
+- **Disney+:** the arrows at the ends of each row no longer take the
+  highlight; they are pressed for you when Left or Right runs out. This
+  comes as a profile, and reaches 0.3.36 too.
+
 New in 0.3.36:
 
 - **Back works in pointer mode.** It used to put the pointer away; now

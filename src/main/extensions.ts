@@ -23,6 +23,7 @@ import {
   mayUse,
   ownPagesOnly,
   permissionFor,
+  reachesSites,
   seesPages,
   updatesFromAnswer,
   widerAbilities,
@@ -30,10 +31,10 @@ import {
   type ExtensionFacts,
 } from '../shared/extensions';
 import {
+  decide,
   pageAllowanceOf,
   readReport,
   readRules,
-  refusedBy,
   RuleList,
   shippedLists,
   type RuleRequest,
@@ -110,6 +111,8 @@ interface RuleBook {
   session: RuleList;
   /** Those of the above that are in force, worked out when something changes. */
   inForce: RuleList[];
+  /** Whether its redirect rules are acted on: only when it asked for access to sites. */
+  mayRedirect: boolean;
 }
 const NO_RULES = new RuleList([]);
 
@@ -328,6 +331,7 @@ export class Extensions {
       dynamic: NO_RULES,
       session: NO_RULES,
       inForce: [],
+      mayRedirect: reachesSites(manifest),
     };
     this.books.set(extension.id, book);
     const kept = this.keptRules()[extension.id];
@@ -385,11 +389,20 @@ export class Extensions {
   }
 
   /**
-   * True when an installed extension's rules say to refuse this request. The
-   * page the person asked for is never refused; it is only looked at for
-   * rules that allow everything it will ask for.
+   * What the installed extensions' rules say to do with a request: true to
+   * refuse it, an address to send it to instead, or false for neither. The
+   * page the person asked for is never refused, and is sent elsewhere only
+   * to an address the person could open themselves. A request a rule has
+   * already sent elsewhere is not sent on again (`id` tells them apart).
    */
-  refuses(url: string, kind: RequestKind, tab: Electron.WebContents, method: string, from: string | null): boolean {
+  refuses(
+    url: string,
+    kind: RequestKind,
+    tab: Electron.WebContents,
+    method: string,
+    from: string | null,
+    id: number,
+  ): boolean | { redirect: string } {
     if (this.books.size === 0 || tab.session !== this.session) return false;
     const request: RuleRequest = {
       url,
@@ -400,18 +413,30 @@ export class Extensions {
     };
     if (kind === 'mainFrame') {
       const allowed = new Map<string, number>();
-      for (const [id, book] of this.books) {
+      for (const [extension, book] of this.books) {
         const priority = book.inForce.length ? pageAllowanceOf(book.inForce, request) : 0;
-        if (priority) allowed.set(id, priority);
+        if (priority) allowed.set(extension, priority);
       }
       this.allowances.set(tab, allowed);
-      return false;
     }
     const allowed = this.allowances.get(tab);
-    for (const [id, book] of this.books)
-      if (book.inForce.length && refusedBy(book.inForce, request, allowed?.get(id) ?? 0)) return true;
-    return false;
+    let redirect: string | null = null;
+    for (const [extension, book] of this.books) {
+      if (!book.inForce.length) continue;
+      const decision = decide(book.inForce, request, allowed?.get(extension) ?? 0, extension, book.mayRedirect);
+      if (!decision) continue;
+      // Refusing wins over sending elsewhere, whichever extension says it.
+      if ('refuse' in decision) return true;
+      if (kind === 'mainFrame' && !this.hooks.allowed(decision.redirect)) continue;
+      redirect ??= decision.redirect;
+    }
+    if (!redirect || this.redirected.has(id)) return false;
+    this.redirected.add(id);
+    if (this.redirected.size > 2000) this.redirected.delete(this.redirected.values().next().value ?? id);
+    return { redirect };
   }
+  /** Requests a rule has sent elsewhere once already, by the engine's number for them. */
+  private readonly redirected = new Set<number>();
   /** How many rules each extension has in force, for the tests and for saying so. */
   rulesInForce(id: string): number {
     return (this.books.get(id)?.inForce ?? []).reduce((n, l) => n + l.size, 0);

@@ -183,7 +183,10 @@ export class FilterStore {
 /**
  * Puts the filter on a session. `refuse` is asked about every web request
  * and answers true to refuse it. This is the one place a request handler is
- * installed, and "cancel" is the only thing it can say.
+ * installed. For Longboard's own blocking "refuse" is the only thing it can
+ * say. An extension the person added may also have a request sent to
+ * another address by its own rules (Andrew, 2026-12-03; shared/dnr.ts):
+ * then `refuse` answers with that address.
  */
 export function filterSession(
   ses: Electron.Session,
@@ -191,26 +194,28 @@ export function filterSession(
     url: string,
     kind: RequestKind,
     contents: Electron.WebContents | undefined,
-    from: { topDocument: boolean; referrer: string; method: string; document: string | null },
-  ) => boolean,
+    from: { topDocument: boolean; referrer: string; method: string; document: string | null; id: number },
+  ) => boolean | { redirect: string },
 ): void {
   ses.webRequest.onBeforeRequest(
     { urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] },
     (details, callback) => {
-      let cancel: boolean;
+      let answer: boolean | { redirect: string };
       try {
         const frame = details.frame;
-        cancel = refuse(details.url, details.resourceType, details.webContents, {
+        answer = refuse(details.url, details.resourceType, details.webContents, {
           topDocument: !!frame && frame.parent === null,
           referrer: details.referrer,
           method: details.method,
           // The document that asked: what an extension's rules call the initiator.
           document: frame ? frame.url : null,
+          id: details.id,
         });
       } catch {
-        cancel = false;
+        answer = false;
       }
-      callback({ cancel });
+      if (typeof answer === 'object') callback({ redirectURL: answer.redirect });
+      else callback({ cancel: answer });
     },
   );
 }

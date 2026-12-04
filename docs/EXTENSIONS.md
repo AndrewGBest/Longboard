@@ -33,7 +33,7 @@ All twelve were fetched, passed the signature check and were added.
 |---|---|---|---|---|
 | Bitwarden (2026.11.0) | runs | opens: its start screen, "Create account" and "Log in" | `sidePanel` | Signing in and filling were not tried (they need an account) |
 | Dark Reader (4.9.135) | runs | opens, with its switches for the site in front | `fontSettings` | Worked on 2026-11-19 too |
-| uBlock Origin Lite (2026.1127.1828) | runs | opens, shows the site and its filtering mode | `userScripts` | **Blocks:** with Longboard's own blocking off, three ad and tracker addresses were refused and two ordinary ones answered. Rules that redirect are not acted on |
+| uBlock Origin Lite (2026.1127.1828) | runs | opens, shows the site and its filtering mode | `userScripts` | **Blocks:** with Longboard's own blocking off, three ad and tracker addresses were refused and two ordinary ones answered. Its redirect rules were not measured |
 | SponsorBlock (6.1.6) | runs (did not before this day's fix) | opens | - | Not tried on a video |
 | Return YouTube Dislike (4.1.7) | runs | opens | `identity` | Not tried on a video |
 | 1Password (8.12.48.25) | runs | none until it is set up: its button does nothing, with an error in its own code | `devtools` | Opens its welcome page when added. Setting up needs its desktop program or an account; not tried |
@@ -49,8 +49,9 @@ extensions ask for only as a fallback.
 
 ## Known limits
 
-- An extension's rules that redirect a request, upgrade it to https or
-  rewrite its headers are not acted on (DECISIONS.md, 2026-12-03).
+- An extension's rules that rewrite a request's headers are not acted on.
+  Rules that block, allow, redirect or upgrade to https are (redirects
+  only for an extension that asked for access to sites, as in Chrome).
 - `userScripts`, `sidePanel`, `identity`, `devtools`, `fontSettings` and
   `browsingData` are not there. An extension that cannot do without one of
   them does not work.

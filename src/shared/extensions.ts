@@ -103,7 +103,7 @@ export function extensionFacts(manifest: unknown): ExtensionFacts {
   // Since 2026-12-03 Longboard acts on those that block or allow (shared/dnr.ts); the rest stay unacted on.
   if (has('declarativeNetRequest', 'declarativeNetRequestWithHostAccess') || m['declarative_net_request'])
     cannot.push(
-      'It works by handing the browser a list of rules. Rules that block a request are acted on here; rules that send a request elsewhere or change what it says are not',
+      'It works by handing the browser a list of rules. Rules that block a request or send it elsewhere are acted on here; rules that change what a request says are not',
     );
   return {
     popup: ownPage(action?.['default_popup']),
@@ -155,6 +155,11 @@ export function permissionFor(name: string): string | null {
 /** True when an extension's manifest asks for `permission`. */
 export function mayUse(manifest: unknown, permission: string): boolean {
   return asked(manifest).permissions.has(permission);
+}
+
+/** True when an extension asked for access to sites: only such a one may have its redirect rules acted on. */
+export function reachesSites(manifest: unknown): boolean {
+  return asked(manifest).hosts;
 }
 
 /** True when an extension may be told which pages are open: it asked for "tabs" or for access to sites. */
