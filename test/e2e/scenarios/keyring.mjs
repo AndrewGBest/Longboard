@@ -260,8 +260,75 @@ async function oneKeyring(kind) {
   });
 }
 
+/**
+ * KDE Wallet holding the secrets of a session that does not call itself KDE:
+ * the engine then reaches it as the desktop's secret service, and Longboard
+ * has to notice whose that is (seen on 0.3.38: it did not, and the wallet's
+ * own window came up).
+ */
+async function walletUnderAnotherName() {
+  const name = keyringOnThisMachine('kwallet');
+  if (!name) return;
+  let services = null;
+  let data = null;
+  const options = () => ({ keyring: true, config: { keyring: true }, env: services.env, keep: data });
+  await scenario(
+    `keyring (${name}, in a session with another desktop's name): asked for on Longboard's own screen all the same`,
+    {
+      prepare: async () => {
+        services = await startKeyring('kwallet', { desktop: 'gamescope' });
+        data = mkdtempSync(join(tmpdir(), 'longboard-e2e-'));
+        return options();
+      },
+    },
+    async (first) => {
+      let app = first;
+      try {
+        let ask = await app.view((u) => u === ASK);
+        check(
+          'with no wallet yet, Longboard says so on a screen of its own',
+          ask ? await heading(ask) : null,
+          'This desktop has no keyring yet',
+        );
+        await until(
+          () => ask.focused(),
+          (id) => id === 'keyring-password',
+        );
+        await pickAbc(ask);
+        await pressKeyboardEnter(ask);
+        check(
+          'a password picked on the keyboard makes the wallet, and the browser opens',
+          [!!(await app.chrome()), services.exists(), services.isOpen()],
+          [true, true, true],
+        );
+        await app.close();
+        await services.lock();
+        app = await launch(options());
+        ask = await app.view((u) => u === ASK);
+        check('locked, it is asked for by name', ask ? await heading(ask) : null, `${name} is locked`);
+        await until(
+          () => ask.focused(),
+          (id) => id === 'keyring-password',
+        );
+        await pickAbc(ask);
+        await pressKeyboardEnter(ask);
+        check(
+          'the same password opens it, and the browser opens',
+          [!!(await app.chrome()), services.isOpen()],
+          [true, true],
+        );
+      } finally {
+        if (app !== first) await app.close();
+        await services.stop();
+        rmSync(data, { recursive: true, force: true });
+      }
+    },
+  );
+}
+
 /** Runs this file's scenarios, one after another. */
 export default async function run() {
   await oneKeyring('gnome');
   await oneKeyring('kwallet');
+  await walletUnderAnotherName();
 }

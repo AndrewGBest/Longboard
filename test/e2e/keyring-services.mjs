@@ -42,10 +42,13 @@ export function keyringOnThisMachine(kind) {
 /**
  * Starts a bus and the keyring on it. Returns the environment the app is
  * started with, and ways to ask the keyring about itself, lock it, and stop
- * everything.
+ * everything. `desktop` gives the session another desktop's name than the
+ * keyring's own, as a game console's session on a KDE machine has.
  */
-export async function startKeyring(kind) {
-  const k = KINDS[kind];
+export async function startKeyring(kind, { desktop } = {}) {
+  const k = { ...KINDS[kind], ...(desktop ? { desktop } : {}) };
+  // KDE Wallet under another desktop's name: the session does not say it is KDE.
+  const kde = kind === 'kwallet' && !desktop;
   // Sockets need short paths (about a hundred characters at most).
   const base = tmpdir().length < 40 ? tmpdir() : '/tmp';
   const dir = mkdtempSync(join(base, 'lbk-'));
@@ -72,7 +75,7 @@ export async function startKeyring(kind) {
     XDG_CURRENT_DESKTOP: k.desktop,
     XDG_SESSION_DESKTOP: k.desktop,
     DESKTOP_SESSION: k.desktop.toLowerCase(),
-    KDE_FULL_SESSION: kind === 'kwallet' ? 'true' : '',
+    KDE_FULL_SESSION: kde ? 'true' : '',
     KDE_SESSION_VERSION: '',
     GNOME_KEYRING_CONTROL: '',
     WAYLAND_DISPLAY: '',
@@ -99,7 +102,7 @@ export async function startKeyring(kind) {
     ).stdout ?? '';
   const [program, args] = k.programs.find(([p]) => has(p));
   const version = program.endsWith('5') ? '5' : '6';
-  if (kind === 'kwallet') {
+  if (kde) {
     env.KDE_SESSION_VERSION = version;
     childEnv.KDE_SESSION_VERSION = version;
   }

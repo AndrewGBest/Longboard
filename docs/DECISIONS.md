@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-04: the Flatpak may talk to the desktop's keyring](#2026-12-04-the-flatpak-may-talk-to-the-desktops-keyring)
 - [2026-12-04: Longboard asks for the keyring's password on its own screen](#2026-12-04-longboard-asks-for-the-keyrings-password-on-its-own-screen)
 - [2026-12-04: the keyring is asked before the window opens](#2026-12-04-the-keyring-is-asked-before-the-window-opens)
 - [2026-12-03: extensions gone over again: a panel beside the page, rules that block are acted on](#2026-12-03-extensions-gone-over-again-a-panel-beside-the-page-rules-that-block-are-acted-on)
@@ -91,6 +92,77 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-04: the Flatpak may talk to the desktop's keyring
+
+**What happened.** Andrew, on 0.3.38, on Fedora Kinoite: KDE Wallet's own
+window still came up, with nothing a remote could type into. Reproduced on
+the VM with the released 0.3.38 Flatpak against a throw-away locked KDE
+Wallet (6.13): Longboard's own screen never showed, and the window "KDE
+Wallet Service" did. That Andrew's copy is the Flatpak is an assumption (it
+is the usual way to install on Kinoite; he was not asked which package).
+
+**Why (measured).** The Flatpak's box let Longboard talk to no keyring at
+all, so its question "is the keyring locked?" got no answer and it carried
+on as if there were none. The engine does not need that permission: inside
+a Flatpak it asks for its key through the desktop's portal
+(`org.freedesktop.portal.Secret`, `RetrieveSecret`), which is always let
+through, and the portal asks the wallet, which puts up its own window. All
+of 0.3.38's testing was outside the box: the unpacked package and the
+source tree.
+
+**Decision (the agent's, an assumption; rule 13 is why it is written
+down).** The Flatpak is given, and nothing wider:
+
+- `--talk-name=org.kde.kwalletd6`, `org.kde.kwalletd5`, `org.kde.ksecretd`:
+  KDE Wallet, old and new.
+- `--talk-name=org.freedesktop.secrets`: GNOME Keyring.
+- `--filesystem=xdg-data/kwalletd:create`: the folder with the wallet's
+  salt, which the key is worked out from, and where a new wallet's salt is
+  made. Flatpak shows that folder at the same place under the box's own
+  data folder, which is where Longboard already looks (measured: a locked
+  wallet was seen as locked, and a new wallet's salt landed in the real
+  folder).
+
+This widens the box: a program that can talk to the keyring can read what
+is in it once it is open. It is what a browser that keeps its key there
+needs, it is only used when the person has turned the keyring on or keeps
+passwords, and web pages get none of it (they stay in the engine's own
+sandbox). The other way to stop the window, never using the keyring in a
+Flatpak, would have taken a feature away from the people who asked for it.
+
+**Measured with the permissions** (released 0.3.38 program, permissions
+added at start with `flatpak run --talk-name=...`; throw-away keyrings,
+made-up password):
+
+- KDE Wallet locked: Longboard's screen, password picked on the on-screen
+  keyboard, browser opens, no wallet window. No wallet yet: the screen
+  makes one, browser opens.
+- GNOME Keyring locked: without the permission its own window "Unlock
+  Login Keyring" came up; with it, Longboard's screen, browser opens.
+- The engine still gets its key through the portal either way, and a
+  cookie kept by the Flatpak as released was still sent after the
+  permissions were added (both keyrings): nobody is signed out by this.
+- Seen in passing, not looked into: the Flatpak's cookie file is marked
+  `v10` (the engine's fixed key), with or without the permissions, although
+  the portal is asked for a secret. Whether cookies in the Flatpak are
+  locked with the keyring's key at all is **not known**.
+
+**A second hole, found on the way.** Longboard chose the keyring by the
+desktop's name alone. A session that does not call itself KDE but has KDE
+Wallet holding its secrets (tried with the names "gamescope" and "GNOME")
+was sent down GNOME's road, found a secret service that was not GNOME's,
+and gave up; the engine then asked the wallet itself. Now, off KDE, when
+the secret service is not GNOME's, Longboard asks the bus who holds that
+name, and when it is the same program that holds KDE Wallet's name it
+opens it as KDE Wallet. Nothing is started to find this out. Tested by a
+scenario of its own (KDE Wallet 6.13; not tried on 6.24, where the secret
+service's own lock stayed shut after the wallet was opened, so the
+engine's request there may still ask: **unverified**).
+
+**Kept as tests.** A unit test fails if a name Longboard talks to is not
+in the Flatpak's permissions. The Flatpak itself is not started by any
+automated test: CI has no Flatpak to run. It was driven by hand as above.
 
 ## 2026-12-04: Longboard asks for the keyring's password on its own screen
 

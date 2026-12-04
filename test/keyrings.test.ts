@@ -1,4 +1,5 @@
 import { pbkdf2Sync } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -62,5 +63,14 @@ describe("the desktop's keyrings", () => {
   it('names each keyring as the person knows it', () => {
     expect(keyringName('kwallet')).toBe('KDE Wallet');
     expect(keyringName('gnome')).toBe('GNOME Keyring');
+  });
+
+  it("can be reached from inside the Flatpak: every name Longboard talks to is let through, and the wallet's folder", () => {
+    // Seen on 0.3.38: none were, so the Flatpak never asked on its own screen and the wallet's own window came up.
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { build: { flatpak: { finishArgs: string[] } } };
+    const args = pkg.build.flatpak.finishArgs;
+    const names = [...kwalletServices({}).map((s) => s.destination), KSECRETD.destination, 'org.freedesktop.secrets'];
+    for (const name of names) expect(args).toContain(`--talk-name=${name}`);
+    expect(args).toContain('--filesystem=xdg-data/kwalletd:create');
   });
 });

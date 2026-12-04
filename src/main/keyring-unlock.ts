@@ -190,16 +190,8 @@ async function gnome(bus: Bus): Promise<DesktopKeyring | null> {
   const isOpen = async (): Promise<boolean> =>
     where !== '/' && (await property(where, 'org.freedesktop.Secret.Collection', 'Locked')) === false;
   const open = await isOpen().catch(() => false);
-  // Another program answering as the secret service: nothing to open it with, and none is made in its name.
-  if (!ours)
-    return open
-      ? {
-          status: { kind: 'gnome', state: 'open' },
-          isOpen,
-          close: () => bus.close(),
-          open: () => Promise.resolve('ok' as const),
-        }
-      : null;
+  // Another program answering as the secret service: not GNOME's to open (desktopKeyring looks at whose it is).
+  if (!ours) return null;
   return {
     status: { kind: 'gnome', state: open ? 'open' : where === '/' ? 'none' : 'locked' },
     isOpen,
@@ -242,10 +234,40 @@ async function gnome(bus: Bus): Promise<DesktopKeyring | null> {
   };
 }
 
+/** Who holds a name on the bus just now, without starting anything; '' when nobody does. */
+const ownerOf = (bus: Bus, name: string): Promise<string> =>
+  bus
+    .call({
+      destination: 'org.freedesktop.DBus',
+      path: '/org/freedesktop/DBus',
+      iface: 'org.freedesktop.DBus',
+      member: 'GetNameOwner',
+      signature: 's',
+      body: [name],
+    })
+    .then(
+      (answer) => text(answer[0]),
+      () => '',
+    );
+
+/** True when the program answering as the desktop's secret service is KDE Wallet, already running. */
+async function secretsAreKwallet(bus: Bus, env: NodeJS.ProcessEnv): Promise<boolean> {
+  const secrets = await ownerOf(bus, SECRETS.destination);
+  if (!secrets) return false;
+  for (const name of [KSECRETD.destination, ...kwalletServices(env).map((s) => s.destination)])
+    if ((await ownerOf(bus, name)) === secrets) return true;
+  return false;
+}
+
 /**
  * The keyring the engine is about to ask, when it is one Longboard can talk
  * to. Null when there is no bus, no keyring, or one Longboard does not know:
  * then nothing changes and the keyring speaks for itself.
+ *
+ * On a KDE desktop that is KDE Wallet. Anywhere else it is whatever answers
+ * as the secret service: GNOME Keyring, or KDE Wallet again on a session
+ * that runs it under another desktop's name (a game console's session on a
+ * KDE machine, measured 2026-12-04).
  */
 export async function desktopKeyring(env: NodeJS.ProcessEnv = process.env): Promise<DesktopKeyring | null> {
   let bus: Bus;
@@ -255,7 +277,9 @@ export async function desktopKeyring(env: NodeJS.ProcessEnv = process.env): Prom
     return null;
   }
   try {
-    const found = onKde(env) ? await kwallet(bus, env) : await gnome(bus);
+    const found = onKde(env)
+      ? await kwallet(bus, env)
+      : ((await gnome(bus)) ?? ((await secretsAreKwallet(bus, env)) ? await kwallet(bus, env) : null));
     if (!found) bus.close();
     return found;
   } catch {

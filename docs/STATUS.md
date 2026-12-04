@@ -42,6 +42,28 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-04, late night: the wallet's window in the Flatpak (not released)
+
+Andrew, on 0.3.38 on Fedora Kinoite, still got KDE Wallet's own window.
+Reproduced with the released Flatpak on the VM. Cause and fix are in
+DECISIONS ("the Flatpak may talk to the desktop's keyring").
+
+- **Fixed, committed, not released:** the Flatpak may now talk to KDE
+  Wallet and GNOME Keyring and read the wallet's salt; KDE Wallet under
+  another desktop's name is recognised.
+- **Verified:** by hand, the released 0.3.38 program inside the Flatpak's
+  box with the new permissions added at start, against throw-away KDE
+  Wallet 6.13 and GNOME Keyring: Longboard's screen shows, the password
+  opens or makes the keyring, the browser opens, no keyring window, and a
+  cookie kept before the change is still sent. One new scenario (KDE
+  Wallet under the name "gamescope"), one new unit test.
+- **Not verified:** a Flatpak actually built with the new permissions (it
+  is built by the workflow; start it before releasing); KDE Wallet 6.24
+  with ksecretd inside a Flatpak; Kinoite itself; that Andrew's copy is
+  the Flatpak at all.
+- **Open:** whether the Flatpak locks cookies with the keyring's key (its
+  cookie file says `v10`); a game controller on the keyring screen.
+
 ## 2026-12-04, night: 0.3.38 released
 
 At Andrew's word ("Release"). Tag v0.3.38 on 07e8fc1.

@@ -65,6 +65,11 @@
         "--filesystem=xdg-data/applications:create",
         "--talk-name=org.freedesktop.ScreenSaver",
         "--talk-name=org.freedesktop.PowerManagement",
+        "--talk-name=org.kde.kwalletd6",
+        "--talk-name=org.kde.kwalletd5",
+        "--talk-name=org.kde.ksecretd",
+        "--talk-name=org.freedesktop.secrets",
+        "--filesystem=xdg-data/kwalletd:create",
         "--own-name=org.mpris.MediaPlayer2.chromium.*"
       ]
     },
