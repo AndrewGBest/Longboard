@@ -57,10 +57,19 @@ DECISIONS ("the Flatpak may talk to the desktop's keyring").
   opens or makes the keyring, the browser opens, no keyring window, and a
   cookie kept before the change is still sent. One new scenario (KDE
   Wallet under the name "gamescope"), one new unit test.
-- **Not verified:** a Flatpak actually built with the new permissions (it
-  is built by the workflow; start it before releasing); KDE Wallet 6.24
-  with ksecretd inside a Flatpak; Kinoite itself; that Andrew's copy is
-  the Flatpak at all.
+- **Verified on the built Flatpak** (workflow run 47440603052, commit
+  2529359, installed on the VM, nothing added at start): KDE Wallet
+  locked and not yet made, GNOME Keyring locked, on X11; KDE Wallet locked
+  on Wayland (a headless `kwin_wayland`). Longboard's screen each time,
+  the browser opens.
+- **Not verified:** KDE Wallet 6.24 with ksecretd inside a Flatpak;
+  Kinoite itself; that Andrew's copy is the Flatpak at all.
+- **Black pages on Andrew's Kinoite box** (his words: "going to any page
+  makes the screen black"): **not reproduced.** In the 0.3.38 Flatpak on
+  the VM a page loads and is drawn on X11 and on Wayland, with the GPU
+  left on, and after the wallet's window is cancelled. Taken to be about
+  his machine's graphics until he says more; he was asked to try
+  `--ozone-platform=x11` and `--disable-gpu`.
 - **Open:** whether the Flatpak locks cookies with the keyring's key (its
   cookie file says `v10`); a game controller on the keyring screen.
 
