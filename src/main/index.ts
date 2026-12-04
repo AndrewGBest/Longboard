@@ -11,6 +11,8 @@ import { blockingMode, DEFAULT_FILTER_LISTS, effectiveVerified, parseVerified } 
 import { resolveAddress } from '../shared/address';
 import { DEFAULT_INDEX_URL } from '../shared/catalogue';
 import { parseConfig, type UserConfig } from '../shared/config';
+import { askForKeyring } from './keyring-ask';
+import { desktopKeyring } from './keyring-unlock';
 import { KEYRING_WAIT_MS, answeredWithin, passwordStoreSwitch } from '../shared/keyring';
 import { listLogins, parseVault } from '../shared/passwords';
 import { listsInUse } from '../shared/privacy';
@@ -132,10 +134,35 @@ async function main(): Promise<void> {
   app.on('session-created', (s) => s.setSpellCheckerEnabled(false));
   await app.whenReady();
   session.defaultSession.setSpellCheckerEnabled(false);
-  // With the desktop's keyring in use, its key is asked for before there is a
-  // window: a locked keyring answers with a window of its own, which must
-  // have the screen and the keys to itself (shared/keyring.ts).
+  // With the desktop's keyring in use, it is opened before there is a browser.
+  // A locked keyring answers the engine with a window of its own, which a
+  // remote cannot type into; so when it is one Longboard can open itself,
+  // the password is asked for on a screen of Longboard's own first
+  // (main/keyring-ask.ts). Then the engine's key is waited for, so that a
+  // keyring Longboard could not open has the screen and the keys to itself
+  // (shared/keyring.ts).
   if (process.platform === 'linux' && !app.commandLine.hasSwitch('password-store')) {
+    const keyring = await desktopKeyring();
+    if (keyring) {
+      let { state } = keyring.status;
+      // One with an empty password opens without anyone being asked.
+      if (state === 'locked' && (await keyring.open('', true)) === 'ok') state = 'open';
+      if (state === 'locked' || state === 'none') {
+        console.log(`[longboard] keyring: ${state === 'none' ? 'none yet' : 'locked'}; asking on screen`);
+        const opened = await askForKeyring({
+          keyring,
+          options: {
+            dev: options.dev,
+            automation: options.automation,
+            keys: config.keys,
+            buttons: config.buttons ?? {},
+          },
+          fullscreen: flag('fullscreen') || !options.dev,
+        });
+        console.log(`[longboard] keyring: ${opened ? 'opened' : 'left to ask for itself'}`);
+      }
+      keyring.close();
+    }
     const answered = await answeredWithin(safeStorage.isAsyncEncryptionAvailable(), KEYRING_WAIT_MS);
     if (!answered)
       console.log(`[longboard] keyring: no answer after ${KEYRING_WAIT_MS / 1000} seconds; starting anyway`);

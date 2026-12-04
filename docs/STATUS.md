@@ -42,6 +42,23 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-04, evening: the keyring's password on Longboard's own screen (not released)
+
+Andrew: "Lets build that, and try to support all the major wallets, we
+want people to not use a keyboard at any step."
+
+- **Done:** a locked or missing keyring is asked for, or made, on a screen
+  of Longboard's own before the browser opens; KDE Wallet and GNOME Keyring
+  (DECISIONS, 2026-12-04). An empty-password keyring never asks. Rule 10
+  has a sentence for it. Settings' wording follows.
+- **Verified** on a package built here, both keyrings, throwaway homes,
+  made-up passwords: make, unlock, wrong password, sign-in surviving a
+  lock, empty password, Close. Unit tests for the bus format and the
+  keyring rules. `npm run check` and the full end-to-end run.
+- **Not verified:** the on-screen keyboard and a controller on that screen
+  (rule 10 bars a scripted run from password fields; real keys were used);
+  Wayland; kwalletd5, ksecretd; Andrew's TV.
+
 ## 2026-12-04, later: the keyring's window at start (not released)
 
 Andrew: KDE's wallet asks for its password and the remote cannot type it;

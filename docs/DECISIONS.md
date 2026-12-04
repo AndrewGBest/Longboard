@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-04: Longboard asks for the keyring's password on its own screen](#2026-12-04-longboard-asks-for-the-keyrings-password-on-its-own-screen)
 - [2026-12-04: the keyring is asked before the window opens](#2026-12-04-the-keyring-is-asked-before-the-window-opens)
 - [2026-12-03: extensions gone over again: a panel beside the page, rules that block are acted on](#2026-12-03-extensions-gone-over-again-a-panel-beside-the-page-rules-that-block-are-acted-on)
 - [2026-12-03: the covered rule: what lies wholly under a banner or a pop-up cannot take the highlight](#2026-12-03-the-covered-rule-what-lies-wholly-under-a-banner-or-a-pop-up-cannot-take-the-highlight)
@@ -90,6 +91,71 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-04: Longboard asks for the keyring's password on its own screen
+
+Andrew (2026-12-04), told that a keyboard was needed at some step and what
+the other way would cost: "Lets build that, and try to support all the
+major wallets, we want people to not use a keyboard at any step." Rule 10
+has a sentence for it. This adds to the entry below; it does not replace
+it.
+
+**What is built.** At start on Linux, with the keyring in use, Longboard
+asks the keyring over the session's message bus whether it is open, before
+the engine has asked it for anything. Locked, or not there at all: a screen
+of Longboard's own (`src/keyring`, shown by `main/keyring-ask.ts` in a
+window and a session of its own, gone before the browser is built) takes
+the password with the remote, a controller or the on-screen keyboard, and
+`main/keyring-unlock.ts` hands it to the keyring. The password is not
+written down, logged or kept; the screen says so. A keyring with an empty
+password is opened without asking anyone. Anything Longboard cannot open
+is left to ask in its own window, as before.
+
+**The two keyrings, and what was measured** (dev machine, throwaway home
+folders, made-up passwords, the package built here, keys sent with
+xdotool):
+
+- **KDE Wallet** (kwalletd6 6.13): opened by `pamOpen` on its
+  `org.kde.KWallet` interface, the call its login module makes, with the
+  key that module derives (PBKDF2, SHA-512, 50,000 rounds, 56 bytes, the
+  wallet's own 56-byte salt file). It answers nothing, so Longboard asks
+  `isOpen` for up to 1.5 s (it opened in 15 ms); still closed is "wrong
+  password". With no wallet yet, a salt is written first and the same call
+  makes one. A wallet with no salt file (the GPG kind, or an old one) is
+  "unsupported".
+- **GNOME Keyring** (48.0): opened by `UnlockWithMasterPassword`, and made
+  by `CreateWithMasterPassword` then `SetAlias default`, on the interface
+  it keeps for its own tools (it names it "unsupported" itself). A wrong
+  password comes back as an error that says so. The password crosses the
+  session bus as it is ("plain" session): a socket only this user can open.
+- Both: no keyring yet, made with a password; locked, wrong password
+  (message, nothing changed), then the right one; started again with it
+  open (no screen); locked again and opened again, the made-up site's
+  cookie (`v11`) given back each time; made with no password, then the
+  keyring service restarted (no screen, cookie given back); "Close
+  Longboard" quits. No window of either keyring appeared in any run.
+
+**The bus.** Longboard speaks the bus's wire format itself
+(`shared/dbus-wire.ts`, `main/dbus.ts`, about 400 lines, unit-tested)
+rather than add a dependency or run a command-line tool: a tool would have
+the key on its command line, where other programs can read it.
+
+**Assumptions (the agent's).** "All the major wallets" is taken as these
+two: they are what KDE and what GNOME, Cinnamon, MATE, Xfce and Budgie
+ship (from memory, not checked per desktop). KeePassXC and others that can
+stand in as the secret service have their own unlocking and are left
+alone. A new GNOME keyring is labelled "login", the name its login module
+looks for (from memory).
+
+**Not tested.** The on-screen keyboard typing into this screen's field: a
+scripted run is barred from password fields (rule 10), so the password was
+typed with real key events; the keyboard's letters and keys take the same
+path as on every other Longboard field, through twelve lines repeated in
+`keyring-ask.ts`. A controller. Wayland. kwalletd5; KDE releases where
+`ksecretd` has taken over from kwalletd; GNOME Keyring versions other than
+48. A keyring that locks again mid-session (its own window would appear).
+Both private interfaces can change under Longboard: when a call fails the
+screen says so and the keyring's own window is what is left.
 
 ## 2026-12-04: the keyring is asked before the window opens
 

@@ -299,6 +299,7 @@ Whether protected video actually plays on each is unverified.
 | `src/phone/` | The page a phone opens for typing from a phone |
 | `src/voice/` | The page that hears speech, in a view of its own |
 | `src/extension/` | What extensions' own pages and workers are given |
+| `src/keyring/` | The screen that asks for the desktop keyring's password before the browser opens (`main/keyring-ask.ts` shows it, `main/keyring-unlock.ts` talks to the keyring over the session bus with `main/dbus.ts`) |
 | `src/platform/` | Per-OS code |
 | `src/shared/` | Types and the profile schema |
 | `profiles/` | Built-in profiles and the template |

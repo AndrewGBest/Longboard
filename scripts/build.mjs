@@ -32,6 +32,7 @@ await build({
 for (const [entry, outfile] of [
   ['src/preload/index.ts', 'dist/preload.js'],
   ['src/chrome/index.ts', 'dist/chrome.js'],
+  ['src/keyring/index.ts', 'dist/keyring.js'],
 ]) {
   await build({
     ...common,
