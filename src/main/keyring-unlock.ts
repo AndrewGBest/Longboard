@@ -36,6 +36,11 @@ export interface DesktopKeyring {
 const text = (v: BusValue | undefined): string => (typeof v === 'string' ? v : '');
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
+// A pause before that first request: sent in the same instant as the wallet was made, it once hung the old name for good (seen once in some thirty tries; never with a pause).
+const KWALLET_SETTLE_MS = 700;
+/** The name Longboard gives when it asks the wallet for something in its own right. */
+const APP_ID = 'Longboard';
+
 // KDE Wallet opens without an answer: it is asked whether it is open until
 // it is, or this long has passed, which is then a wrong password. Opening
 // took 15 ms when measured.
@@ -82,12 +87,31 @@ async function kwallet(bus: Bus, env: NodeJS.ProcessEnv): Promise<DesktopKeyring
         : salt()
           ? 'locked'
           : 'unsupported';
+    // Newer KDE Wallet (6.24, measured): once a wallet has just been made, the
+    // old name refuses the first request for it and takes the second. The
+    // engine's request would be that first one, so Longboard makes it, and
+    // gives back what it is handed if it is handed anything.
+    const firstAsk = async (): Promise<void> => {
+      if (holder === service) return;
+      const ask = { ...service, iface: 'org.kde.KWallet' };
+      try {
+        await sleep(KWALLET_SETTLE_MS);
+        const handle = (
+          await bus.call({ ...ask, member: 'open', signature: 'sxs', body: [wallet, 0n, APP_ID] }, 3000)
+        )[0];
+        if (typeof handle === 'number' && handle >= 0)
+          await bus.call({ ...ask, member: 'close', signature: 'ibs', body: [handle, false, APP_ID] }, 3000);
+      } catch {
+        // Nothing depends on it: the engine asks for itself next.
+      }
+    };
     return {
       status: { kind: 'kwallet', state },
       isOpen,
       close: () => bus.close(),
       open: async (password, quick) => {
         let with_ = salt();
+        let made = false;
         if (!with_ && !exists && saltPath && folder) {
           // A new wallet: its salt is made first, as the login module makes it, and never over one that is there.
           try {
@@ -97,6 +121,7 @@ async function kwallet(bus: Bus, env: NodeJS.ProcessEnv): Promise<DesktopKeyring
             return 'failed';
           }
           with_ = salt();
+          made = true;
         }
         if (!with_) return 'failed';
         const key = await new Promise<Buffer | null>((done) =>
@@ -113,7 +138,10 @@ async function kwallet(bus: Bus, env: NodeJS.ProcessEnv): Promise<DesktopKeyring
             Date.now() < until;
             await sleep(120)
           )
-            if (await isOpen()) return 'ok';
+            if (await isOpen()) {
+              if (made) await firstAsk();
+              return 'ok';
+            }
           return 'wrong';
         } catch {
           return 'failed';

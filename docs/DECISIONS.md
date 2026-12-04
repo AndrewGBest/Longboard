@@ -181,7 +181,13 @@ behave as they always did when sent to `org.kde.ksecretd` at `/ksecretd`
 way afterwards it answered at once, and without Longboard it waited on a
 window), and the salt file is where it was. Longboard now asks the old name
 first, which starts `ksecretd` where there is one, and then talks to
-`ksecretd` if it answers.
+`ksecretd` if it answers. One more thing was found there: just after a
+wallet has been *made*, `kwalletd6` refuses the first request for it (it
+answers -1) and takes the second, and the engine's own request would be
+that first one (the browser then did not open for over twenty seconds). So
+after making a wallet Longboard waits 0.7 s and makes that first request
+itself. The whole end-to-end run for both keyrings then passed three times
+in that container.
 
 **Not tested.** A controller. Wayland. GNOME Keyring versions other than 48
 and those on the two Ubuntus CI runs. A keyring that locks again mid-session (its own window would
