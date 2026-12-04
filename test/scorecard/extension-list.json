@@ -1,0 +1,14 @@
+[
+  { "id": "nngceckbapebfimnlniiiahkandclblb", "expect": "Bitwarden" },
+  { "id": "eimadpbcbfnmbkopoojfekhnkhdbieeh", "expect": "Dark Reader" },
+  { "id": "ddkjiahejlhfcafbddmgiahcphecmpfh", "expect": "uBlock Origin Lite" },
+  { "id": "mnjggcdmjocbbbhaepdhchncahnbgone", "expect": "SponsorBlock" },
+  { "id": "gebbhagfogifgggkldgodflihgfeippi", "expect": "Return YouTube Dislike" },
+  { "id": "aeblfdkhhhdcdjpifhhbdiojplfjncoa", "expect": "1Password" },
+  { "id": "ghmbeldphafepmbegfdlkpapadhbakde", "expect": "Proton Pass" },
+  { "id": "pkehgijcmpdhfbdbbnkijodmdjhbjlgp", "expect": "Privacy Badger" },
+  { "id": "dhdgffkkebhmkfjojejmpbldmpobfkfo", "expect": "Tampermonkey" },
+  { "id": "nffaoalbilbmmfgbnbgppjihopabppdk", "expect": "Video Speed Controller" },
+  { "id": "mlomiejdfkolichcflejclcbmpeaniij", "expect": "Ghostery" },
+  { "id": "ponfpcnoihfmfllpaingbgckeeldkhle", "expect": "Enhancer for YouTube" }
+]

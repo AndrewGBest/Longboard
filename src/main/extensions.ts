@@ -71,6 +71,8 @@ export interface ExtensionHooks {
   note: (line: string) => void;
 }
 
+/** How long after the installed extensions are loaded Longboard still counts as starting. */
+const STARTING_MS = 20_000;
 /** The most an extension may weigh as it comes from the store. */
 const MAX_EXTENSION_BYTES = 120_000_000;
 
@@ -144,6 +146,16 @@ export class Extensions {
         if (needs && !mayUse(event.extension?.manifest, needs))
           throw new Error(`${name} needs the "${needs}" permission`);
         // An address an extension sends a tab to is checked as one the person typed would be.
+        // The engine tells every extension it has "just been installed" each time Longboard starts,
+        // and many answer by opening their welcome page: every start, in front of what the person
+        // asked for (seen 2026-12-03 with three of twelve). A page an extension opens by itself
+        // while Longboard is starting is refused; one the person has just added may open its own.
+        if (
+          (name === 'tabs.create' || name === 'windows.create') &&
+          Date.now() < this.startingUntil &&
+          !this.justAdded.has(event.extension?.id ?? '')
+        )
+          throw new Error('no page is opened for an extension while the browser is starting');
         if (name === 'tabs.update' || name === 'tabs.create' || name === 'windows.create') {
           const props = args.find((a) => a && typeof a === 'object') as { url?: unknown } | undefined;
           const urls = Array.isArray(props?.url) ? props.url : [props?.url];
@@ -185,6 +197,10 @@ export class Extensions {
    * permission means, until the tab goes to another page.
    */
   private readonly pressedFor = new Map<string, number>();
+  /** Until when Longboard counts as starting, for the pages extensions open by themselves (guard). */
+  private startingUntil = 0;
+  /** Extensions the person added in this run: these may open their welcome page. */
+  private readonly justAdded = new Set<string>();
   /** Set when the library's interfaces could not be guarded: then no extension is loaded. */
   private unguarded = false;
 
@@ -201,7 +217,10 @@ export class Extensions {
   async load(): Promise<void> {
     try {
       if (this.unguarded) return;
+      this.startingUntil = Date.now() + STARTING_MS;
       if (existsSync(this.folder)) await loadAllExtensions(this.session, this.folder);
+      // Counted again from when they are all loaded: their workers start after that.
+      this.startingUntil = Date.now() + STARTING_MS;
     } catch (err) {
       this.hooks.note(`extensions: could not be loaded (${String(err).slice(0, 160)})`);
     }
@@ -408,6 +427,7 @@ export class Extensions {
   /** Switches on an extension that was downloaded, after the person agreed. */
   async enable(downloaded: DownloadedExtension): Promise<void> {
     if (this.unguarded) throw new Error('extensions cannot be used with this version of the extension library');
+    this.justAdded.add(downloaded.id);
     const extension = await this.session.extensions.loadExtension(downloaded.path);
     const manifest = extension.manifest as { manifest_version?: number; background?: { service_worker?: string } };
     if (manifest.manifest_version === 3 && manifest.background?.service_worker) {
