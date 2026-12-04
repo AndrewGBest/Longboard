@@ -282,7 +282,22 @@ async function attach(target) {
  * default window), unless a scenario passes --zoom=. Running everything at
  * a scale of 1 once hid a pointer bug that every real TV would have shown.
  */
-export async function launch({ url, config, args = [], width, height, seed, env = {}, sandbox = false, keep } = {}) {
+export async function launch({
+  url,
+  config,
+  args = [],
+  width,
+  height,
+  seed,
+  env = {},
+  sandbox = false,
+  keep,
+  keyring = false,
+} = {}) {
+  // Every run but the keyring's own scenarios keeps the engine away from the
+  // desktop's keyring: a test must not open, or wait on, the real one. Those
+  // scenarios bring a throw-away keyring on a bus of its own (keyring-services.mjs).
+  const store = keyring ? [] : ['--password-store=basic'];
   // `keep` names a data folder that outlives the run (the survey's signed-in
   // pass: a person signed in there by hand). It is never deleted here.
   const userData = keep ?? mkdtempSync(join(tmpdir(), 'longboard-e2e-'));
@@ -317,7 +332,7 @@ export async function launch({ url, config, args = [], width, height, seed, env 
       ...args,
       '--remote-debugging-port=0',
       `--user-data-dir=${userData}`,
-      '--password-store=basic',
+      ...store,
       ...(sandbox ? [] : ['--no-sandbox']),
       '--disable-gpu',
     ],
@@ -347,7 +362,7 @@ export async function launch({ url, config, args = [], width, height, seed, env 
           '--automation',
           ...more,
           `--user-data-dir=${userData}`,
-          '--password-store=basic',
+          ...store,
           ...(sandbox ? [] : ['--no-sandbox']),
           '--disable-gpu',
         ],

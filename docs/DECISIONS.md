@@ -162,7 +162,15 @@ delete and its enter key made a keyring with a made-up password; after a
 lock the same picks opened it and the made-up site got its cookie back;
 the GNOME one was opened afterwards with the same password by other means.
 
-**Not tested.** A controller. Wayland. kwalletd5; KDE releases where
+**Kept as a test.** `test/e2e/scenarios/keyring.mjs` does the above at
+every end-to-end run: `test/e2e/keyring-services.mjs` starts a message bus
+of its own (told of no services to start by itself, so nothing else from
+the machine joins it), a throw-away home folder and one keyring service
+on it, and the app is pointed there by its environment. The harness's
+`keyring: true` leaves out the switch that keeps every other scenario away
+from any keyring. A machine without the program skips, and says so.
+
+**Not tested.** A controller. Wayland. kwalletd5 (CI may: see STATUS); KDE releases where
 `ksecretd` has taken over from kwalletd; GNOME Keyring versions other than
 48. A keyring that locks again mid-session (its own window would appear).
 Both private interfaces can change under Longboard: when a call fails the

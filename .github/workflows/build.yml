@@ -32,6 +32,13 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx electron-builder --linux --${{ matrix.arch }} --publish never
+      # The keyring scenarios bring a throw-away keyring on a bus of their
+      # own (test/e2e/keyring-services.mjs); these are the programs that
+      # stand for it. Without them those scenarios say they were skipped.
+      - name: Keyring programs for the end-to-end checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dbus gnome-keyring
       # The end-to-end checks run against the package that was just built,
       # not the source tree, so what is tested is what is shipped.
       - name: End-to-end on the package

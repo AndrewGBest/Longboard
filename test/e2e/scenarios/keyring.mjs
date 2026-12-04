@@ -1,0 +1,267 @@
+// The desktop's keyring, locked or not there yet: asked for and made on a
+// screen of Longboard's own, with the on-screen keyboard, before the browser
+// opens.
+//
+// These scenarios bring their own keyring: a throw-away one on a bus of its
+// own (../keyring-services.mjs), with a made-up password. The on-screen
+// keyboard is used on a password field here, in a scripted run, on this one
+// screen (Hard rule 10's sentence on the keyring; never a real keyring).
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { check, launch, sleep, until } from '../harness.mjs';
+import { keyringOnThisMachine, startKeyring } from '../keyring-services.mjs';
+import { scenario } from './setup.mjs';
+
+const ASK = 'longboard://keyring/';
+/** The screen's title, once it is drawn. */
+const heading = (view) =>
+  until(
+    () => view.evaluate('document.querySelector("#panel h1")?.textContent ?? null'),
+    (text) => !!text,
+  );
+const fieldValue = (view) => view.evaluate('document.getElementById("keyring-password")?.value ?? null');
+const problem = (view) => view.evaluate('document.querySelector("#panel .warn")?.textContent ?? null');
+
+/** Picks keys on the on-screen keyboard, which opens on "a": the made-up password is "abc". */
+async function pickAbc(view, { extraThenDelete = false } = {}) {
+  await view.press('Enter', 500);
+  const shown = await until(
+    () => view.keyboardShown(),
+    (on) => on,
+  );
+  await view.press('Enter', 250);
+  await view.press('ArrowRight', 250);
+  await view.press('Enter', 250);
+  await view.press('ArrowRight', 250);
+  await view.press('Enter', 250);
+  let typed = null;
+  if (extraThenDelete) {
+    await view.press('ArrowRight', 250);
+    await view.press('Enter', 250);
+    typed = await fieldValue(view);
+    // Down to the bottom row (it lands on the right-arrow key), along to "delete".
+    for (let i = 0; i < 4; i++) await view.press('ArrowDown', 250);
+    await view.press('ArrowRight', 250);
+    await view.press('ArrowRight', 250);
+    await view.press('Enter', 400);
+  } else {
+    // From "c" the bottom row is met at the left-arrow key; "delete" is three along.
+    for (let i = 0; i < 4; i++) await view.press('ArrowDown', 250);
+    for (let i = 0; i < 3; i++) await view.press('ArrowRight', 250);
+  }
+  return { shown, typed, left: await fieldValue(view) };
+}
+/** From "delete", the keyboard's own enter key: one to the right. */
+async function pressKeyboardEnter(view) {
+  await view.press('ArrowRight', 250);
+  await view.press('Enter', 300).catch(() => undefined);
+}
+
+async function oneKeyring(kind) {
+  const name = keyringOnThisMachine(kind);
+  if (!name) {
+    console.log(`\n# the keyring scenarios for ${kind}: skipped, this machine has no such keyring to test with`);
+    return;
+  }
+  let services = null;
+  // The data folder outlives each start here: the same Longboard is started several times against the one keyring.
+  let data = null;
+  const options = () => ({ keyring: true, config: { keyring: true }, env: services.env, keep: data });
+  const begin = async () => {
+    services = await startKeyring(kind);
+    data = mkdtempSync(join(tmpdir(), 'longboard-e2e-'));
+    return options();
+  };
+  const end = async () => {
+    await services.stop();
+    rmSync(data, { recursive: true, force: true });
+  };
+
+  await scenario(
+    `keyring (${name}): made, opened and refused on Longboard's own screen, with the on-screen keyboard`,
+    { prepare: begin },
+    async (first) => {
+      let app = first;
+      try {
+        check(
+          `the throw-away ${name} is running (${services.program}), with no keyring made yet`,
+          [services.started, services.exists()],
+          [true, false],
+        );
+
+        // 1. No keyring yet.
+        let ask = await app.view((u) => u === ASK);
+        check(
+          'with no keyring yet, Longboard says so on a screen of its own',
+          await heading(ask),
+          'This desktop has no keyring yet',
+        );
+        check(
+          'the highlight starts on the field',
+          await until(
+            () => ask.focused(),
+            (id) => id === 'keyring-password',
+          ),
+          'keyring-password',
+        );
+        check(
+          'the browser is not built while the keyring is asked about',
+          await app.view((u) => u.startsWith('longboard://screens/'), 5),
+          null,
+        );
+        const made = await pickAbc(ask, { extraThenDelete: true });
+        check(
+          'OK on the field brings the on-screen keyboard up, in a scripted run too on this screen',
+          made.shown,
+          true,
+        );
+        check(
+          'its letters go into the field, and its delete key takes one out',
+          [made.typed, made.left],
+          ['abcd', 'abc'],
+        );
+        check(
+          'the field hides what is typed',
+          await ask.evaluate('document.getElementById("keyring-password").type'),
+          'password',
+        );
+        await pressKeyboardEnter(ask);
+        let chrome = await app.chrome();
+        check(
+          "the keyboard's enter key makes the keyring, and the browser opens",
+          [!!chrome, services.exists(), services.isOpen()],
+          [true, true, true],
+        );
+        check(
+          'the asking screen is gone once the browser is up',
+          await until(
+            async () => !!(await app.view((u) => u === ASK, 1)),
+            (there) => !there,
+            40,
+            200,
+          ),
+          false,
+        );
+        await app.close();
+
+        // 2. Locked: a wrong password, then the right one.
+        check(
+          'the keyring locks when its service starts again',
+          [await services.lock(), services.isOpen()],
+          [true, false],
+        );
+        app = await launch(options());
+        ask = await app.view((u) => u === ASK);
+        check('a locked keyring is asked for by name', await heading(ask), `${name} is locked`);
+        await until(
+          () => ask.focused(),
+          (id) => id === 'keyring-password',
+        );
+        await ask.type('wrong');
+        await ask.press('Enter', 300);
+        check(
+          'a wrong password is said to be wrong, and nothing opens',
+          [
+            await until(
+              () => problem(ask),
+              (text) => !!text,
+              60,
+              100,
+            ),
+            services.isOpen(),
+            await fieldValue(ask),
+          ],
+          [`That is not ${name}'s password. Nothing was changed; try again.`, false, ''],
+        );
+        check(
+          'the highlight is back on the field',
+          await until(
+            () => ask.focused(),
+            (id) => id === 'keyring-password',
+          ),
+          'keyring-password',
+        );
+        const again = await pickAbc(ask);
+        check('the same picks on the keyboard', again.left, 'abc');
+        await pressKeyboardEnter(ask);
+        // "delete" was not pressed this time: the enter key is one further along.
+        if (!(await app.view((u) => u.startsWith('longboard://screens/'), 10))) await pressKeyboardEnter(ask);
+        chrome = await app.chrome();
+        check('the right password opens it, and the browser opens', [!!chrome, services.isOpen()], [true, true]);
+        await app.close();
+
+        // 3. Open already: nothing is asked.
+        app = await launch(options());
+        chrome = await app.chrome();
+        check(
+          'with the keyring open, Longboard starts without asking',
+          [!!chrome, await app.view((u) => u === ASK, 3), services.isOpen()],
+          [true, null, true],
+        );
+        await app.close();
+
+        // 4. The way out.
+        await services.lock();
+        app = await launch(options());
+        ask = await app.view((u) => u === ASK);
+        await until(
+          () => ask.focused(),
+          (id) => id === 'keyring-password',
+        );
+        await ask.press('ArrowUp', 300);
+        check('up from the field goes round to "Close Longboard"', await ask.focused(), 'keyring-quit');
+        await ask.press('Enter', 300).catch(() => undefined);
+        check(
+          'which closes Longboard, the keyring still locked',
+          [await Promise.race([app.exited, sleep(6000).then(() => false)]), services.isOpen()],
+          [true, false],
+        );
+        await app.close();
+      } finally {
+        if (app !== first) await app.close();
+        await end();
+      }
+    },
+  );
+
+  await scenario(`keyring (${name}): made with no password, it never asks again`, { prepare: begin }, async (first) => {
+    let app = first;
+    try {
+      const ask = await app.view((u) => u === ASK);
+      await until(
+        () => ask.focused(),
+        (id) => id === 'keyring-password',
+      );
+      await ask.press('ArrowDown', 300);
+      check('down from the empty field is "Make the keyring"', await ask.focused(), 'keyring-open');
+      await ask.press('Enter', 300).catch(() => undefined);
+      check(
+        'pressed with nothing typed, it makes one and the browser opens',
+        [!!(await app.chrome()), services.exists(), services.isOpen()],
+        [true, true, true],
+      );
+      await app.close();
+      check(
+        'the keyring is shut when its service starts again',
+        [await services.lock(), services.isOpen()],
+        [true, false],
+      );
+      app = await launch(options());
+      check(
+        'Longboard opens it without asking anyone',
+        [!!(await app.chrome()), await app.view((u) => u === ASK, 3), services.isOpen()],
+        [true, null, true],
+      );
+    } finally {
+      if (app !== first) await app.close();
+      await end();
+    }
+  });
+}
+
+/** Runs this file's scenarios, one after another. */
+export default async function run() {
+  await oneKeyring('gnome');
+  await oneKeyring('kwallet');
+}

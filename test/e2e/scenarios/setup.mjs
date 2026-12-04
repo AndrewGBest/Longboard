@@ -272,7 +272,12 @@ export async function scenario(name, options, body) {
   if (part && ordinal++ % Number(part[2]) !== Number(part[1]) - 1) return;
   console.log(`\n# ${name}`);
   const before = failureCount();
-  const app = await launch(options);
+  // `prepare` is for what must be running before the app starts, and is only
+  // run for a scenario that is: it returns more options, or null to skip.
+  const { prepare, ...rest } = options;
+  const more = prepare ? await prepare() : {};
+  if (more === null) return;
+  const app = await launch({ ...rest, ...more });
   try {
     await body(app);
   } catch (err) {

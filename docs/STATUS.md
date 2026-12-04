@@ -58,9 +58,15 @@ want people to not use a keyboard at any step."
 - **Verified later the same day**, at Andrew's word that the keyboard may
   be used on this screen in a scripted run: the on-screen keyboard alone
   (arrows and OK) made and unlocked a throwaway keyring on both.
-- **Not verified:** a controller on that screen; Wayland; kwalletd5,
-  ksecretd; Andrew's TV. No permanent end-to-end test: the harness runs
-  without a keyring.
+- **A permanent test** (Andrew: "start a throwaway wallet service, test it
+  properly"): the end-to-end run now starts a bus of its own with a
+  throw-away GNOME Keyring, then KDE Wallet, and drives the screen with the
+  on-screen keyboard (`test/e2e/scenarios/keyring.mjs`, 46 checks: made,
+  wrong password, opened, already open, Close, no password). Passed here
+  three times running on the source tree and once on a package. CI installs
+  the keyring programs; where one is missing its scenarios say "skipped".
+- **Not verified:** a controller on that screen; Wayland; ksecretd;
+  Andrew's TV.
 
 ## 2026-12-04, later: the keyring's window at start (not released)
 
