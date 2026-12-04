@@ -65,11 +65,17 @@ DECISIONS ("the Flatpak may talk to the desktop's keyring").
 - **Not verified:** KDE Wallet 6.24 with ksecretd inside a Flatpak;
   Kinoite itself; that Andrew's copy is the Flatpak at all.
 - **Black pages on Andrew's Kinoite box** (his words: "going to any page
-  makes the screen black"): **not reproduced.** In the 0.3.38 Flatpak on
-  the VM a page loads and is drawn on X11 and on Wayland, with the GPU
-  left on, and after the wallet's window is cancelled. Taken to be about
-  his machine's graphics until he says more; he was asked to try
-  `--ozone-platform=x11` and `--disable-gpu`.
+  makes the screen black"; Home is fine; it is the Flatpak, Intel
+  graphics): **reproduced on the VM as the same fault.** Released 0.3.38
+  Flatpak, KDE Wallet locked, its window left unanswered: after the 90
+  second wait the browser opens and no website ever loads (every page
+  waits for the cookie key the wallet has not given). With the fixed
+  Flatpak the wallet is opened on Longboard's screen and the page loads.
+  That this is what happens on his box is **an inference, not confirmed**:
+  graphics were ruled out only on the VM, whose graphics are not Intel.
+- **Still a hole:** a keyring Longboard cannot open (another program's,
+  or a wallet without a salt) and that is left unanswered leaves every
+  page waiting, black, with nothing on screen saying why.
 - **Open:** whether the Flatpak locks cookies with the keyring's key (its
   cookie file says `v10`); a game controller on the keyring screen.
 
