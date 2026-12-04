@@ -104,30 +104,42 @@ export async function startKeyring(kind) {
     childEnv.KDE_SESSION_VERSION = version;
   }
   const owns = k.owns ?? `org.kde.kwalletd${version}`;
+  // Newer KDE Wallet is two programs, and the bus here starts nothing by
+  // itself: the one that holds the wallet is started first, by hand.
+  const holder = kind === 'kwallet' && has('ksecretd');
   let service = null;
+  let behind = null;
+  const owned = (name) =>
+    /boolean true/.test(
+      send('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus.NameHasOwner', `string:${name}`),
+    );
   const up = async () => {
+    if (holder) {
+      behind = start('ksecretd', []);
+      for (let i = 0; i < 80 && !owned('org.kde.ksecretd'); i++) await sleep(100);
+    }
     service = start(program, args);
     for (let i = 0; i < 80; i++) {
-      if (
-        /boolean true/.test(
-          send('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus.NameHasOwner', `string:${owns}`),
-        )
-      )
-        return true;
+      if (owned(owns)) return true;
       await sleep(100);
     }
     return false;
   };
   const down = async () => {
-    if (!service) return;
-    const gone = new Promise((r) => service.once('exit', r));
-    service.kill();
-    await Promise.race([gone, sleep(3000)]);
-    service = null;
+    for (const child of [service, behind]) {
+      if (!child) continue;
+      const gone = new Promise((r) => child.once('exit', r));
+      child.kill();
+      await Promise.race([gone, sleep(3000)]);
+    }
+    service = behind = null;
   };
   const started = await up();
 
-  const kw = (method, ...a) => send(owns, `/modules/kwalletd${version}`, `org.kde.KWallet.${method}`, ...a);
+  const kw = (method, ...a) =>
+    holder
+      ? send('org.kde.ksecretd', '/ksecretd', `org.kde.KWallet.${method}`, ...a)
+      : send(owns, `/modules/kwalletd${version}`, `org.kde.KWallet.${method}`, ...a);
   const secrets = '/org/freedesktop/secrets';
   /** The keyring the engine would use: its path on the bus, or null when there is none yet. */
   const gnomeDefault = () => {
@@ -139,7 +151,7 @@ export async function startKeyring(kind) {
   return {
     started,
     env,
-    program,
+    program: holder ? `${program} with ksecretd` : program,
     /** True when there is a keyring and it is open. */
     isOpen: () => {
       if (kind === 'kwallet') return /boolean true/.test(kw('isOpen', 'string:kdewallet'));

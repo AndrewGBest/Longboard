@@ -10,6 +10,7 @@ import { pbkdf2, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 import {
+  KSECRETD,
   KWALLET_KEY,
   kwalletFolder,
   kwalletServices,
@@ -44,15 +45,21 @@ const KWALLET_QUICK_WAIT_MS = 400;
 
 async function kwallet(bus: Bus, env: NodeJS.ProcessEnv): Promise<DesktopKeyring | null> {
   for (const service of kwalletServices(env)) {
-    const call = (member: string, signature?: string, body?: BusValue[], noReply = false): Promise<BusValue[]> =>
-      bus.call({ ...service, iface: 'org.kde.KWallet', member, signature, body, noReply });
+    const front = (member: string): Promise<BusValue[]> => bus.call({ ...service, iface: 'org.kde.KWallet', member });
     let wallet: string;
     try {
-      if ((await call('isEnabled'))[0] !== true) return null;
-      wallet = text((await call('networkWallet'))[0]);
+      if ((await front('isEnabled'))[0] !== true) return null;
+      wallet = text((await front('networkWallet'))[0]);
     } catch {
       continue;
     }
+    // Asking the old name has started the program that holds the wallet, where there is one (shared/keyrings.ts).
+    const holder = await bus.call({ ...KSECRETD, iface: 'org.kde.KWallet', member: 'isEnabled' }).then(
+      () => KSECRETD,
+      () => service,
+    );
+    const call = (member: string, signature?: string, body?: BusValue[], noReply = false): Promise<BusValue[]> =>
+      bus.call({ ...holder, iface: 'org.kde.KWallet', member, signature, body, noReply });
     const file = walletFileName(wallet);
     const folder = kwalletFolder(env);
     const isOpen = async (): Promise<boolean> => (await call('isOpen', 's', [wallet]))[0] === true;

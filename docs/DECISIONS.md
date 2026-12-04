@@ -170,11 +170,24 @@ on it, and the app is pointed there by its environment. The harness's
 `keyring: true` leaves out the switch that keeps every other scenario away
 from any keyring. A machine without the program skips, and says so.
 
-**Not tested.** A controller. Wayland. kwalletd5 (CI may: see STATUS); KDE releases where
-`ksecretd` has taken over from kwalletd; GNOME Keyring versions other than
-48. A keyring that locks again mid-session (its own window would appear).
-Both private interfaces can change under Longboard: when a call fails the
-screen says so and the keyring's own window is what is left.
+**What CI added (2026-12-04).** GitHub's ARM machine has kwalletd5
+(Ubuntu 24.04): every KDE check passed there, so the version-5 service is
+covered. Its Intel machine has KDE Wallet 6.24 (Ubuntu 26.04), which is two
+programs: `kwalletd6` answers as before but passes things on, and
+`ksecretd` holds the wallet. There Longboard's screen never came up. Looked
+at in a container of that Ubuntu on the dev machine: `pamOpen` and `isOpen`
+behave as they always did when sent to `org.kde.ksecretd` at `/ksecretd`
+(made, wrong password, right password, empty password; asked the ordinary
+way afterwards it answered at once, and without Longboard it waited on a
+window), and the salt file is where it was. Longboard now asks the old name
+first, which starts `ksecretd` where there is one, and then talks to
+`ksecretd` if it answers.
+
+**Not tested.** A controller. Wayland. GNOME Keyring versions other than 48
+and those on the two Ubuntus CI runs. A keyring that locks again mid-session (its own window would
+appear). Both private interfaces can change under Longboard: when a call
+fails the screen says so and the keyring's own window is what is left; the
+end-to-end run on each new Ubuntu is what will say so first.
 
 ## 2026-12-04: the keyring is asked before the window opens
 

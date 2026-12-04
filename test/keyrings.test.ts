@@ -2,6 +2,7 @@ import { pbkdf2Sync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import {
+  KSECRETD,
   KWALLET_KEY,
   keyringName,
   kwalletFolder,
@@ -29,6 +30,10 @@ describe("the desktop's keyrings", () => {
       path: '/modules/kwalletd5',
     });
     expect(kwalletServices({ KDE_SESSION_VERSION: '6' })[0]?.path).toBe('/modules/kwalletd6');
+  });
+
+  it('knows the program that holds the wallet in newer KDE', () => {
+    expect(KSECRETD).toEqual({ destination: 'org.kde.ksecretd', path: '/ksecretd' });
   });
 
   it('finds where the wallet keeps its files', () => {

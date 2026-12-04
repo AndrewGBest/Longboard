@@ -49,6 +49,13 @@ export function kwalletServices(env: { KDE_SESSION_VERSION?: string }): Array<{ 
   return env.KDE_SESSION_VERSION === '5' ? [of('5'), of('6')] : [of('6'), of('5')];
 }
 
+/**
+ * Newer KDE Wallet (seen in 6.24) is two programs: the old name answers as
+ * before but only passes things on, and the wallet itself is held by this
+ * one, which is where it is opened and asked whether it is open.
+ */
+export const KSECRETD = { destination: 'org.kde.ksecretd', path: '/ksecretd' } as const;
+
 /** Where KDE Wallet keeps its files. */
 export function kwalletFolder(env: { XDG_DATA_HOME?: string; HOME?: string }): string | null {
   if (env.XDG_DATA_HOME) return `${env.XDG_DATA_HOME}/kwalletd`;
