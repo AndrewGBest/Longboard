@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.37, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.38, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -42,7 +42,25 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
-## 2026-12-04, evening: the keyring's password on Longboard's own screen (not released)
+## 2026-12-04, night: 0.3.38 released
+
+At Andrew's word ("Release"). Tag v0.3.38 on 07e8fc1.
+
+- **Before the tag:** build run 47401960405 needed three goes: once a
+  scenario that has nothing to do with this release ("the parental lock")
+  did not find its window on the Intel machine (it passed on the next go
+  and three times against a package here; a start-up timing flake, not
+  looked into further), and twice Flathub answered with server errors. The
+  x64 package from that run passed the keyring scenarios on both keyrings
+  here, and the extension, pop-up and parental-lock scenarios.
+- **After publishing** (release run 47415594211): eight files, the release
+  locked; the x64 AppImage's SHA-256 (67c13ee1...) matches SHA256SUMS.txt;
+  both attestations listed; the updater's own check accepts the file as
+  0.3.38 and refuses it as 0.3.37 and 0.3.39.
+- **Not tested on this release:** a controller on the keyring screen;
+  Wayland; anything signed in; Andrew's TV.
+
+## 2026-12-04, evening: the keyring's password on Longboard's own screen (released in 0.3.38)
 
 Andrew: "Lets build that, and try to support all the major wallets, we
 want people to not use a keyboard at any step."
@@ -73,7 +91,7 @@ want people to not use a keyboard at any step."
   every push.
 - **Not verified:** a controller on that screen; Wayland; Andrew's TV.
 
-## 2026-12-04, later: the keyring's window at start (not released)
+## 2026-12-04, later: the keyring's window at start (released in 0.3.38)
 
 Andrew: KDE's wallet asks for its password and the remote cannot type it;
 "put kwallet on the vm and test this".
