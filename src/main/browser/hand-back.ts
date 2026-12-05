@@ -3,8 +3,16 @@
 // (main/handback.ts): nothing is shared before the person says yes. Also
 // holds the reader view's article, and which panel the last layout showed.
 import { renameSync, rmSync, writeFileSync } from 'node:fs';
-import { type WebContents } from 'electron';
-import { DECLINED, HAND_BACKS, steamStorePage, steamWho, type HandBack } from '../handback';
+import { app, type WebContents } from 'electron';
+import {
+  afterAnswer,
+  LEAVE_DELAY_MS,
+  DECLINED,
+  HAND_BACKS,
+  steamStorePage,
+  steamWho,
+  type HandBack,
+} from '../handback';
 import { type Panel } from '../../shared/chrome';
 import { type Article } from '../../shared/reader';
 import { PRODUCT } from '../../shared/product';
@@ -29,6 +37,11 @@ export interface HandBackPart {
   writeHandBack: (ask: HandBack, line: string) => void;
   /** Opens the sign-in page for what was asked for. One request at a time: a new one replaces one not yet answered. */
   handBack: (ask: HandBack) => void;
+  /**
+   * After the person's own answer, yes or no: Longboard gets out of the way,
+   * so the program that asked is in front again (afterAnswer in main/handback.ts).
+   */
+  backToAsker: (ask: HandBack) => void;
 }
 
 export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'promptShownAt' | 'shownPanel'> {
@@ -116,5 +129,14 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
     core.wanted = ask;
     core.open(ask.at.signIn, false);
   };
-  return { dropQuestion, writeHandBack, handBack };
+
+  const backToAsker = (ask: HandBack): void => {
+    setTimeout(() => {
+      // Another request has come in the meantime: the person is wanted here again.
+      if (core.win.isDestroyed() || core.wanted || core.pending?.what === 'handBack') return;
+      if (afterAnswer(ask) === 'close') app.quit();
+      else core.win.minimize();
+    }, LEAVE_DELAY_MS);
+  };
+  return { dropQuestion, writeHandBack, handBack, backToAsker };
 }

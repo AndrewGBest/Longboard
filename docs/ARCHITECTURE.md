@@ -332,4 +332,7 @@ site's own sign-in page, learns who is signed in by fetching the site's
 front page from the main process with the page's session (nothing is put
 into the page), asks the person, and only on a yes fetches the one thing
 named and writes it to the file. The names are a list in that module; a
-program cannot name an address, a page or a cookie.
+program cannot name an address, a page or a cookie. Once the person has
+answered, Longboard gets out of the way so that the program that asked is in
+front again: one started only to ask closes, one that was already running is
+minimised (`afterAnswer`).

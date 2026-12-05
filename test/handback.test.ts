@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterAnswer,
   DECLINED,
   handBackFrom,
   standInAt,
@@ -25,6 +26,24 @@ describe('what another program may ask Longboard to hand back', () => {
     expect(handBackFrom(['--hand-back=steam-library'])).toBeNull();
     expect(handBackFrom(['--hand-back-to=/tmp/a.json'])).toBeNull();
     expect(handBackFrom([])).toBeNull();
+  });
+});
+
+describe('getting out of the way once the person has answered', () => {
+  it('closes a Longboard that was started only to ask, and steps back one that was already running', () => {
+    expect(afterAnswer({ alone: true })).toBe('close');
+    expect(afterAnswer({ alone: false })).toBe('stepBack');
+    expect(afterAnswer({})).toBe('stepBack');
+  });
+
+  it('is not something a command line can ask for: only how Longboard was started decides it', () => {
+    const ask = handBackFrom([
+      '--hand-back=steam-library',
+      '--hand-back-to=/tmp/a.json',
+      '--alone',
+      '--hand-back-alone',
+    ]);
+    expect(ask?.alone).toBeUndefined();
   });
 });
 

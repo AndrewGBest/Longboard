@@ -464,7 +464,8 @@ async function main(): Promise<void> {
   if (config.catalogue !== false) void fetchCatalogue(value('catalogue') !== undefined);
 
   const { win } = browser;
-  if (startAsk) void componentsReady.then(() => browser.handBack(startAsk));
+  // (Started for this alone: it closes again once the person has answered.)
+  if (startAsk) void componentsReady.then(() => browser.handBack({ ...startAsk, alone: true }));
   // Started again while already running (an entry in the TV's app list was
   // chosen): the window comes forward and opens what was asked for. Asked
   // for nothing, it shows Home, as a fresh start does: Longboard's own entry
