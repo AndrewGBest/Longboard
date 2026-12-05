@@ -54,45 +54,69 @@ function draw(): void {
     field.blur();
     go();
   });
-  const panel = el('div', { id: 'panel', cls: 'still' }, [
-    heading(ask.making ? 'This desktop has no keyring yet' : `${name} is locked`, 'lock'),
-    el('p', {
-      cls: 'lead',
-      text: ask.making
-        ? `${PRODUCT.name} locks your sign-ins and kept passwords with the desktop's keyring. There is none yet, so one is made now. Choose a password for it, or leave the field empty for a keyring that never asks.`
-        : `${PRODUCT.name} locks your sign-ins and kept passwords with it. Enter its password to carry on.`,
-    }),
-    field,
-    ...(ask.problem ? [note(ask.problem, 'warn')] : []),
-    button(
-      'keyring-open',
-      ask.busy ? 'One moment' : ask.making ? 'Make the keyring' : 'Unlock',
-      go,
-      ask.busy,
-      ask.making ? 'plus' : 'unlock',
-    ),
-    button(
-      'keyring-show',
-      shown ? 'Hide what is typed' : 'Show what is typed',
-      () => {
-        shown = !shown;
-        draw();
-      },
-      ask.busy,
-    ),
-    button('keyring-quit', `Close ${PRODUCT.name}`, () => tell({ kind: 'quit' }), ask.busy),
-    note(
-      `The password goes to ${name} on this machine and nowhere else. ${PRODUCT.name} does not keep it.` +
-        (ask.making
-          ? ''
-          : ` To not be asked each time, have the desktop unlock its keyring when you sign in to it, or turn the keyring off in ${PRODUCT.name}'s Settings, under Privacy and site data.`),
-    ),
-  ]);
+  const panel = ask.waiting
+    ? el('div', { id: 'panel', cls: 'still' }, [
+        heading(`Waiting for ${name}`, 'lock'),
+        el('p', {
+          cls: 'lead',
+          text: `${name === "the desktop's keyring" ? 'It' : name} is locked, and it is not one ${PRODUCT.name} can open from here. It is asking for its password in a window of its own, which needs a keyboard. Websites cannot open until it has an answer; this screen goes by itself when it does.`,
+        }),
+        button(
+          'keyring-without',
+          'Close, and start without the keyring next time',
+          () => tell({ kind: 'without' }),
+          false,
+          'unlock',
+        ),
+        button('keyring-quit', `Close ${PRODUCT.name}`, () => tell({ kind: 'quit' })),
+        note(
+          `Open ${PRODUCT.name} again after that and it starts without the keyring, that once. Started so, it cannot read the sign-ins and kept passwords that were locked with the keyring: sites may ask you to sign in again. With a keyboard, the keyring's own window is behind this one (Alt+Tab). To not see this again, have the desktop unlock its keyring when you sign in to it, or turn the keyring off in ${PRODUCT.name}'s Settings, under Privacy and site data.`,
+        ),
+      ])
+    : el('div', { id: 'panel', cls: 'still' }, [
+        heading(ask.making ? 'This desktop has no keyring yet' : `${name} is locked`, 'lock'),
+        el('p', {
+          cls: 'lead',
+          text: ask.making
+            ? `${PRODUCT.name} locks your sign-ins and kept passwords with the desktop's keyring. There is none yet, so one is made now. Choose a password for it, or leave the field empty for a keyring that never asks.`
+            : `${PRODUCT.name} locks your sign-ins and kept passwords with it. Enter its password to carry on.`,
+        }),
+        field,
+        ...(ask.problem ? [note(ask.problem, 'warn')] : []),
+        button(
+          'keyring-open',
+          ask.busy ? 'One moment' : ask.making ? 'Make the keyring' : 'Unlock',
+          go,
+          ask.busy,
+          ask.making ? 'plus' : 'unlock',
+        ),
+        button(
+          'keyring-show',
+          shown ? 'Hide what is typed' : 'Show what is typed',
+          () => {
+            shown = !shown;
+            draw();
+          },
+          ask.busy,
+        ),
+        button('keyring-quit', `Close ${PRODUCT.name}`, () => tell({ kind: 'quit' }), ask.busy),
+        note(
+          `The password goes to ${name} on this machine and nowhere else. ${PRODUCT.name} does not keep it.` +
+            (ask.making
+              ? ''
+              : ` To not be asked each time, have the desktop unlock its keyring when you sign in to it, or turn the keyring off in ${PRODUCT.name}'s Settings, under Privacy and site data.`),
+        ),
+      ]);
   // The panel is the whole screen here: in the middle, not down one side.
   panel.style.cssText = 'left: 0; right: 0; width: 56vw; margin: 0 auto; box-shadow: none; justify-content: center;';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   document.body.replaceChildren(panel);
+  if (ask.waiting) {
+    const to = document.getElementById(had ?? '') ?? document.getElementById('keyring-without');
+    if (to) layer?.focus(to);
+    return;
+  }
   const to = document.getElementById(had && had !== 'keyring-password' ? had : 'keyring-open');
   if (ask.busy) return;
   // The first time, the highlight is on the field: OK there brings the keyboard up.

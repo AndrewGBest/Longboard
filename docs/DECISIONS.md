@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-04: a keyring that does not answer is said so on screen](#2026-12-04-a-keyring-that-does-not-answer-is-said-so-on-screen)
 - [2026-12-04: the Flatpak may talk to the desktop's keyring](#2026-12-04-the-flatpak-may-talk-to-the-desktops-keyring)
 - [2026-12-04: Longboard asks for the keyring's password on its own screen](#2026-12-04-longboard-asks-for-the-keyrings-password-on-its-own-screen)
 - [2026-12-04: the keyring is asked before the window opens](#2026-12-04-the-keyring-is-asked-before-the-window-opens)
@@ -92,6 +93,45 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-04: a keyring that does not answer is said so on screen
+
+**What happened.** Andrew, on 0.3.38: "going to any page makes the screen
+black". Reproduced: with the keyring locked and its own window left
+unanswered, Longboard started after its wait and no website ever loaded,
+because each one waits for the cookie key the keyring has not given. Home
+is Longboard's own and looked fine. He confirmed that typing the wallet's
+password with a keyboard brought the pages back. Andrew: "Lets do those
+fixes too."
+
+**Decision (the agent's, assumptions marked).**
+
+- The wait for the engine's key is 60 seconds, not 90 (assumption: long
+  enough to type a password into the keyring's own window with a
+  keyboard, which is the only thing the wait is for).
+- After it, the browser is not opened into pages that cannot load.
+  Longboard puts up a screen of its own, "Waiting for (the keyring)": what
+  is being waited for, that it needs a keyboard, and two buttons. The
+  screen goes by itself, and the browser opens, the moment the key comes.
+- "Close, and start without the keyring next time" leaves a file
+  (`keyring-skip`) in Longboard's folder and closes. The next start takes
+  the file away and keeps the engine from the keyring for that run only
+  (`--password-store=basic`). What was locked with the keyring's key
+  cannot be read in that run, and the screen says so.
+- "Close Longboard" is the other.
+
+**Why close, not start again by itself.** Starting a copy from inside was
+tried both ways (the engine's own `app.relaunch`, and starting the program
+by hand, detached, a second and fourteen seconds later, with every
+inherited file closed). Each time the copy came up and died within a
+second: "Did not receive ping from zygote child", then "GPU process isn't
+usable". The same command line with the same environment started from
+outside worked every time. The cause was **not found** (environment,
+open files, limits, signal masks and process status were compared and
+were the same). A note for the next start needs none of that.
+
+**Not done.** A keyring that locks again while Longboard runs; a game
+controller on these screens.
 
 ## 2026-12-04: the Flatpak may talk to the desktop's keyring
 

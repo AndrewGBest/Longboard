@@ -73,9 +73,15 @@ DECISIONS ("the Flatpak may talk to the desktop's keyring").
   Flatpak the wallet is opened on Longboard's screen and the page loads.
   That this is what happens on his box is **an inference, not confirmed**:
   graphics were ruled out only on the VM, whose graphics are not Intel.
-- **Still a hole:** a keyring Longboard cannot open (another program's,
-  or a wallet without a salt) and that is left unanswered leaves every
-  page waiting, black, with nothing on screen saying why.
+- **The hole behind it, closed (not released):** a keyring Longboard
+  cannot open that is left unanswered used to leave every page black.
+  Now, after a minute, a screen of Longboard's own says what is waited
+  for and offers to close and start without the keyring next time
+  (DECISIONS, "a keyring that does not answer is said so on screen").
+  Andrew confirmed the cause on his box ("Thats the problem"). One new
+  scenario (a wallet whose salt is gone).
+- **Not found:** why a copy of Longboard started from inside Longboard
+  dies at once on the VM (same DECISIONS entry). Nothing uses that now.
 - **Open:** whether the Flatpak locks cookies with the keyring's key (its
   cookie file says `v10`); a game controller on the keyring screen.
 

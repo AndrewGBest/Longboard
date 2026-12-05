@@ -7,19 +7,26 @@
 // own, kept in memory only, showing the screens' page with one preload
 // (src/keyring). It is gone before the browser is built.
 import { app, BaseWindow, ipcMain, WebContentsView, type IpcMainEvent } from 'electron';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { KEYRING_SKIP_FILE } from '../shared/keyring';
 import { type BootData, type BridgeMessage, type LayerOptions } from '../shared/actions';
 import { KEYRING_PASSWORD_MAX, keyringName, type KeyringAnswer, type KeyringAsk } from '../shared/keyrings';
 import { typableText } from '../shared/osk';
 import { playerKeyInfo } from '../shared/player-keys';
+import { type KeyringStatus } from '../shared/keyrings';
 import { type DesktopKeyring } from './keyring-unlock';
 
 const ASK_URL = 'longboard://keyring/';
 
 export interface AskDeps {
-  keyring: DesktopKeyring;
+  /** The keyring to open with what is typed. Null for the screen that only waits. */
+  keyring: DesktopKeyring | null;
+  /** Its kind, for its name on the waiting screen. */
+  kind?: KeyringStatus['kind'] | null;
+  /** The waiting screen goes, as if the keyring had been opened, when this settles. */
+  until?: Promise<unknown>;
   options: Pick<LayerOptions, 'dev' | 'automation' | 'keys' | 'buttons'>;
   fullscreen: boolean;
   size?: [number, number] | undefined;
@@ -29,6 +36,11 @@ export interface AskDeps {
  * Shows the screen until the keyring is open. Resolves true when it is,
  * false when the screen could not do its work and the keyring is left to ask
  * for itself. "Close Longboard" on the screen quits and never resolves.
+ *
+ * With no keyring to open (`keyring: null`) it is the waiting screen: a
+ * keyring Longboard cannot open has not answered the engine, and no website
+ * can load until it does. It says so, goes when `until` settles, and offers
+ * to close and have the next start go without the keyring, which also never resolves.
  */
 export function askForKeyring(deps: AskDeps): Promise<boolean> {
   return new Promise((resolve) => {
@@ -68,8 +80,9 @@ export function askForKeyring(deps: AskDeps): Promise<boolean> {
     wc.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
 
     let ask: KeyringAsk = {
-      kind: keyring.status.kind,
-      making: keyring.status.state === 'none',
+      kind: keyring?.status.kind ?? deps.kind ?? null,
+      waiting: !keyring,
+      making: keyring?.status.state === 'none',
       busy: false,
       problem: null,
     };
@@ -123,7 +136,26 @@ export function askForKeyring(deps: AskDeps): Promise<boolean> {
     const onAnswer = (event: IpcMainEvent, msg: KeyringAnswer): void => {
       if (!mine(event) || !msg || typeof msg !== 'object' || ask.busy) return;
       if (msg.kind === 'quit') return app.quit();
-      if (msg.kind !== 'password' || typeof msg.password !== 'string' || msg.password.length > KEYRING_PASSWORD_MAX)
+      if (msg.kind === 'without') {
+        if (!ask.waiting) return;
+        // The engine's choice of where its key comes from cannot be changed once it has started, so
+        // it is the next start that goes without: a note is left for it (shared/keyring.ts), and
+        // this one closes. Starting a copy from here was tried and its helper processes did not
+        // come up (2026-12-04, docs/DECISIONS.md).
+        console.log('[longboard] keyring: the next start goes without it, as asked');
+        try {
+          writeFileSync(join(app.getPath('userData'), KEYRING_SKIP_FILE), '');
+        } catch {
+          // Nothing to do about it here: the next start waits again.
+        }
+        return app.quit();
+      }
+      if (
+        !keyring ||
+        msg.kind !== 'password' ||
+        typeof msg.password !== 'string' ||
+        msg.password.length > KEYRING_PASSWORD_MAX
+      )
         return;
       show({ busy: true, problem: null });
       void keyring.open(msg.password).then((result) => {
@@ -156,6 +188,10 @@ export function askForKeyring(deps: AskDeps): Promise<boolean> {
     win.contentView.addChildView(view);
     fit();
     win.on('resize', fit);
+    void deps.until?.then(
+      () => finish(true),
+      () => finish(true),
+    );
     void wc.loadURL(ASK_URL).then(
       () => !wc.isDestroyed() && wc.focus(),
       () => finish(false),

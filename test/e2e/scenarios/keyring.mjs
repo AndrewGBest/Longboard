@@ -6,7 +6,7 @@
 // own (../keyring-services.mjs), with a made-up password. The on-screen
 // keyboard is used on a password field here, in a scripted run, on this one
 // screen (Hard rule 10's sentence on the keyring; never a real keyring).
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { check, launch, sleep, until } from '../harness.mjs';
@@ -326,9 +326,89 @@ async function walletUnderAnotherName() {
   );
 }
 
+/**
+ * A wallet Longboard cannot open (its salt is gone, as with a wallet made
+ * some other way), left unanswered: its own window is up and nobody types
+ * into it. Seen on 0.3.38: the browser opened after the wait and every
+ * website stayed black.
+ */
+async function walletThatCannotBeOpened() {
+  const name = keyringOnThisMachine('kwallet');
+  if (!name) return;
+  let services = null;
+  let data = null;
+  const options = () => ({ keyring: true, config: { keyring: true }, env: services.env, keep: data });
+  await scenario(
+    `keyring (${name}, one Longboard cannot open, left unanswered): Longboard says what it waits for and offers to go on without it`,
+    {
+      prepare: async () => {
+        services = await startKeyring('kwallet');
+        data = mkdtempSync(join(tmpdir(), 'longboard-e2e-'));
+        return options();
+      },
+    },
+    async (first) => {
+      let app = first;
+      try {
+        let ask = await app.view((u) => u === ASK);
+        await until(
+          () => ask.focused(),
+          (id) => id === 'keyring-password',
+        );
+        await pickAbc(ask);
+        await pressKeyboardEnter(ask);
+        await app.chrome();
+        await app.close();
+        rmSync(join(services.env.XDG_DATA_HOME, 'kwalletd', 'kdewallet.salt'));
+        await services.lock();
+        app = await launch(options());
+        // The wallet's own window has the screen to itself first (KEYRING_WAIT_MS, a minute).
+        check(
+          "for the first while there is no screen of Longboard's, and no browser",
+          [await app.view((u) => u === ASK, 30), await app.view((u) => u.startsWith('longboard://screens/'), 1)],
+          [null, null],
+        );
+        ask = await app.view((u) => u === ASK, 700);
+        check('then Longboard says what it is waiting for', ask ? await heading(ask) : null, `Waiting for ${name}`);
+        check(
+          'the highlight is on the way on without the keyring, and there is no field',
+          [
+            await until(
+              () => ask.focused(),
+              (id) => id === 'keyring-without',
+            ),
+            await fieldValue(ask),
+          ],
+          ['keyring-without', null],
+        );
+        await ask.press('Enter', 300).catch(() => undefined);
+        check(
+          'pressed, Longboard closes and leaves a note for its next start',
+          [await Promise.race([app.exited, sleep(8000).then(() => false)]), existsSync(join(data, 'keyring-skip'))],
+          [true, true],
+        );
+        await app.close();
+        app = await launch(options());
+        check(
+          'started again, the browser opens without the keyring: nothing is asked, the wallet stays locked',
+          [!!(await app.chrome()), await app.view((u) => u === ASK, 3), services.isOpen()],
+          [true, null, false],
+        );
+        check('and the note is gone: it was for that start alone', existsSync(join(data, 'keyring-skip')), false);
+      } finally {
+        if (app !== first) await app.close();
+        await sleep(500);
+        await services.stop();
+        rmSync(data, { recursive: true, force: true });
+      }
+    },
+  );
+}
+
 /** Runs this file's scenarios, one after another. */
 export default async function run() {
   await oneKeyring('gnome');
   await oneKeyring('kwallet');
   await walletUnderAnotherName();
+  await walletThatCannotBeOpened();
 }

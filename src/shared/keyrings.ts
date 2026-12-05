@@ -26,7 +26,8 @@ export interface KeyringStatus {
 export type UnlockResult = 'ok' | 'wrong' | 'failed';
 
 /** The keyring's name as the person knows it. */
-export const keyringName = (kind: KeyringKind): string => (kind === 'kwallet' ? 'KDE Wallet' : 'GNOME Keyring');
+export const keyringName = (kind: KeyringKind | null): string =>
+  kind === 'kwallet' ? 'KDE Wallet' : kind === 'gnome' ? 'GNOME Keyring' : "the desktop's keyring";
 
 /**
  * True on a KDE desktop, where the engine goes to KDE Wallet; anywhere else
@@ -76,7 +77,14 @@ export const KWALLET_KEY = { digest: 'sha512', rounds: 50_000, bytes: 56, saltBy
 
 /** What the screen that asks shows. Sent to it whole each time something changes. */
 export interface KeyringAsk {
-  kind: KeyringKind;
+  /** Null for a keyring Longboard does not know. */
+  kind: KeyringKind | null;
+  /**
+   * True when the keyring is one Longboard cannot open and it has not
+   * answered the engine: the screen then explains and offers the ways on,
+   * with no field.
+   */
+  waiting: boolean;
   /** True when there is no keyring yet and a password is being chosen for a new one. */
   making: boolean;
   /** True while the keyring is being asked. */
@@ -86,7 +94,7 @@ export interface KeyringAsk {
 }
 
 /** What the screen sends back. */
-export type KeyringAnswer = { kind: 'password'; password: string } | { kind: 'quit' };
+export type KeyringAnswer = { kind: 'password'; password: string } | { kind: 'quit' } | { kind: 'without' };
 
 /** The longest password taken from the screen: longer is not a password anyone types with a remote. */
 export const KEYRING_PASSWORD_MAX = 256;

@@ -39,10 +39,12 @@ export function passwordStoreSwitch(q: {
  * moment the two fought for the front, and the desktop's window ended up
  * underneath with the page waiting on it (measured 2026-12-04 with KWallet,
  * docs/DECISIONS.md). An open keyring answers in milliseconds. After this
- * long the window opens anyway, so a keyring that never answers cannot look
- * like an app that did not start.
+ * long Longboard puts up a screen of its own that says what is being waited
+ * for and offers the ways on (main/keyring-ask.ts): a keyring that never
+ * answers must not look like an app that did not start, and with no key no
+ * website loads.
  */
-export const KEYRING_WAIT_MS = 90_000;
+export const KEYRING_WAIT_MS = 60_000;
 
 /** Resolves when `answer` does, or after `ms`, whichever is first; never rejects. True when it answered in time. */
 export function answeredWithin(answer: Promise<unknown>, ms: number): Promise<boolean> {
@@ -55,3 +57,11 @@ export function answeredWithin(answer: Promise<unknown>, ms: number): Promise<bo
     answer.then(done, done);
   });
 }
+
+/**
+ * A file with this name in Longboard's folder means: start once without the
+ * desktop's keyring. The waiting screen leaves it when the person chooses
+ * to go on without a keyring that has not answered; the next start takes it
+ * away and keeps the engine from the keyring for that run.
+ */
+export const KEYRING_SKIP_FILE = 'keyring-skip';

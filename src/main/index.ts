@@ -3,7 +3,7 @@
 // `createBrowser` (browser.ts), which builds the window from the parts in
 // browser/ (ARCHITECTURE.md section 2.1).
 import { createHash } from 'node:crypto';
-import { createWriteStream } from 'node:fs';
+import { createWriteStream, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import * as electron from 'electron';
 import { app, nativeTheme, protocol, safeStorage, session } from 'electron';
@@ -13,7 +13,7 @@ import { DEFAULT_INDEX_URL } from '../shared/catalogue';
 import { parseConfig, type UserConfig } from '../shared/config';
 import { askForKeyring } from './keyring-ask';
 import { desktopKeyring } from './keyring-unlock';
-import { KEYRING_WAIT_MS, answeredWithin, passwordStoreSwitch } from '../shared/keyring';
+import { KEYRING_SKIP_FILE, KEYRING_WAIT_MS, answeredWithin, passwordStoreSwitch } from '../shared/keyring';
 import { listLogins, parseVault } from '../shared/passwords';
 import { listsInUse } from '../shared/privacy';
 import { PRODUCT } from '../shared/product';
@@ -125,7 +125,16 @@ async function main(): Promise<void> {
     setting: config.keyring,
     keptPasswords: listLogins(parseVault(readJson(join(app.getPath('userData'), 'passwords.json')))).length,
   });
+  // Asked for on the waiting screen the last time (main/keyring-ask.ts): this start leaves the keyring alone, once.
+  const skip = join(app.getPath('userData'), KEYRING_SKIP_FILE);
+  const skipped = existsSync(skip);
+  if (skipped) {
+    rmSync(skip, { force: true });
+    console.log('[longboard] keyring: left alone for this start, as asked');
+  }
   if (store) app.commandLine.appendSwitch('password-store', store);
+  else if (skipped && !app.commandLine.hasSwitch('password-store'))
+    app.commandLine.appendSwitch('password-store', 'basic');
 
   // No spell-checking: on Linux the engine would download dictionaries from
   // Google by itself (Electron's documentation, spellchecker), a background
@@ -143,29 +152,32 @@ async function main(): Promise<void> {
   // (shared/keyring.ts).
   if (process.platform === 'linux' && !app.commandLine.hasSwitch('password-store')) {
     const keyring = await desktopKeyring();
+    const screen = {
+      options: { dev: options.dev, automation: options.automation, keys: config.keys, buttons: config.buttons ?? {} },
+      fullscreen: flag('fullscreen') || !options.dev,
+    };
+    const kind = keyring?.status.kind ?? null;
     if (keyring) {
       let { state } = keyring.status;
       // One with an empty password opens without anyone being asked.
       if (state === 'locked' && (await keyring.open('', true)) === 'ok') state = 'open';
       if (state === 'locked' || state === 'none') {
         console.log(`[longboard] keyring: ${state === 'none' ? 'none yet' : 'locked'}; asking on screen`);
-        const opened = await askForKeyring({
-          keyring,
-          options: {
-            dev: options.dev,
-            automation: options.automation,
-            keys: config.keys,
-            buttons: config.buttons ?? {},
-          },
-          fullscreen: flag('fullscreen') || !options.dev,
-        });
+        const opened = await askForKeyring({ keyring, ...screen });
         console.log(`[longboard] keyring: ${opened ? 'opened' : 'left to ask for itself'}`);
       }
       keyring.close();
     }
-    const answered = await answeredWithin(safeStorage.isAsyncEncryptionAvailable(), KEYRING_WAIT_MS);
-    if (!answered)
-      console.log(`[longboard] keyring: no answer after ${KEYRING_WAIT_MS / 1000} seconds; starting anyway`);
+    // A keyring Longboard could not open asks in a window of its own: it has
+    // the screen and the keys to itself for a while. Still unanswered, no
+    // website could load (each waits for the key), so Longboard says so on
+    // its own screen and offers the ways on, until the key comes.
+    const key = safeStorage.isAsyncEncryptionAvailable();
+    if (!(await answeredWithin(key, KEYRING_WAIT_MS))) {
+      console.log(`[longboard] keyring: no answer after ${KEYRING_WAIT_MS / 1000} seconds; saying so on screen`);
+      await askForKeyring({ keyring: null, kind, until: key, ...screen });
+      console.log('[longboard] keyring: answered');
+    }
   }
   // Said once in the terminal, so "is the graphics chip decoding?" has an answer.
   void app
