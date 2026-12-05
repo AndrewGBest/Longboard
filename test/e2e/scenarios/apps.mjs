@@ -130,6 +130,13 @@ export default async function run() {
       ],
       ['Apps', 'app-0', true, 'Own sign-ins'],
     );
+    check(
+      "the tile's label sits clear of the site's icon",
+      await chrome.evaluate(
+        '(() => { const m = document.querySelector("#apps .mark").getBoundingClientRect(), i = document.querySelector("#apps .mono").getBoundingClientRect(); return m.width > 0 && m.left >= i.right; })()',
+      ),
+      true,
+    );
     await chrome.press('Enter', 600);
     const own = await app.frontPage(site.origin);
     check('the tile opens the site', !!own, true);

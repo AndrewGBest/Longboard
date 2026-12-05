@@ -98,6 +98,7 @@ function tile(
   sub: string,
   mark: string,
   onPress: () => void,
+  said = mark,
 ): HTMLButtonElement {
   const t = button(id, '', onPress);
   t.className = 'tile';
@@ -107,7 +108,7 @@ function tile(
     el('span', { cls: 'sub title', text: sub }),
     el('span', { cls: 'mark', text: mark }),
   );
-  t.setAttribute('aria-label', [name, sub, mark].filter(Boolean).join(', '));
+  t.setAttribute('aria-label', [name, sub, said].filter(Boolean).join(', '));
   return t;
 }
 
@@ -142,8 +143,18 @@ export function home(s: ChromeState): HTMLElement {
     go.className = 'field';
   }
   const tiles = s.home.recents.map((r, i) => {
-    const mark = r.profile === 'own' ? 'Your profile' : r.profile === 'reviewed' ? 'Reviewed profile' : '';
-    return tile(`tile-${i}`, r.icon, siteName(r.url), r.title, mark, () => tell({ kind: 'openRecent', url: r.url }));
+    // Short words on the tile, where the label shares a row with the site's icon; the whole phrase is read out.
+    const mark = r.profile === 'own' ? 'Yours' : r.profile === 'reviewed' ? 'Reviewed' : '';
+    const said = r.profile === 'own' ? 'Your profile' : r.profile === 'reviewed' ? 'Reviewed profile' : '';
+    return tile(
+      `tile-${i}`,
+      r.icon,
+      siteName(r.url),
+      r.title,
+      mark,
+      () => tell({ kind: 'openRecent', url: r.url }),
+      said,
+    );
   });
   const apps = s.home.apps.map((a, i) =>
     tile(`app-${i}`, a.icon, a.name, a.site, a.ownSession ? 'Own sign-ins' : '', () =>

@@ -160,6 +160,8 @@ async function main(): Promise<void> {
   // (main/keyring-ask.ts). Then the engine's key is waited for, so that a
   // keyring Longboard could not open has the screen and the keys to itself
   // (shared/keyring.ts).
+  if (process.platform === 'linux' && app.commandLine.getSwitchValue('password-store') === 'basic')
+    console.log('[longboard] keyring: not in use (Settings, Privacy: off, and no passwords kept)');
   if (process.platform === 'linux' && !app.commandLine.hasSwitch('password-store')) {
     const keyring = await desktopKeyring();
     const screen = {
@@ -167,6 +169,10 @@ async function main(): Promise<void> {
       fullscreen: flag('fullscreen') || !options.dev,
     };
     const kind = keyring?.status.kind ?? null;
+    // One line at every start saying what was found, so a start that asks nothing can be told from one that could not ask.
+    console.log(
+      `[longboard] keyring: ${keyring ? `${keyring.status.kind}, ${keyring.status.state}` : 'none Longboard can open'}`,
+    );
     if (keyring) {
       let { state } = keyring.status;
       // One with an empty password opens without anyone being asked.

@@ -108,7 +108,8 @@
   .tile .site { font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
   .tile .sub { font: var(--t-small); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 3.1vh; }
   .tile { position: relative; }
-  .tile .mark { position: absolute; top: 2vh; right: 2vh; padding: .4vh 1.1vh; border-radius: 10vh; background: rgba(95, 214, 196, .16); color: var(--accent); font: var(--t-label); }
+  /* Never over the icon: the width left beside it (padding 2vh each side, the icon 7.6vh, a 2vh gap). */
+  .tile .mark { position: absolute; top: 2vh; right: 2vh; padding: .4vh 1.1vh; border-radius: 10vh; background: rgba(95, 214, 196, .16); color: var(--accent); font: var(--t-label); max-width: calc(100% - 13.6vh); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tile .mark:empty { display: none; }
   .tile[data-longboard-focus] .mark { background: #0f8f7e; color: #fff; }
 

@@ -42,6 +42,21 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-05: after 0.3.39, on Andrew's box (not released)
+
+- Andrew, on 0.3.39: no keyring window of any kind, wallet locked, no
+  keyring line in the log. That is what 0.3.39 does with the keyring
+  setting off and no passwords kept: it leaves the wallet alone, and the
+  portal's road to it is shut. **Not yet heard:** whether websites load
+  there now.
+- Start-up now logs one line saying what keyring was found, or that it
+  is not in use, so a quiet start explains itself.
+- Andrew: on Home the "Reviewed profile" label overlapped the tile. The
+  label is now "Reviewed" / "Yours" (the whole phrase is still read out)
+  and is held to the width beside the icon. Not reproduced on a screen
+  like his; that the old words only just fitted at 16:9 is arithmetic,
+  the cause on his screen a guess. End-to-end: 797 ok, 0 FAIL.
+
 ## 2026-12-04, late night: 0.3.39 released
 
 Andrew: "release it". Tagged `v0.3.39` at 86b57fc; six packages,
