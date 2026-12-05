@@ -343,6 +343,21 @@ export function promptPanel(s: ChromeState): Node[] {
       }),
     ];
   }
+  if (s.prompt?.what === 'handBack' && s.prompt.kind === 'signIn') {
+    return [
+      heading('Sign that program in?', 'shield'),
+      lead(`The program that opened ${PRODUCT.name} is asking ${s.prompt.wants}.`),
+      // Said in plain words: this is more than a list.
+      el('p', {
+        text: `It would be able to act as you on ${s.prompt.site}: to see what you own there and download it, until you sign it out. Your password is not shared.`,
+      }),
+      note(
+        `${PRODUCT.name} cannot tell which program that is. The sign-in would be written to this file: ${s.prompt.to}`,
+      ),
+      yes('Sign it in'),
+      no('Do not share'),
+    ];
+  }
   if (s.prompt?.what === 'handBack') {
     return [
       heading('Share this?', 'shield'),

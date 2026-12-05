@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   afterAnswer,
   DECLINED,
+  GOG,
   handBackFrom,
+  signInAnswer,
+  signInCode,
   standInAt,
   STEAM,
   steamAccount,
@@ -47,6 +50,37 @@ describe('getting out of the way once the person has answered', () => {
   });
 });
 
+describe('a sign-in asked for by another program', () => {
+  it('is asked for by its own name, and uses the addresses GOG gives launchers to sign in with', () => {
+    const ask = handBackFrom(['--hand-back=gog-sign-in', '--hand-back-to=/home/me/.cache/x/gog.json']);
+    expect(ask).toEqual({ what: 'gog-sign-in', to: '/home/me/.cache/x/gog.json', at: GOG });
+    expect(new URL(GOG.signIn).hostname).toBe('auth.gog.com');
+    expect(GOG.done).toBe('https://embed.gog.com/on_login_success');
+  });
+
+  it("takes the one-time code only from the site's own done address", () => {
+    expect(signInCode('https://embed.gog.com/on_login_success?origin=client&code=Abc_123-xyz', GOG)).toBe(
+      'Abc_123-xyz',
+    );
+    // No code yet; a host that only begins like it; the address only mentioned; another path; odd letters.
+    expect(signInCode('https://embed.gog.com/on_login_success?origin=client', GOG)).toBeNull();
+    expect(signInCode('https://embed.gog.com.example.org/on_login_success?code=Abc_123-xyz', GOG)).toBeNull();
+    expect(signInCode('https://example.org/?https://embed.gog.com/on_login_success?code=Abc_123-xyz', GOG)).toBeNull();
+    expect(signInCode('https://embed.gog.com/on_login_success/more?code=Abc_123-xyz', GOG)).toBeNull();
+    expect(signInCode('https://embed.gog.com/on_login_success?code=short', GOG)).toBeNull();
+    expect(signInCode('https://embed.gog.com/on_login_success?code=Abc_123-xyz%22%7D', GOG)).toBeNull();
+    expect(signInCode('not an address', GOG)).toBeNull();
+    // Steam's addresses have no such place: nothing there is ever taken for a code.
+    expect(signInCode('https://store.steampowered.com/?code=Abc_123-xyz', STEAM)).toBeNull();
+  });
+
+  it('writes the code and nothing else, and only a code that is one', () => {
+    expect(signInAnswer('Abc_123-xyz')).toBe('{"code":"Abc_123-xyz"}');
+    expect(signInAnswer('Abc"},{"x":"1')).toBeNull();
+    expect(signInAnswer('')).toBeNull();
+  });
+});
+
 describe('pointing a scripted run at a stand-in for the site', () => {
   const args = [
     '--hand-back=steam-library',
@@ -60,6 +94,7 @@ describe('pointing a scripted run at a stand-in for the site', () => {
       signIn: 'http://127.0.0.1:4000/pretend/login/',
       home: 'http://127.0.0.1:4000/pretend/',
       owned: 'http://127.0.0.1:4000/pretend/dynamicstore/userdata/',
+      done: 'http://127.0.0.1:4000/pretend/on_login_success',
     });
   });
 

@@ -42,6 +42,17 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-05: a hand-back may be a sign-in (a pull request, not released)
+
+- Andrew: "amend the longboard rule" (DECISIONS, 2026-12-05). Another
+  program may now ask to be signed in to GOG (`--hand-back=gog-sign-in`):
+  Longboard opens GOG's own sign-in page for launchers, takes the one-time
+  code from the address it ends at, asks "Sign that program in?" in plain
+  words, and writes the code only on a yes. For Bilby on a TV.
+- **Not run where it was written** (as below): the pull request's checks
+  are its only run. **Not tested by anyone:** against GOG itself from
+  Longboard; with Bilby on a real TV.
+
 ## 2026-12-05: a hand-back sends the person back (a pull request, not released)
 
 - Andrew, of signing in from Bilby on a TV: "Make sure longboard can send

@@ -40,7 +40,14 @@ export interface StatePart {
     | { what: 'password'; place: string; user: string; password: string }
     | { what: 'voiceModel' }
     | { what: 'harmful'; url: string; remember: boolean }
-    | { what: 'handBack'; ask: HandBack; steamid: string; from: Electron.Session }
+    | {
+        what: 'handBack';
+        ask: HandBack;
+        steamid: string;
+        from: Electron.Session;
+        /** For a sign-in: the site's one-time code, held here until the answer and never written anywhere else. */
+        code?: string;
+      }
     | null;
   /** What the program that started Longboard asked to be handed back, until it is answered. */
   wanted: HandBack | null;

@@ -9,6 +9,7 @@ import {
   LEAVE_DELAY_MS,
   DECLINED,
   HAND_BACKS,
+  signInCode,
   steamStorePage,
   steamWho,
   type HandBack,
@@ -78,7 +79,29 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
    * fetching Steam's front page as this browser, and asks whether to share.
    * Nothing is put into the page, and nothing leaves before the answer.
    */
+  /**
+   * A sign-in asked for: once the site has sent the browser to its "done"
+   * address with the one-time code, the code is taken from the address and
+   * held, the page is sent on to the site's front page (so the address with
+   * the code in it is not what stays on screen), and the person is asked.
+   * Nothing is written before the answer.
+   */
+  const lookForSignIn = (wc: WebContents, url: string): void => {
+    const ask = core.wanted;
+    if (!ask || HAND_BACKS[ask.what].kind !== 'signIn' || core.pending || wc !== core.page) return;
+    const code = signInCode(url, ask.at);
+    if (!code || core.win.isDestroyed() || core.surface !== 'page') return;
+    core.pending = { what: 'handBack', ask, steamid: '', from: wc.session, code };
+    core.panel = 'prompt';
+    core.layout();
+    void wc.loadURL(ask.at.home).catch(() => undefined);
+  };
+
   const lookForHandBack = async (wc: WebContents, url: string): Promise<void> => {
+    if (core.wanted && HAND_BACKS[core.wanted.what].kind === 'signIn') {
+      lookForSignIn(wc, url);
+      return;
+    }
     const ask = core.wanted;
     if (!ask || core.lookingForAccount || core.pending || wc !== core.page || !steamStorePage(url, ask.at)) return;
     core.lookingForAccount = true;

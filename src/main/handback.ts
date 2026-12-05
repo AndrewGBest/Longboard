@@ -11,12 +11,20 @@
 // name an address, a page or a cookie: only one of these, and what each one
 // yields is decided in this file. Pure, so it is unit-tested; the shell does
 // the asking, the fetching and the writing.
+//
+// Two kinds of thing are on the list (Andrew, 2026-12-05, amending the rule
+// of 2026-11-21 that a hand-back is "a list, not a way to act as the
+// account"). A "list" is that: something read from the site, and no more. A
+// "signIn" is the site's own one-time sign-in code for the asking program,
+// which that program swaps for a key to the account: a way to act as the
+// account there, and the question says so in those words.
 
 import { isAbsolute } from 'node:path';
 
 /** What may be asked for, and the words the question uses for it. */
 export const HAND_BACKS = {
-  'steam-library': { site: 'Steam', wants: 'the list of games and tools you own on Steam' },
+  'steam-library': { kind: 'list', site: 'Steam', wants: 'the list of games and tools you own on Steam' },
+  'gog-sign-in': { kind: 'signIn', site: 'GOG', wants: 'to be signed in to your GOG account' },
 } as const;
 export type HandBackName = keyof typeof HAND_BACKS;
 
@@ -25,6 +33,8 @@ export interface Addresses {
   signIn: string;
   home: string;
   owned: string;
+  /** For a sign-in: where the site sends the browser once the person has signed in, with the one-time code. */
+  done?: string;
 }
 
 export interface HandBack {
@@ -59,13 +69,34 @@ export const STEAM: Addresses = {
 };
 
 /**
+ * GOG's own addresses for signing a launcher in: the page GOG gives other
+ * launchers to sign in on (with the id of GOG's own launcher, which is what
+ * GOG publishes for that), and where it sends the browser afterwards with the
+ * one-time code. [The same two the Bilby app store uses in its own sign-in
+ * window, with which a real account was signed in on 2026-12-04. Not tried
+ * from Longboard against GOG itself.]
+ */
+export const GOG: Addresses = {
+  signIn:
+    'https://auth.gog.com/auth?client_id=46899977096215655&redirect_uri=https%3A%2F%2Fembed.gog.com%2Fon_login_success%3Forigin%3Dclient&response_type=code&layout=client2',
+  home: 'https://www.gog.com/',
+  owned: '',
+  done: 'https://embed.gog.com/on_login_success',
+};
+
+/**
  * The same three addresses on a stand-in for the site, for a scripted run:
  * only ever on this machine's own address, so the option cannot point the
  * question at another website. Null for anything else.
  */
 export function standInAt(base: string | undefined): Addresses | null {
   if (!base || !/^http:\/\/127\.0\.0\.1:\d{2,5}(\/[A-Za-z0-9_-]+)*$/.test(base)) return null;
-  return { signIn: `${base}/login/`, home: `${base}/`, owned: `${base}/dynamicstore/userdata/` };
+  return {
+    signIn: `${base}/login/`,
+    home: `${base}/`,
+    owned: `${base}/dynamicstore/userdata/`,
+    done: `${base}/on_login_success`,
+  };
 }
 
 /**
@@ -82,7 +113,7 @@ export function handBackFrom(args: readonly string[], automation = false): HandB
   const standIn = automation
     ? standInAt(args.find((a) => a.startsWith('--hand-back-site='))?.slice('--hand-back-site='.length))
     : null;
-  return { what: what as HandBackName, to, at: standIn ?? STEAM };
+  return { what: what as HandBackName, to, at: standIn ?? (what === 'gog-sign-in' ? GOG : STEAM) };
 }
 
 /** Whether this address is one of Steam's store pages past its sign-in page: the moment to look at who is signed in. */
@@ -151,6 +182,30 @@ export function steamAnswer(steamid: string, userdata: unknown): string | null {
   if (!Array.isArray(apps)) return null;
   const owned = apps.filter((id): id is number => Number.isInteger(id) && id >= 0 && id <= 0xffffffff);
   return JSON.stringify({ steamid, owned });
+}
+
+/**
+ * The one-time code in the address a sign-in ends at, or null: only at the
+ * site's own "done" address (same origin, same path), and only a code of
+ * the plain letters such codes are made of. An address that merely mentions
+ * that one, or sits on a host that begins like it, yields nothing.
+ */
+export function signInCode(url: string, at: Addresses): string | null {
+  if (!at.done) return null;
+  try {
+    const u = new URL(url);
+    const done = new URL(at.done);
+    if (u.origin !== done.origin || u.pathname !== done.pathname) return null;
+    const code = u.searchParams.get('code') ?? '';
+    return /^[A-Za-z0-9_-]{8,400}$/.test(code) ? code : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The line written for a yes to a sign-in: the code, and nothing else. */
+export function signInAnswer(code: string): string | null {
+  return /^[A-Za-z0-9_-]{8,400}$/.test(code) ? JSON.stringify({ code }) : null;
 }
 
 /** The line written for a no. */

@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-05: a hand-back may be a sign-in (Andrew amends the rule of 2026-11-21)](#2026-12-05-a-hand-back-may-be-a-sign-in-andrew-amends-the-rule-of-2026-11-21)
 - [2026-12-05: after a hand-back is answered, Longboard gets out of the way](#2026-12-05-after-a-hand-back-is-answered-longboard-gets-out-of-the-way)
 - [2026-12-04: a keyring that does not answer is said so on screen](#2026-12-04-a-keyring-that-does-not-answer-is-said-so-on-screen)
 - [2026-12-04: the Flatpak may talk to the desktop's keyring](#2026-12-04-the-flatpak-may-talk-to-the-desktops-keyring)
@@ -94,6 +95,48 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-05: a hand-back may be a sign-in (Andrew amends the rule of 2026-11-21)
+
+**Andrew, 2026-12-05.** The entry of 2026-11-21 fixed what a hand-back is:
+"The asking program gets a list, not a way to act as the account", with
+"no cookie, no token" written. The agent working on the Bilby app store put
+to him that signing in to GOG from Bilby on a TV, through Longboard, would
+break that: what GOG hands a launcher at the end of its sign-in page is a
+one-time code, which the launcher swaps for a key to the account. His
+answer: "amend the longboard rule". (He had decided on 2026-12-04, for
+Bilby, that it may keep such keys for the stores it installs games from, in
+the system's keyring.)
+
+So the rule now reads: **a hand-back is one named thing from the list in
+`src/main/handback.ts`, each of one of two kinds. A "list" is something
+read from the site and no more, as before. A "signIn" is the site's own
+one-time sign-in code, given to the asking program: a way to act as the
+account there, and the question says so in those words.** Everything else
+of 2026-11-21 stands: a program names one thing by name and a file, never
+an address, a page or a cookie; nothing leaves before a yes; the file is
+for this user only; a no, a closed window or a failure writes
+`{"declined":true}`.
+
+The first sign-in on the list is `gog-sign-in`. The choices below are
+**the agent's assumptions**.
+
+| Question | Choice | Why |
+|---|---|---|
+| Where the person signs in | GOG's own page for signing a launcher in (`auth.gog.com/auth`, with the id of GOG's own launcher, which is what GOG publishes for other launchers), opened by Longboard | Rule 10: sign-in happens on the site's own page. The address is Longboard's, not the asking program's |
+| What is taken | The `code` in the address GOG sends the browser to afterwards (`embed.gog.com/on_login_success`), and only there: same origin, same path, a code of plain letters | It is what the site itself hands a launcher. No cookie is read, nothing is put into GOG's pages |
+| Rule 10 ("never types, reads or handles passwords or one-time codes") | Read as it was written: about an agent or a script driving Longboard. This is Longboard itself, for the person, on their yes. The code is never logged, and is held in memory only between GOG handing it over and the answer | Otherwise no browser could complete a sign-in at all. **If Andrew reads rule 10 more widely, this entry is the place to say so** |
+| The question | "Sign that program in?": that the program "would be able to act as you on GOG: to see what you own there and download it, until you sign it out", that the password is not shared, that Longboard cannot tell which program asks, and the file. The highlight starts on "Do not share" | It is more than a list, and must not look like the list's question |
+| The address with the code in it | Left at once for GOG's front page | So that it is not what stays on screen. It can still be in the session's history: the code is used once, by the asking program, moments later |
+| A no | `{"declined":true}`; the code goes nowhere and is dropped | As for a list |
+| What the asking program can do with it | Whatever GOG lets that launcher id do for the account | That is the amendment. Longboard's part ends at the file |
+| Scripted runs | The same `--hand-back-site=` stand-in, with a made-up code | No real code is ever in a test |
+
+**Tested:** unit tests for where a code is and is not taken from, and for
+what is written; end to end against an invented store, a yes and a no.
+**Not tested:** against GOG itself from Longboard (the same two addresses
+signed a real account in from Bilby's own window on 2026-12-04); with
+Bilby on a real TV.
 
 ## 2026-12-05: after a hand-back is answered, Longboard gets out of the way
 
