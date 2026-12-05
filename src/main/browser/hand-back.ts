@@ -4,7 +4,15 @@
 // holds the reader view's article, and which panel the last layout showed.
 import { renameSync, rmSync, writeFileSync } from 'node:fs';
 import { app, type WebContents } from 'electron';
-import { afterAnswer, LEAVE_DELAY_MS, DECLINED, HAND_BACKS, steamStorePage, steamWho, type HandBack } from '../handback';
+import {
+  afterAnswer,
+  LEAVE_DELAY_MS,
+  DECLINED,
+  HAND_BACKS,
+  steamStorePage,
+  steamWho,
+  type HandBack,
+} from '../handback';
 import { type Panel } from '../../shared/chrome';
 import { type Article } from '../../shared/reader';
 import { PRODUCT } from '../../shared/product';
