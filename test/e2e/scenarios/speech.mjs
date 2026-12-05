@@ -108,6 +108,15 @@ export default async function run() {
             JSON.stringify({ rgOwnedApps: signedIn(req) ? [570, 440] : [], rgWishlist: [10], secret: 'not passed on' }),
           );
       },
+      // A second invented store, which signs a launcher in: its sign-in page ends, as
+      // such pages do, at an address of the store's own that carries a one-time code.
+      '/codes/login/': (_req, res) =>
+        html(
+          res,
+          '<h1>Sign in</h1><script>setTimeout(() => { location.href = "/codes/on_login_success?origin=client&code=Pretend_code-123"; }, 2500);</script>',
+        ),
+      '/codes/on_login_success': (_req, res) => html(res, '<h1 id="done">Signed in</h1>'),
+      '/codes/': (_req, res) => html(res, '<h1 id="front">Front page of the second store</h1>'),
     });
     // The same store after it has changed how its front page says who is signed in.
     const changed = await serveFixtures({
@@ -312,6 +321,88 @@ export default async function run() {
         );
       },
     );
+
+    // A sign-in asked for: more than a list, and the question says so.
+    const signIn = (file) => [
+      '--hand-back=gog-sign-in',
+      `--hand-back-to=${file}`,
+      `--hand-back-site=${store.origin}/codes`,
+    ];
+    const asksToSignIn = (chrome) =>
+      until(
+        () => chrome.evaluate('document.querySelector("#panel h1")?.textContent'),
+        (t) => t === 'Sign that program in?',
+        80,
+      );
+    const signedFile = join(folder, 'signed.json');
+    await scenario('signing another program in to a store', { args: signIn(signedFile) }, async (app) => {
+      const chrome = await app.chrome();
+      check('the sign-in page of the store is opened', !!(await app.page(`${store.origin}/codes/login/`)), true);
+      check(
+        'once the store has signed the person in, they are asked',
+        await asksToSignIn(chrome),
+        'Sign that program in?',
+      );
+      const words = await chrome.evaluate(
+        '(document.getElementById("panel")?.ariaLabel ?? document.getElementById("panel")?.textContent)',
+      );
+      check(
+        'in plain words: that the program could act as them there, and where the sign-in would go',
+        [
+          words.includes('to be signed in to your GOG account'),
+          words.includes('It would be able to act as you on GOG'),
+          words.includes('Your password is not shared'),
+          words.includes(`written to this file: ${signedFile}`),
+        ],
+        [true, true, true, true],
+      );
+      check('with the highlight on the answer that changes nothing', await chrome.focused(), 'prompt-deny');
+      check('and nothing written before the answer', existsSync(signedFile), false);
+      check(
+        'the page whose address carried the code is not the one left on screen',
+        !!(await app.page(`${store.origin}/codes/`)),
+        true,
+      );
+      await sayYes(chrome, 300);
+      await until(
+        () => existsSync(signedFile),
+        (there) => there,
+        60,
+      );
+      check(
+        "a yes writes the store's one-time code, and nothing else",
+        existsSync(signedFile) ? readFileSync(signedFile, 'utf8') : null,
+        '{"code":"Pretend_code-123"}',
+      );
+      check('for this user only', (statSync(signedFile).mode & 0o077) === 0, true);
+      check(
+        'and Longboard, started only to ask, closes by itself',
+        await until(
+          () => app.child.exitCode !== null || app.child.signalCode !== null,
+          (gone) => gone,
+          60,
+        ),
+        true,
+      );
+    });
+
+    const unsignedFile = join(folder, 'unsigned.json');
+    await scenario('declining to sign another program in', { args: signIn(unsignedFile) }, async (app) => {
+      const chrome = await app.chrome();
+      check('the person is asked', await asksToSignIn(chrome), 'Sign that program in?');
+      await sleep(750);
+      await chrome.press('Enter', 400);
+      await until(
+        () => existsSync(unsignedFile),
+        (there) => there,
+        40,
+      );
+      check(
+        'a no is written as a no: the code goes nowhere',
+        existsSync(unsignedFile) ? readFileSync(unsignedFile, 'utf8') : null,
+        '{"declined":true}',
+      );
+    });
 
     // Closed before any answer: the program waiting is told no.
     const closedFile = join(folder, 'closed.json');

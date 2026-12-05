@@ -335,4 +335,7 @@ named and writes it to the file. The names are a list in that module; a
 program cannot name an address, a page or a cookie. Once the person has
 answered, Longboard gets out of the way so that the program that asked is in
 front again: one started only to ask closes, one that was already running is
-minimised (`afterAnswer`).
+minimised (`afterAnswer`). A name on the list is of one of two kinds: a "list",
+read from the site, or a "signIn", the site's own one-time sign-in code taken
+from the address its sign-in page ends at (`signInCode`), for which the
+question says that the program could act as the person there.

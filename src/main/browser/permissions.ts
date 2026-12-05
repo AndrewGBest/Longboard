@@ -4,7 +4,7 @@
 // download, a password, the speech model, an account to hand back.
 import { rmSync } from 'node:fs';
 import { voiceModelSize } from '../../shared/voice';
-import { DECLINED, HAND_BACKS, steamAnswer } from '../handback';
+import { DECLINED, HAND_BACKS, signInAnswer, steamAnswer } from '../handback';
 import { siteKey } from '../../shared/address';
 import { hasPermission, mayAsk, permissionDecision, withAnswers } from '../../shared/permissions';
 import { type Profile } from '../../shared/profile';
@@ -95,6 +95,19 @@ export function createPermissions(core: Core): PermissionsPart {
       if (!allow) {
         core.writeHandBack(asked.ask, DECLINED);
         core.backToAsker(asked.ask);
+        return;
+      }
+      // A sign-in: the one-time code the site gave, and nothing else. It was held
+      // in memory since the site handed it over, and is written only now.
+      if (HAND_BACKS[asked.ask.what].kind === 'signIn') {
+        const line = asked.code ? signInAnswer(asked.code) : null;
+        core.writeHandBack(asked.ask, line ?? DECLINED);
+        core.notify(
+          line
+            ? `That program is signed in to ${HAND_BACKS[asked.ask.what].site}. Going back to it`
+            : `${HAND_BACKS[asked.ask.what].site} gave no sign-in to share, so nothing was shared`,
+        );
+        if (line) core.backToAsker(asked.ask);
         return;
       }
       void asked.from

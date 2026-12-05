@@ -224,6 +224,8 @@ export interface ChromeState {
     /** Another program on this machine asked for something from a site the person is signed in to: share it? */
     | {
         what: 'handBack';
+        /** A list read from the site, or a sign-in: a way to act as the account there. */
+        kind: 'list' | 'signIn';
         site: string;
         wants: string;
         /** The file the answer goes to: the one thing known about who is asking. */ to: string;
