@@ -3,6 +3,28 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.39:
+
+- **The Flatpak no longer shows the wallet's own window, or black pages.**
+  In the Flatpak, Longboard could not reach KDE Wallet or GNOME Keyring,
+  so 0.3.38's own unlock screen never appeared there: the wallet asked in
+  a window of its own, and until it was answered every website stayed
+  black while Home worked. The Flatpak may now talk to the desktop's
+  keyring, and to nothing else new, so the unlock screen works there too.
+- **KDE Wallet is recognised under another desktop's name.** A session
+  that is not called KDE but runs KDE Wallet (a game console's session on
+  a KDE machine) now gets the same screen.
+- **A keyring that does not answer is said so on screen.** When the
+  desktop's keyring is one Longboard cannot open and nothing has answered
+  it for a minute, Longboard says what it is waiting for and offers
+  "Close, and start without the keyring next time". That next start
+  leaves the keyring alone, once; sites will ask you to sign in again.
+- **"Keyring off" now holds in the Flatpak.** With the keyring turned off
+  in Settings, the Flatpak still asked the wallet. It no longer does.
+- Tested in the built Flatpak with throw-away KDE and GNOME wallets. Not
+  tested on Fedora Kinoite itself, with KDE Wallet 6.24 inside a Flatpak,
+  or with a game controller on these screens.
+
 New in 0.3.38:
 
 - **A locked wallet is unlocked from the remote.** When KDE Wallet or
