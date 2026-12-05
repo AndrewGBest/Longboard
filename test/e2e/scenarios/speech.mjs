@@ -183,6 +183,16 @@ export default async function run() {
       );
       check('fetched as the signed-in browser, once', asked, [true]);
       check('for this user only', (statSync(file).mode & 0o077) === 0, true);
+      // Started for this alone: it closes, so the program that asked is in front again.
+      check(
+        'and Longboard, started only to ask, closes by itself once the answer is written',
+        await until(
+          () => app.child.exitCode !== null || app.child.signalCode !== null,
+          (gone) => gone,
+          60,
+        ),
+        true,
+      );
     });
 
     asked.length = 0;
@@ -201,6 +211,15 @@ export default async function run() {
         'a no is written as a no, and the list is never fetched',
         [existsSync(file) ? readFileSync(file, 'utf8') : null, asked.length],
         ['{"declined":true}', 0],
+      );
+      check(
+        'and after a no too, Longboard closes by itself',
+        await until(
+          () => app.child.exitCode !== null || app.child.signalCode !== null,
+          (gone) => gone,
+          60,
+        ),
+        true,
       );
     });
 
