@@ -42,7 +42,30 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
-## 2026-12-04, late night: the wallet's window in the Flatpak (not released)
+## 2026-12-04, late night: 0.3.39 released
+
+Andrew: "release it". Tagged `v0.3.39` at 86b57fc; six packages,
+checksums and build records published.
+
+- Before the tag, on the workflow's x64 packages: in the Flatpak's own
+  sandbox, KDE Wallet locked and not yet made, GNOME Keyring locked (own
+  screen, then a website loads), and a wallet that cannot be opened
+  (waiting screen after 60 s, the skip start loads a website). On the
+  tarball, every keyring scenario of the end-to-end suite.
+- After: published checksums match the downloads; the updater's own
+  check verifies the Flatpak and the tarball as 0.3.39 and refuses them
+  as 0.3.38.
+- The first build's arm64 job failed one check ("a page that is not in
+  front stands still": no view found); it passed when run again, and in
+  the release's own build. Not looked into: a flake until shown
+  otherwise (a guess).
+- Still not verified: Fedora Kinoite itself, KDE Wallet 6.24 inside a
+  Flatpak, a game controller on the keyring screens.
+- Open, from Andrew: "there's no way to close language options on
+  Netflix". Not started; needs which panel and what Back does, or a
+  Netflix sign-in on the VM (rules 8 and 10).
+
+## 2026-12-04, late night: the wallet's window in the Flatpak (released in 0.3.39)
 
 Andrew, on 0.3.38 on Fedora Kinoite, still got KDE Wallet's own window.
 Reproduced with the released Flatpak on the VM. Cause and fix are in
