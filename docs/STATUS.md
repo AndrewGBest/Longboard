@@ -57,11 +57,15 @@ DECISIONS ("the Flatpak may talk to the desktop's keyring").
   opens or makes the keyring, the browser opens, no keyring window, and a
   cookie kept before the change is still sent. One new scenario (KDE
   Wallet under the name "gamescope"), one new unit test.
-- **Verified on the built Flatpak** (workflow run 47440603052, commit
-  2529359, installed on the VM, nothing added at start): KDE Wallet
-  locked and not yet made, GNOME Keyring locked, on X11; KDE Wallet locked
-  on Wayland (a headless `kwin_wayland`). Longboard's screen each time,
-  the browser opens.
+- **Verified on the built Flatpak** (commit a4fcadd, built by the
+  workflow, installed on the VM, nothing added at start; X11): KDE Wallet
+  locked and not yet made, GNOME Keyring locked: Longboard's screen, then
+  a website loads. A wallet Longboard cannot open, unanswered: the waiting
+  screen after a minute, and the start after "Close, and start without
+  the keyring next time" loads a website. Keyring off in Settings with
+  the wallet locked: the website loads and nothing is asked of the wallet.
+  An earlier build of the same day also passed KDE Wallet locked on
+  Wayland (a headless `kwin_wayland`).
 - **Not verified:** KDE Wallet 6.24 with ksecretd inside a Flatpak;
   Kinoite itself; that Andrew's copy is the Flatpak at all.
 - **Black pages on Andrew's Kinoite box** (his words: "going to any page
