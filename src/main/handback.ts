@@ -49,7 +49,7 @@ export function afterAnswer(ask: Pick<HandBack, 'alone'>): 'close' | 'stepBack' 
 }
 
 /** How long the line saying what happened stays in front before Longboard gets out of the way. */
-export const BACK_AFTER_MS = 1500;
+export const LEAVE_DELAY_MS = 1500;
 
 /** Steam's own addresses: where signing in starts, the page that says who is signed in, and the list of what they own. */
 export const STEAM: Addresses = {
