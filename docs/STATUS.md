@@ -42,6 +42,20 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-05: a hand-back sends the person back (a pull request, not released)
+
+- Andrew, of signing in from Bilby on a TV: "Make sure longboard can send
+  you back to bilby after too." Once the person has answered a hand-back,
+  Longboard gets out of the way: one started only to ask closes, one that
+  was already running is minimised (DECISIONS, 2026-12-05). The contract
+  with Bilby is unchanged.
+- **Not run where it was written:** the dependencies could not be
+  installed there, so neither `npm run check` nor the end-to-end suite was
+  run by the agent that wrote this. The pull request's own checks are the
+  only run it has had; read them before merging.
+- **Not tested by anyone:** that a minimised Longboard leaves Bilby in
+  front on a real TV session; the whole exchange from Bilby with a remote.
+
 ## 2026-12-05: after 0.3.39, on Andrew's box (not released)
 
 - Andrew, on 0.3.39: no keyring window of any kind, wallet locked, no

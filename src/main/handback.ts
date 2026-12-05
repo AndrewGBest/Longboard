@@ -33,7 +33,23 @@ export interface HandBack {
   to: string;
   /** The site's addresses: Steam's own, except in a scripted run pointed at a stand-in on this machine. */
   at: Addresses;
+  /** True when this copy of Longboard was started for this request and nothing else. */
+  alone?: boolean;
 }
+
+/**
+ * What Longboard does once the person has answered: it gets out of the way,
+ * so that the program that asked is in front of them again without their
+ * doing anything. A Longboard that was started only to ask closes; one that
+ * was already running, with the person's own pages open, steps back and
+ * keeps them.
+ */
+export function afterAnswer(ask: Pick<HandBack, 'alone'>): 'close' | 'stepBack' {
+  return ask.alone === true ? 'close' : 'stepBack';
+}
+
+/** How long the line saying what happened stays in front before Longboard gets out of the way. */
+export const BACK_AFTER_MS = 1500;
 
 /** Steam's own addresses: where signing in starts, the page that says who is signed in, and the list of what they own. */
 export const STEAM: Addresses = {

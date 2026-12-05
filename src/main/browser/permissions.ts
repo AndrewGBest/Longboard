@@ -94,6 +94,7 @@ export function createPermissions(core: Core): PermissionsPart {
       core.layout();
       if (!allow) {
         core.writeHandBack(asked.ask, DECLINED);
+        core.backToAsker(asked.ask);
         return;
       }
       void asked.from
@@ -103,7 +104,8 @@ export function createPermissions(core: Core): PermissionsPart {
           const line = steamAnswer(asked.steamid, said);
           if (!line) throw new Error('not a list');
           core.writeHandBack(asked.ask, line);
-          core.notify(`The list was shared. Go back to the program that asked for it`);
+          core.notify(`The list was shared. Going back to the program that asked for it`);
+          core.backToAsker(asked.ask);
         })
         .catch(() => {
           core.writeHandBack(asked.ask, DECLINED);

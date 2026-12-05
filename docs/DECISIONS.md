@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-05: after a hand-back is answered, Longboard gets out of the way](#2026-12-05-after-a-hand-back-is-answered-longboard-gets-out-of-the-way)
 - [2026-12-04: a keyring that does not answer is said so on screen](#2026-12-04-a-keyring-that-does-not-answer-is-said-so-on-screen)
 - [2026-12-04: the Flatpak may talk to the desktop's keyring](#2026-12-04-the-flatpak-may-talk-to-the-desktops-keyring)
 - [2026-12-04: Longboard asks for the keyring's password on its own screen](#2026-12-04-longboard-asks-for-the-keyrings-password-on-its-own-screen)
@@ -93,6 +94,34 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-05: after a hand-back is answered, Longboard gets out of the way
+
+**Andrew, 2026-12-04**, of signing in to a store from the Bilby app store on
+a TV: "Make sure longboard can send you back to bilby after too." This adds
+to the entry of 2026-11-21 on handing something back; nothing of that
+contract changes (the same two options, the same file, the same lines).
+
+Until now a yes ended with "The list was shared. Go back to the program that
+asked for it", and Longboard stayed in front: with a remote, getting back
+was the person's to work out. The choices below are **the agent's
+assumptions**.
+
+| Question | Choice | Why |
+|---|---|---|
+| What "back" means | Longboard gets out of the way; it does not bring the other program forward | Longboard is not told which program asked (2026-11-21: it "cannot tell which program that is"), and on Wayland one program cannot put another in front anyway. The asking program was in front when it started Longboard, so it is what is underneath |
+| A Longboard started only to ask (`--hand-back=` on its own command line) | It closes, 1.5 seconds after the answer is written | It was opened for this and nothing else; left open it would be a browser on Steam's store that the person did not ask for |
+| A Longboard that was already running | Its window is minimised, with the person's pages kept | It has tabs of the person's own; closing them to go back would lose their place |
+| After a no | The same as after a yes | The person is done here either way |
+| After a failure (Steam's pages changed, or the list could not be fetched) | Longboard stays in front | The line saying why nothing was shared is the thing to read; the asking program is told no in the file as before |
+| Can the asking program choose? | No. `alone` is set by how Longboard was started, never by an option | One more thing a command line could ask for is one more thing to get wrong (`handBackFrom` ignores anything else: tested) |
+| A new request arriving in the 1.5 seconds | Longboard stays | The person is wanted here again |
+
+**Tested:** unit tests for the choice; end to end, a Longboard started only
+to ask closes by itself after a yes and after a no. **Not tested:** that a
+minimised Longboard leaves the asking program in front on a real TV session
+(the end-to-end run has no window manager to minimise into), and the whole
+exchange from Bilby on a real TV.
 
 ## 2026-12-04: a keyring that does not answer is said so on screen
 
