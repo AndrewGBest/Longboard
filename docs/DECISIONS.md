@@ -131,6 +131,7 @@ The first sign-in on the list is `gog-sign-in`. The choices below are
 | A no | `{"declined":true}`; the code goes nowhere and is dropped | As for a list |
 | What the asking program can do with it | Whatever GOG lets that launcher id do for the account | That is the amendment. Longboard's part ends at the file |
 | Scripted runs | The same `--hand-back-site=` stand-in, with a made-up code | No real code is ever in a test |
+| How the asking program knows it was understood | As soon as a request is taken up (of either kind), Longboard writes an empty file `<the answer's file>.asked`, for this user only, and removes it when the answer is written | A released Longboard that does not know `gog-sign-in` ignores it and shows a page; the asking program would wait ten minutes for nothing. With the mark it knows within seconds, and can sign the person in another way. Nothing is in the file |
 
 **Tested:** unit tests for where a code is and is not taken from, and for
 what is written; end to end against an invented store, a yes and a no.

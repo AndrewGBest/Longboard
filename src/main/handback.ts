@@ -58,6 +58,16 @@ export function afterAnswer(ask: Pick<HandBack, 'alone'>): 'close' | 'stepBack' 
   return ask.alone === true ? 'close' : 'stepBack';
 }
 
+/**
+ * The empty file that says "asked": written beside where the answer will go as
+ * soon as a request is taken up, and removed when the answer is written. It is
+ * how the asking program tells a Longboard that knows what was asked for from an
+ * older one that does not, without waiting for an answer that never comes.
+ */
+export function askedMark(to: string): string {
+  return `${to}.asked`;
+}
+
 /** How long the line saying what happened stays in front before Longboard gets out of the way. */
 export const LEAVE_DELAY_MS = 1500;
 

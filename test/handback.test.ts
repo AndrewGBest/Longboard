@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   afterAnswer,
+  askedMark,
   DECLINED,
   GOG,
   handBackFrom,
@@ -47,6 +48,12 @@ describe('getting out of the way once the person has answered', () => {
       '--hand-back-alone',
     ]);
     expect(ask?.alone).toBeUndefined();
+  });
+});
+
+describe('saying that a request was taken up', () => {
+  it('is an empty mark beside where the answer will go', () => {
+    expect(askedMark('/home/me/.cache/x/gog.json')).toBe('/home/me/.cache/x/gog.json.asked');
   });
 });
 
