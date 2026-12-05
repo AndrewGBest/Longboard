@@ -4,7 +4,7 @@
 // holds the reader view's article, and which panel the last layout showed.
 import { renameSync, rmSync, writeFileSync } from 'node:fs';
 import { app, type WebContents } from 'electron';
-import { afterAnswer, BACK_AFTER_MS, DECLINED, HAND_BACKS, steamStorePage, steamWho, type HandBack } from '../handback';
+import { afterAnswer, LEAVE_DELAY_MS, DECLINED, HAND_BACKS, steamStorePage, steamWho, type HandBack } from '../handback';
 import { type Panel } from '../../shared/chrome';
 import { type Article } from '../../shared/reader';
 import { PRODUCT } from '../../shared/product';
@@ -128,7 +128,7 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
       if (core.win.isDestroyed() || core.wanted || core.pending?.what === 'handBack') return;
       if (afterAnswer(ask) === 'close') app.quit();
       else core.win.minimize();
-    }, BACK_AFTER_MS);
+    }, LEAVE_DELAY_MS);
   };
   return { dropQuestion, writeHandBack, handBack, backToAsker };
 }
