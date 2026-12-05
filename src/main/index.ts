@@ -135,6 +135,16 @@ async function main(): Promise<void> {
   if (store) app.commandLine.appendSwitch('password-store', store);
   else if (skipped && !app.commandLine.hasSwitch('password-store'))
     app.commandLine.appendSwitch('password-store', 'basic');
+  // Kept from the keyring means kept from it by every road. The engine has a
+  // second one, the desktop's portal for secrets, which it takes inside a
+  // Flatpak whatever the switch above says; a locked keyring then asked in
+  // its own window all the same, and pages waited on it (measured
+  // 2026-12-04, docs/DECISIONS.md).
+  if (app.commandLine.getSwitchValue('password-store') === 'basic')
+    app.commandLine.appendSwitch(
+      'disable-features',
+      [app.commandLine.getSwitchValue('disable-features'), 'DbusSecretPortal'].filter(Boolean).join(','),
+    );
 
   // No spell-checking: on Linux the engine would download dictionaries from
   // Google by itself (Electron's documentation, spellchecker), a background

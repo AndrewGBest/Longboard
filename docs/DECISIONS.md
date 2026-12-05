@@ -120,6 +120,20 @@ fixes too."
   cannot be read in that run, and the screen says so.
 - "Close Longboard" is the other.
 
+**The engine's second road to the keyring, shut when the keyring is off
+(measured on the built Flatpak).** The first try of the start that goes
+without still loaded no website inside the Flatpak. There the engine asks
+for a secret through the desktop's portal (`RetrieveSecret`) whatever
+`--password-store` says, so "basic" did not keep it from the locked
+keyring. The same held for anyone with the keyring switched off in
+Settings: in the Flatpak a locked keyring still asked in its own window.
+Now, whenever the store is "basic", the engine is also started with
+`--disable-features=DbusSecretPortal`. Measured: no `RetrieveSecret` is
+made, the website loads, and a cookie kept by a start without the switch
+is still sent with it (the Flatpak's cookies are under the fixed key
+either way). What else the engine keeps under the portal's secret is
+**not known**; nothing of Longboard's own was found to depend on it.
+
 **Why close, not start again by itself.** Starting a copy from inside was
 tried both ways (the engine's own `app.relaunch`, and starting the program
 by hand, detached, a second and fourteen seconds later, with every
