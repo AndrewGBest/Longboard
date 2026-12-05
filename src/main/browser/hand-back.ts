@@ -6,6 +6,7 @@ import { renameSync, rmSync, writeFileSync } from 'node:fs';
 import { app, type WebContents } from 'electron';
 import {
   afterAnswer,
+  askedMark,
   LEAVE_DELAY_MS,
   DECLINED,
   HAND_BACKS,
@@ -69,6 +70,7 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
     try {
       writeFileSync(`${ask.to}.part`, line, { mode: 0o600 });
       renameSync(`${ask.to}.part`, ask.to);
+      rmSync(askedMark(ask.to), { force: true });
     } catch (err) {
       console.error(`[longboard] the answer could not be written: ${String(err).slice(0, 200)}`);
     }
@@ -150,6 +152,14 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
   const handBack = (ask: HandBack): void => {
     if (core.wanted && core.wanted !== ask) writeHandBack(core.wanted, DECLINED);
     core.wanted = ask;
+    // Said at once, beside where the answer will go: that this Longboard knows what
+    // was asked for. A program asking an older one for something it does not know
+    // would otherwise wait for an answer that never comes. The mark is empty.
+    try {
+      writeFileSync(askedMark(ask.to), '', { mode: 0o600 });
+    } catch {
+      // The answer itself will fail the same way, and say so.
+    }
     core.open(ask.at.signIn, false);
   };
 

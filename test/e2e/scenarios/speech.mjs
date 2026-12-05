@@ -339,6 +339,15 @@ export default async function run() {
       const chrome = await app.chrome();
       check('the sign-in page of the store is opened', !!(await app.page(`${store.origin}/codes/login/`)), true);
       check(
+        'and the program asking is told at once that this Longboard knows what was asked for',
+        await until(
+          () => existsSync(`${signedFile}.asked`),
+          (there) => there,
+          40,
+        ),
+        true,
+      );
+      check(
         'once the store has signed the person in, they are asked',
         await asksToSignIn(chrome),
         'Sign that program in?',
@@ -375,6 +384,7 @@ export default async function run() {
         '{"code":"Pretend_code-123"}',
       );
       check('for this user only', (statSync(signedFile).mode & 0o077) === 0, true);
+      check('the mark is gone once the answer is there', existsSync(`${signedFile}.asked`), false);
       check(
         'and Longboard, started only to ask, closes by itself',
         await until(
