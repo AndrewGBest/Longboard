@@ -94,8 +94,8 @@ the calendar in places** (the agent's slip; the commit dates are right).
   store page opened by its address. **Not verified:** arriving there by
   pressing a card in the store, and on his box.
 - Another session tagged `v0.3.40` at d79fbfe while this was going on
-  (hand-backs, GOG). The three fixes here (tile label, the notice in a
-  frame, this notice) and the keyring log line are after that tag: they
+  (hand-backs, GOG). The tile label and the keyring log line are in
+  that tag. The notice in a frame and this notice came after it: they
   are **not in 0.3.40** and need a release of their own.
 
 ## 2026-12-04, late night: 0.3.39 released
