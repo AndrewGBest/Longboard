@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.39, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.40, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -42,7 +42,27 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
-## 2026-12-05: a hand-back may be a sign-in (a pull request, not released)
+## 2026-12-05, evening: 0.3.40 released
+
+Andrew: "Release longboard". Tagged `v0.3.40` at d79fbfe; six packages,
+checksums and build records published.
+
+- In it: both hand-back changes below, and the Home tile label and the
+  keyring line in the log from the section after them.
+- After: the published checksum of the x64 AppImage matches the download.
+  The other five packages were not downloaded, and the updater's own
+  check was not run this time.
+- The release's first arm64 build failed ten end-to-end checks, all from
+  "things that do not close when asked" onward and all with no page to
+  drive ("page is null"). The job passed when run again, with nothing
+  changed. Not looked into: after one scenario lost its window the rest
+  could not find one (a guess). This is the second release in a row whose
+  arm64 job needed a second run.
+- Still not verified: a sign-in to GOG itself through the hand-back, Bilby
+  and this Longboard together on a TV, and that a Longboard that steps
+  back leaves the other program in front on every desktop.
+
+## 2026-12-05: a hand-back may be a sign-in (released in 0.3.40)
 
 - Andrew: "amend the longboard rule" (DECISIONS, 2026-12-05). Another
   program may now ask to be signed in to GOG (`--hand-back=gog-sign-in`):
@@ -53,7 +73,7 @@ the calendar in places** (the agent's slip; the commit dates are right).
   are its only run. **Not tested by anyone:** against GOG itself from
   Longboard; with Bilby on a real TV.
 
-## 2026-12-05: a hand-back sends the person back (a pull request, not released)
+## 2026-12-05: a hand-back sends the person back (released in 0.3.40)
 
 - Andrew, of signing in from Bilby on a TV: "Make sure longboard can send
   you back to bilby after too." Once the person has answered a hand-back,
@@ -67,7 +87,7 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Not tested by anyone:** that a minimised Longboard leaves Bilby in
   front on a real TV session; the whole exchange from Bilby with a remote.
 
-## 2026-12-05: after 0.3.39, on Andrew's box (not released)
+## 2026-12-05: after 0.3.39, on Andrew's box (released in 0.3.40)
 
 - Andrew, on 0.3.39: no keyring window of any kind, wallet locked, no
   keyring line in the log. That is what 0.3.39 does with the keyring
