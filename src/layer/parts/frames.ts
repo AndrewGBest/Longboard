@@ -16,8 +16,10 @@ export interface FramesPart {
   /**
    * Into a frame: it is given the cursor, and the shell tells the layer
    * inside it to take the highlight. `stay`: carry on where it was.
+   * `quiet`: an arrow came to rest on it, nobody pressed OK: if nothing in
+   * it takes the highlight, it stays on the frame and nothing more is done.
    */
-  enterFrame: (el: HTMLIFrameElement, stay: boolean) => void;
+  enterFrame: (el: HTMLIFrameElement, stay: boolean, quiet?: boolean) => void;
   /** The shell's answer: something in the frame took the highlight, nothing did, or what had it is gone. */
   frameIn: (state: 'in' | 'none' | 'lost', player?: boolean) => void;
   /** The highlight has left a frame of this page by `how`: carry on from the frame, that way. */
@@ -27,8 +29,11 @@ export interface FramesPart {
 export function createFrames(core: LayerCore): Omit<FramesPart, 'frameInside' | 'frameAsked'> {
   core.frameInside = null;
   core.frameAsked = null;
-  const enterFrame = (el: HTMLIFrameElement, stay: boolean): void => {
+  /** The frame now asked into was come to by an arrow (`enterFrame`, `quiet`). */
+  let quietAsk = false;
+  const enterFrame = (el: HTMLIFrameElement, stay: boolean, quiet = false): void => {
     core.frameAsked = el;
+    quietAsk = quiet;
     try {
       el.focus({ preventScroll: true });
       el.contentWindow?.focus();
@@ -97,6 +102,8 @@ export function createFrames(core: LayerCore): Omit<FramesPart, 'frameInside' | 
   });
   const frameIn = (state: 'in' | 'none' | 'lost', player = false): void => {
     const el = core.frameAsked ?? core.frameInside;
+    const quiet = quietAsk && !!core.frameAsked;
+    quietAsk = false;
     if (state === 'in') {
       core.frameInside = core.frameAsked ?? core.frameInside;
       core.frameAsked = null;
@@ -107,7 +114,14 @@ export function createFrames(core: LayerCore): Omit<FramesPart, 'frameInside' | 
       // screen covered the embedded player's whole control row.) This is
       // the browser's own full screen for the frame, which the page allows
       // or refuses; Back leaves the frame and the full screen with it.
-      if (player && !core.frame && core.frameInside && !core.doc.fullscreenElement && core.doc.fullscreenEnabled) {
+      if (
+        player &&
+        !quiet &&
+        !core.frame &&
+        core.frameInside &&
+        !core.doc.fullscreenElement &&
+        core.doc.fullscreenEnabled
+      ) {
         const into = core.frameInside;
         frameFull = into;
         void into.requestFullscreen().catch(() => {
@@ -125,7 +139,7 @@ export function createFrames(core: LayerCore): Omit<FramesPart, 'frameInside' | 
       core.view.focus();
     }
     core.nav.focus(el);
-    if (state === 'none' && !core.frame) {
+    if (state === 'none' && !core.frame && !quiet) {
       // Nothing in it can take the highlight (a player, a map): the pointer, on it.
       const box = el.getBoundingClientRect();
       core.overlay.toast('Pointer mode: this part of the page needs the pointer. Hold Back to leave it');

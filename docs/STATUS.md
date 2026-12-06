@@ -81,6 +81,12 @@ the calendar in places** (the agent's slip; the commit dates are right).
   and is held to the width beside the icon. Not reproduced on a screen
   like his; that the old words only just fitted at 16:9 is arithmetic,
   the cause on his screen a guess. End-to-end: 797 ok, 0 FAIL.
+- Andrew: the extensions store's "choose another browser" notice could
+  not be dismissed. Reproduced on the live store: it is a frame, and
+  only OK on its outline went into it. An arrow that lands on a small
+  frame pinned over the page now goes on into it (DECISIONS,
+  2026-12-05). **Verified** on the live store in a scripted run, and by
+  a new scenario on an invented page. **Not verified:** on his box.
 
 ## 2026-12-04, late night: 0.3.39 released
 

@@ -243,6 +243,34 @@ export default async function run() {
   );
 
   await scenario(
+    'a small notice in a frame, hung over the page',
+    { url: `${site.origin}/frames.html?callout` },
+    async (app) => {
+      const page = await app.page(`${site.origin}/frames.html`);
+      const { evaluate, press, focused } = page;
+      const at = async () => (await evaluate('__frame.messages')).filter((m) => m.startsWith('at ')).at(-1);
+      await sleep(1000);
+      await press('ArrowDown');
+      check('the highlight starts on the page', await focused(), 'above');
+      await press('ArrowRight', 1200);
+      check(
+        'an arrow that comes to the notice goes on into it: no OK on its outline, no pointer, nothing said',
+        [
+          await evaluate('document.activeElement?.id'),
+          (await at()) !== 'at nothing' && !!(await at()),
+          await page.pointerAt(),
+          (await page.toastText()) ?? null,
+        ],
+        ['frame', true, null, null],
+      );
+      await press('Enter', 600);
+      const pressed = (await evaluate('__frame.messages')).filter((m) => /^(clicked|typed|bought)/.test(m)).length;
+      const keyboard = await page.keyboardShown();
+      check('and OK there presses what the highlight is on', pressed > 0 || keyboard, true);
+    },
+  );
+
+  await scenario(
     'a frame with nothing in it to select',
     { url: `${site.origin}/frames.html?inner=inner-picture.html` },
     async (app) => {

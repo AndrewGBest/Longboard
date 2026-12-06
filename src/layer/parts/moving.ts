@@ -8,7 +8,7 @@ import { pageVideo, passedOver } from '../player';
 import { isSidewaysSlider, press } from '../spatial/controls';
 import { deepActiveElement, deepContains } from '../spatial/deep';
 import { edgeControl, rowArrow } from '../spatial/scrolling';
-import { clipRowOf, cutOffSideways, isVisible } from '../spatial/visibility';
+import { clipRowOf, cutOffSideways, isPinned, isVisible } from '../spatial/visibility';
 import type { LayerCore } from './core';
 import { BIG_FRAME_SHARE } from './core';
 
@@ -247,7 +247,22 @@ export function createMoving(
       if (trigger?.isConnected) core.nav.focus(trigger);
       moved = core.nav.move(dir);
     }
-    if (moved) return;
+    if (moved) {
+      // Come to rest on a small frame laid over the page, one that stays put
+      // as the page scrolls (a notice with its own buttons): the highlight
+      // goes on into it, as OK on the frame would send it. (Seen on an
+      // extensions store: a notice in a frame from the same company's other
+      // site hung from the top bar, and nothing said OK had to be pressed on
+      // its outline before its "no" could be reached.) A frame in the run of
+      // the page is still stopped at: it may be a player, which OK enters.
+      const on = core.nav.focused;
+      if (!core.hooks && on instanceof HTMLIFrameElement && on !== cameFrom && isPinned(on, core.view)) {
+        const b = on.getBoundingClientRect();
+        if (b.width * b.height < BIG_FRAME_SHARE * core.view.innerWidth * core.view.innerHeight)
+          core.enterFrame(on, false, true);
+      }
+      return;
+    }
     // On a frame that fills most of the screen (a sign-in prompt from the
     // service's own sign-in site) the arrows have nothing to move to here:
     // the highlight goes into the frame, as OK on the frame would have it.

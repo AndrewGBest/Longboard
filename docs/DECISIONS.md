@@ -9,6 +9,7 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 
 - [2026-12-05: a hand-back may be a sign-in (Andrew amends the rule of 2026-11-21)](#2026-12-05-a-hand-back-may-be-a-sign-in-andrew-amends-the-rule-of-2026-11-21)
 - [2026-12-05: after a hand-back is answered, Longboard gets out of the way](#2026-12-05-after-a-hand-back-is-answered-longboard-gets-out-of-the-way)
+- [2026-12-05: an arrow goes on into a small notice in a frame](#2026-12-05-an-arrow-goes-on-into-a-small-notice-in-a-frame)
 - [2026-12-04: a keyring that does not answer is said so on screen](#2026-12-04-a-keyring-that-does-not-answer-is-said-so-on-screen)
 - [2026-12-04: the Flatpak may talk to the desktop's keyring](#2026-12-04-the-flatpak-may-talk-to-the-desktops-keyring)
 - [2026-12-04: Longboard asks for the keyring's password on its own screen](#2026-12-04-longboard-asks-for-the-keyrings-password-on-its-own-screen)
@@ -166,6 +167,30 @@ to ask closes by itself after a yes and after a no. **Not tested:** that a
 minimised Longboard leaves the asking program in front on a real TV session
 (the end-to-end run has no window manager to minimise into), and the whole
 exchange from Bilby on a real TV.
+## 2026-12-05: an arrow goes on into a small notice in a frame
+
+Andrew, on the extensions store: the "choose another browser" notice
+could not be dismissed, its "no" could not be selected.
+
+**Measured** (the live store, a scripted run, 2026-12-05): the notice is
+a frame from the same company's other site, hung from the store's pinned
+top bar. Down from the bar put the highlight on the frame's outline. OK
+there sent the highlight in and the notice's "no" then worked; nothing
+on screen says to press OK on an outline, and the arrows moved on past
+it.
+
+**Assumption (the agent's):** an arrow that comes to rest on a frame
+which stays put as the page scrolls (inside something pinned) and shows
+on less than 40% of the screen sends the highlight on into it, as OK
+would. If nothing in it takes the highlight it stays on the frame, with
+no pointer and nothing said; a player found in it is not put full
+screen. Frames in the run of the page are stopped at as before: one may
+be a player, which OK enters and puts full screen, and a page of
+advertisements' frames should not swallow every arrow.
+
+Measured after: on the live store, Down from the bar lands on the
+notice's "no", Right and Left move between its two buttons, OK dismisses
+it. Not measured: other sites' notices of this kind.
 
 ## 2026-12-04: a keyring that does not answer is said so on screen
 

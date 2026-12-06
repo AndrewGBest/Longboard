@@ -23,6 +23,16 @@
   if (new URLSearchParams(location.search).has('first')) document.getElementById('above').remove();
   // "?big": and it is as big as the screen, with the rest of the page a long way below it.
   if (new URLSearchParams(location.search).has('big')) { document.body.style.padding = '0'; Object.assign(document.getElementById('frame').style, { width: '100vw', height: '100vh', margin: '0 0 900px', border: '0' }); }
+  // "?callout": the frame is a small notice hung from a bar pinned to the top of the screen, laid over the page.
+  if (new URLSearchParams(location.search).has('callout')) {
+    const bar = document.createElement('div');
+    Object.assign(bar.style, { position: 'fixed', top: '0', right: '0', height: '0' });
+    const frame = document.getElementById('frame');
+    Object.assign(frame.style, { position: 'absolute', top: '8px', right: '16px', width: '420px', height: '200px', margin: '0', background: '#fff' });
+    document.body.prepend(bar);
+    bar.append(frame);
+    document.getElementById('below').style.cssText = 'display: block; margin-top: 300px';
+  }
   document.getElementById('frame').src = `http://localhost:${location.port}/${new URLSearchParams(location.search).get('inner') ?? 'inner.html'}`;
 </script>
 </body>
