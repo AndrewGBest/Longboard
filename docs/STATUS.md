@@ -87,6 +87,16 @@ the calendar in places** (the agent's slip; the commit dates are right).
   frame pinned over the page now goes on into it (DECISIONS,
   2026-12-05). **Verified** on the live store in a scripted run, and by
   a new scenario on an invented page. **Not verified:** on his box.
+- Andrew: the store "says switch to Chrome" and will not install. That
+  is the store's own button, shut to every other browser; Longboard's
+  way is the menu's "Add this extension". Arriving at an extension's
+  page in the store now says so in a notice. **Verified** on a live
+  store page opened by its address. **Not verified:** arriving there by
+  pressing a card in the store, and on his box.
+- Another session tagged `v0.3.40` at d79fbfe while this was going on
+  (hand-backs, GOG). The three fixes here (tile label, the notice in a
+  frame, this notice) and the keyring log line are after that tag: they
+  are **not in 0.3.40** and need a release of their own.
 
 ## 2026-12-04, late night: 0.3.39 released
 

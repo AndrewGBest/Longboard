@@ -1,6 +1,6 @@
 // What the menu's entries and the Settings screen's buttons do. Also
 // clearSiteData, which the shell calls for "clear when Longboard closes".
-import { app, session } from 'electron';
+import { app, session, type WebContents } from 'electron';
 import { join } from 'node:path';
 import { type MenuAction, type SettingsAction } from '../../shared/chrome';
 import { addSaved, removeSaved } from '../../shared/home';
@@ -411,5 +411,31 @@ export function createMenu(core: Core): MenuPart {
         break;
     }
   };
+  // The store's own button says to switch browsers and cannot be pressed
+  // here; the way to add an extension is on Longboard's menu. Said once on
+  // arriving at an extension's page, and not again for the same one in a row.
+  let toldAbout: string | null = null;
+  const sayHowToAdd = (wc: WebContents, url: string): void => {
+    if (wc !== core.page) return;
+    const id = storeExtensionId(url);
+    if (!id) {
+      toldAbout = null;
+      return;
+    }
+    if (id === toldAbout || core.extensions.ids().includes(id)) return;
+    toldAbout = id;
+    core.notify('To add this extension, open the menu and choose "Add this extension"');
+  };
+  core.eachPage((wc) => {
+    // A page just arrived at has no layer to show a notice yet: once it is built, and a moment for the layer to start.
+    wc.on('did-navigate', () =>
+      wc.once('dom-ready', () =>
+        setTimeout(() => {
+          if (!wc.isDestroyed()) sayHowToAdd(wc, wc.getURL());
+        }, 600),
+      ),
+    );
+    wc.on('did-navigate-in-page', (_e, url, isMainFrame) => isMainFrame && sayHowToAdd(wc, url));
+  });
   return { menu, clearSiteData, settingsAction };
 }
