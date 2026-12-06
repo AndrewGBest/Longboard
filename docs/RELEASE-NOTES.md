@@ -3,6 +3,31 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.40:
+
+- **After a sign-in for another program, Longboard gets out of the way.**
+  The Bilby app store can ask Longboard to show a store's sign-in page on a
+  TV. Once you had answered Longboard's question, it stayed in front and
+  told you to go back yourself. Now a Longboard that was opened only for
+  that closes, and one that was already running steps back and keeps your
+  pages, so the program that asked is in front again.
+- **Another program can ask to be signed in to GOG.** Until now such a
+  program could only be handed a list (your Steam library). It can now ask
+  for a sign-in to GOG: Longboard shows GOG's own sign-in page, then asks
+  "Sign that program in?", saying in plain words that the program would be
+  able to act as you on GOG, to see what you own there and download it,
+  until you sign it out. Nothing is shared unless you say yes, and the
+  highlight starts on "Do not share". Your password is never shared.
+- **A program that asks is told at once that it was understood**, so one
+  asking an older Longboard for something it does not know no longer waits
+  for an answer that never comes.
+- On Home, the label on a tile ("Reviewed", "Yours") no longer runs over
+  the site's icon. Start-up says in the log which keyring was found.
+- Tested by the automated checks against invented stores. Not tested
+  against GOG itself from Longboard, with Bilby on a real TV, or that a
+  Longboard that steps back leaves the other program in front on every
+  desktop.
+
 New in 0.3.39:
 
 - **The Flatpak no longer shows the wallet's own window, or black pages.**
