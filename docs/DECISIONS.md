@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-06: an app has one tab](#2026-12-06-an-app-has-one-tab)
 - [2026-12-05: a hand-back may be a sign-in (Andrew amends the rule of 2026-11-21)](#2026-12-05-a-hand-back-may-be-a-sign-in-andrew-amends-the-rule-of-2026-11-21)
 - [2026-12-05: after a hand-back is answered, Longboard gets out of the way](#2026-12-05-after-a-hand-back-is-answered-longboard-gets-out-of-the-way)
 - [2026-12-05: an arrow goes on into a small notice in a frame](#2026-12-05-an-arrow-goes-on-into-a-small-notice-in-a-frame)
@@ -96,6 +97,35 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-06: an app has one tab
+
+Andrew: "Im noticing tabs building up as I use my webapps too, multiple
+netflix tabs, youtube tabs, etc. This isnt the intended flow".
+
+**Cause, read from the code and shown by a scenario:** tabs open at
+closing are kept and offered again behind the tab Longboard starts in.
+A start through an app's entry loaded the app in that first tab, and at
+closing it was written down together with the kept ones, the app's from
+last time among them. One more tab of the app for each start, up to the
+most that are kept.
+
+**Assumption (the agent's):** an app that lives in the shared session
+has one tab. Opening it, from its entry, the command line or its tile:
+
+- goes to a loaded tab that already shows the app's site, as it was
+  left, without loading it again (the one in front first);
+- otherwise loads it afresh in the first tab, as before;
+- and in both cases drops the app's tabs kept from the last run and not
+  yet loaded. Each of those was the app as it was left, and opening the
+  app is what takes its place.
+
+Loaded tabs are never closed by this: what is in them is the person's.
+Tabs of other sites, private tabs and apps with a session of their own
+are untouched. Not changed: a start with an address on the command line
+still adds to the kept tabs; nobody has reported that.
+
+The rule is `tabForApp` in `src/shared/tabs.ts`, unit-tested.
 
 ## 2026-12-05: a hand-back may be a sign-in (Andrew amends the rule of 2026-11-21)
 

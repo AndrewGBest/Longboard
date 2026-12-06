@@ -24,7 +24,7 @@ import { readJson, writeJson } from '../store';
 import { MENU_TIP } from '../../shared/about';
 import { addVisit, titleVisit } from '../../shared/history';
 import { wantsTv } from '../../shared/profile';
-import { keepsTabs, parseTabs, tabsToKeep, type KeptTab } from '../../shared/tabs';
+import { keepsTabs, parseTabs, tabForApp, tabsToKeep, type KeptTab } from '../../shared/tabs';
 import type { Core } from './core';
 import { isNotice } from './core';
 
@@ -48,6 +48,12 @@ export interface GoingPlacesPart {
   keptTab: (place: string) => KeptTab | undefined;
   /** Offers the tabs kept from the last run again, behind the tab Longboard starts in. Called once, at the start. */
   restoreTabs: () => void;
+  /**
+   * Opens an app that lives in the session everything shares: in the tab
+   * that already shows it, as it is, or afresh in the first tab; tabs of
+   * it kept from the last run go (shared/tabs.ts, `tabForApp`).
+   */
+  openAppInTab: (url: string, isApps: (url: string) => boolean) => void;
   /**
    * Makes the view for a place the page in front. A tab's view is kept
    * behind the one in front; an app's own view is closed when another
@@ -398,6 +404,25 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
     void core.page.loadURL(url).catch(() => undefined);
   };
 
+  const openAppInTab = (url: string, isApps: (url: string) => boolean): void => {
+    const { use, drop } = tabForApp(
+      // A private tab is left out: an app is not opened into one by its tile.
+      tabPlaces()
+        .filter((place) => !core.isPrivate(place))
+        .map((place) => ({
+          place,
+          url: waiting.get(place)?.url ?? core.views.get(place)?.webContents.getURL() ?? '',
+          waiting: waiting.has(place),
+        })),
+      isApps,
+      core.partition,
+    );
+    for (const place of drop) waiting.delete(place);
+    if (drop.length) saveTabs();
+    if (use === null) open(url, false, '');
+    else tabAction('switch', use);
+  };
+
   const openInSharedTab = (url: string): void =>
     open(url, false, core.isTab(core.lastTab) && !core.isPrivate(core.lastTab) ? core.lastTab : '');
 
@@ -652,6 +677,7 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
     tabPlaces,
     keptTab,
     restoreTabs,
+    openAppInTab,
     usePartition,
     open,
     openInSharedTab,

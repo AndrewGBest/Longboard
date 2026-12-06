@@ -46,3 +46,32 @@ export function parseTabs(raw: unknown): KeptTab[] {
 export function keepsTabs(config: { keepTabs?: boolean; clearOnExit?: boolean }): boolean {
   return config.keepTabs !== false && config.clearOnExit !== true;
 }
+
+/** A tab as the shell knows it when an app is opened: its place, its address, and whether it is one kept from the last run and not yet loaded. */
+export interface TabSeen {
+  place: string;
+  url: string;
+  waiting: boolean;
+}
+
+/**
+ * Where an app opens, given the tabs there are: an app has one tab, not
+ * one more each time it is started. `use` is a loaded tab that already
+ * shows the app (the one in front if it does, else the first), or null
+ * when none does and the app loads afresh. `drop` is every tab of the
+ * app's kept from the last run and not loaded: each was the app as it was
+ * left, and opening the app is what takes its place. Loaded tabs are never
+ * dropped: what is in them is the person's.
+ */
+export function tabForApp(
+  tabs: readonly TabSeen[],
+  isApps: (url: string) => boolean,
+  front: string,
+): { use: string | null; drop: string[] } {
+  const mine = tabs.filter((t) => isApps(t.url));
+  const loaded = mine.filter((t) => !t.waiting);
+  return {
+    use: (loaded.find((t) => t.place === front) ?? loaded[0])?.place ?? null,
+    drop: mine.filter((t) => t.waiting).map((t) => t.place),
+  };
+}

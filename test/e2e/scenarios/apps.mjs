@@ -227,6 +227,74 @@ export default async function run() {
     },
   );
 
+  // An app started from the app list while tabs of it are kept from earlier
+  // starts: before, each start put one more of it among the tabs.
+  await scenario(
+    'an app started again has one tab, not one more each time',
+    {
+      args: ['--app=fixture-app'],
+      seed: (data) => {
+        writeFileSync(
+          join(data, 'apps.json'),
+          JSON.stringify({
+            apps: [
+              {
+                id: 'fixture-app',
+                url: `${site.origin}/article.html`,
+                name: 'Fixture',
+                ownSession: false,
+                launcher: true,
+              },
+            ],
+          }),
+        );
+        writeFileSync(
+          join(data, 'tabs.json'),
+          JSON.stringify({
+            tabs: [
+              { url: `${site.origin}/article.html`, title: 'The app, last time' },
+              { url: `${site.origin}/results.html`, title: 'The app, the time before' },
+              { url: `http://localhost:${new URL(site.origin).port}/home.html`, title: 'Another site' },
+            ],
+          }),
+        );
+      },
+    },
+    async (app) => {
+      const page = await app.page(`${site.origin}/article.html`);
+      check('the app opens', !!page, true);
+      if (!page) return;
+      const kept = () =>
+        JSON.parse(readFileSync(join(app.userData, 'tabs.json'), 'utf8')).tabs.map(
+          (t) => new URL(t.url).host + new URL(t.url).pathname,
+        );
+      const port = new URL(site.origin).port;
+      check(
+        "its tabs kept from earlier starts are gone, and another site's tab is still there",
+        await until(kept, (tabs) => tabs.length === 2, 60),
+        [`127.0.0.1:${port}/article.html`, `localhost:${port}/home.html`],
+      );
+      await page.evaluate('window.__same = true');
+      await page.press('Escape', 600);
+      const chrome = await app.chrome();
+      await until(
+        () => chrome.focused(),
+        (id) => id === 'app-0',
+        20,
+      );
+      await chrome.press('Enter', 800);
+      check(
+        'its tile on Home goes back to the tab it is in, as it was left',
+        [await page.evaluate('window.__same === true'), await page.evaluate('document.visibilityState')],
+        [true, 'visible'],
+      );
+      check('and there are still two tabs', await kept(), [
+        `127.0.0.1:${port}/article.html`,
+        `localhost:${port}/home.html`,
+      ]);
+    },
+  );
+
   // Run as a Flatpak, Longboard has a data folder of its own that no desktop
   // reads. An app's entry goes to the desktop's folder all the same, started
   // the way a Flatpak is started; and one added by a version that got this

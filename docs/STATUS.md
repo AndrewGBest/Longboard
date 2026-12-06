@@ -87,6 +87,15 @@ checksums and build records published.
 - **Not tested by anyone:** that a minimised Longboard leaves Bilby in
   front on a real TV session; the whole exchange from Bilby with a remote.
 
+## 2026-12-06: one tab for an app (not released)
+
+- Andrew: tabs of his web apps pile up. Cause found in the code: every
+  start through an app's entry added the app to the tabs kept from last
+  time. An app now has one tab (DECISIONS, 2026-12-06). Unit tests and
+  a new scenario; **not verified** on his box.
+- Not in any release, with the two store fixes of 2026-12-05 (the
+  notice in a frame, "how to add an extension"): they need a 0.3.41.
+
 ## 2026-12-05: after 0.3.39, on Andrew's box (released in 0.3.40)
 
 - Andrew, on 0.3.39: no keyring window of any kind, wallet locked, no

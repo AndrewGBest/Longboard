@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { launchCommand, removeLauncher, writeLauncher } from '../../platform';
 import {
   addApp,
+  appFor,
   appPartition,
   launcherEntry,
   launcherFileName,
@@ -109,7 +110,9 @@ export function createApps(core: Core): AppsPart {
   const openApp = (id: string): boolean => {
     const item = core.apps.find((a) => a.id === id);
     if (!item) return false;
-    core.open(item.url, false, appPartition(item));
+    // An app with a session of its own has a view of its own. Any other is a tab's page, and has one tab.
+    if (item.ownSession) core.open(item.url, false, appPartition(item));
+    else core.openAppInTab(item.url, (url) => appFor(core.apps, url)?.id === item.id);
     return true;
   };
   // The window takes the name and icon of the app in front, so the TV's

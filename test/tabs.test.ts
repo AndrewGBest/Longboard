@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepsTabs, MAX_KEPT_TABS, parseTabs, tabsToKeep } from '../src/shared/tabs';
+import { keepsTabs, MAX_KEPT_TABS, parseTabs, tabForApp, tabsToKeep } from '../src/shared/tabs';
 import { parseConfig } from '../src/shared/config';
 import { changeSetting, resetSettings } from '../src/shared/settings';
 
@@ -62,5 +62,33 @@ describe('the tabs kept for the next start', () => {
     expect(changeSetting({ keepTabs: false }, 'keepTabs', null)).toEqual({});
     expect(changeSetting({}, 'keepTabs', 'x')).toBeNull();
     expect(resetSettings({ keepTabs: false })).toEqual({});
+  });
+});
+
+describe('the tab an app opens in', () => {
+  const isApps = (url: string): boolean => url.startsWith('https://films.example/');
+  it('is none when no tab shows the app, and nothing is dropped', () => {
+    expect(tabForApp([{ place: '', url: 'https://news.example/', waiting: false }], isApps, '')).toEqual({
+      use: null,
+      drop: [],
+    });
+  });
+  it('drops every tab of the app kept from the last run, and no other', () => {
+    const tabs = [
+      { place: '', url: '', waiting: false },
+      { place: 'tab:1', url: 'https://films.example/browse', waiting: true },
+      { place: 'tab:2', url: 'https://news.example/', waiting: true },
+      { place: 'tab:3', url: 'https://films.example/watch/1', waiting: true },
+    ];
+    expect(tabForApp(tabs, isApps, '')).toEqual({ use: null, drop: ['tab:1', 'tab:3'] });
+  });
+  it('is a loaded tab that already shows the app, the one in front first, and loaded tabs are never dropped', () => {
+    const tabs = [
+      { place: '', url: 'https://films.example/a', waiting: false },
+      { place: 'tab:4', url: 'https://films.example/b', waiting: false },
+      { place: 'tab:5', url: 'https://films.example/c', waiting: true },
+    ];
+    expect(tabForApp(tabs, isApps, 'tab:4')).toEqual({ use: 'tab:4', drop: ['tab:5'] });
+    expect(tabForApp(tabs, isApps, 'tab:9')).toEqual({ use: '', drop: ['tab:5'] });
   });
 });
