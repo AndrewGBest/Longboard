@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-08: Back moves the pointer off a panel over the picture](#2026-12-08-back-moves-the-pointer-off-a-panel-over-the-picture)
 - [2026-12-06: an app has one tab](#2026-12-06-an-app-has-one-tab)
 - [2026-12-05: a hand-back may be a sign-in (Andrew amends the rule of 2026-11-21)](#2026-12-05-a-hand-back-may-be-a-sign-in-andrew-amends-the-rule-of-2026-11-21)
 - [2026-12-05: after a hand-back is answered, Longboard gets out of the way](#2026-12-05-after-a-hand-back-is-answered-longboard-gets-out-of-the-way)
@@ -97,6 +98,36 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-08: Back moves the pointer off a panel over the picture
+
+Andrew: "there's no way to close language options on Netflix", then a
+photograph of the TV: the film service's audio and subtitles panel open
+over the middle of the picture, Longboard's highlight on the panel's
+button, and the site's own grey hover mark on the entry in the middle of
+the screen.
+
+**Reading of the photograph (an inference, not a measurement):** the
+pointer was over that entry. Longboard puts the pointer in the middle of
+the screen, once a second while the highlight is on the controls, to
+keep a player's controls up (`player-controls.ts`). A panel that stays
+open while the pointer is over it never closes then; Back cleared the
+highlight but left the pointer where it was. No sign-in to the service
+was used, so the site's markup was not looked at and no selector was
+added (rules 8 and 10).
+
+**Assumption (the agent's):** in a player, Back first moves the pointer
+off a panel lying over the middle of the screen, onto a point of the
+picture that no panel covers (`panelAt`, `restingPoint` in
+`src/layer/player.ts`). A "panel" is the biggest thing at the point
+that is smaller than 60% of the screen. This is done once per panel: if
+the panel is still there at the next Back, Back goes on as before
+(Escape, then leaving the player), so a panel that needs something else
+cannot trap Back.
+
+Shown on an invented player whose panel behaves this way: the old code
+left it open, the new one closes it. **Not verified** on the service
+itself.
 
 ## 2026-12-06: an app has one tab
 

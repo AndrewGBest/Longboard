@@ -1,5 +1,5 @@
 // Back: closing what is open, leaving the player, then asking the shell to go back.
-import { playerIsOwnPage } from '../player';
+import { panelAt, playerIsOwnPage, restingPoint } from '../player';
 import { firstMatch } from '../profile/rules';
 import { press } from '../spatial/controls';
 import { deepActiveElement } from '../spatial/deep';
@@ -36,6 +36,29 @@ export function createBack(
   let backStreak = 0;
   core.playerMenuSeen = false;
   core.browseUrl = null;
+  /** Panels Back has already moved the pointer off once: the next Back for one still there goes on as before. */
+  const movedOff = new WeakSet<Element>();
+  /**
+   * The pointer is kept in the middle of the screen to keep a player's
+   * controls up (player-controls.ts), and a panel the player opens there
+   * stays open while the pointer is over it. (Seen on a film service's
+   * player, in a photograph from a TV: its list of audio and subtitle
+   * languages could not be closed, and the pointer's own highlight sat on
+   * the entry in the middle of the screen.) Back moves the pointer onto the
+   * picture, clear of the panel, once for each panel. True when it did.
+   */
+  const pointerOffPanel = (): boolean => {
+    const w = core.view.innerWidth;
+    const h = core.view.innerHeight;
+    const panel = panelAt(core.doc, core.view, w / 2, h / 2);
+    if (!panel || movedOff.has(panel)) return false;
+    const to = restingPoint(w, h, (x, y) => panelAt(core.doc, core.view, x, y) !== null);
+    if (!to) return false;
+    movedOff.add(panel);
+    core.ignorePointerUntil = Date.now() + 500;
+    core.send({ kind: 'hover', x: to.x, y: to.y });
+    return true;
+  };
   const back = (): void => {
     // An app made for TVs does its own going back, whichever key or button
     // asked for it. The page's history is no guide: such an app adds to it
@@ -104,11 +127,14 @@ export function createBack(
       return;
     }
     if (core.inPlayer()) {
+      const off = pointerOffPanel();
       // First Back leaves the controls and returns to the picture.
       if (core.onPlayerControl()) {
         core.nav.clear();
         return;
       }
+      // Off the controls already, a Back that moved the pointer off a panel has done its work.
+      if (off) return;
       // A player in an embedded frame is left by leaving the frame: the page
       // round it is still there, and the highlight goes back to the frame.
       if (core.frame) {

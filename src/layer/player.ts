@@ -303,3 +303,53 @@ export function isFullScreenButton(el: Element): boolean {
     .replace(/\s+/g, ' ');
   return name.length <= 40 && /\bfull ?screen\b/i.test(name) && !/\b(exit|leave|close|quit)\b/i.test(name);
 }
+
+/** Share of the screen at or above which a thing under the pointer is the picture, or a layer over all of it, and not a panel. */
+export const PANEL_MOST_SHARE = 0.6;
+
+/**
+ * A panel laid over the picture at a point (a list of audio and subtitle
+ * languages, say): the biggest thing there that is still smaller than
+ * `PANEL_MOST_SHARE` of the screen. Null when what is there is the picture
+ * itself or a layer over all of it.
+ */
+export function panelAt(doc: Document, view: Window, x: number, y: number): Element | null {
+  const screen = view.innerWidth * view.innerHeight;
+  let panel: Element | null = null;
+  for (
+    let el = doc.elementFromPoint(x, y);
+    el && el !== doc.body && el !== doc.documentElement;
+    el = el.parentElement
+  ) {
+    const r = el.getBoundingClientRect();
+    if (r.width * r.height >= PANEL_MOST_SHARE * screen) break;
+    panel = el;
+  }
+  return panel;
+}
+
+/**
+ * Where the pointer can rest in a player without being over a panel: the
+ * first of a few points on the picture, away from the middle where panels
+ * open and the edges where control bars are, that `isPanel` says no to.
+ * Null when every one is covered.
+ */
+export function restingPoint(
+  width: number,
+  height: number,
+  isPanel: (x: number, y: number) => boolean,
+): { x: number; y: number } | null {
+  const points: Array<[number, number]> = [
+    [0.1, 0.45],
+    [0.9, 0.45],
+    [0.5, 0.3],
+    [0.1, 0.3],
+    [0.9, 0.3],
+  ];
+  for (const [fx, fy] of points) {
+    const x = Math.round(width * fx);
+    const y = Math.round(height * fy);
+    if (!isPanel(x, y)) return { x, y };
+  }
+  return null;
+}

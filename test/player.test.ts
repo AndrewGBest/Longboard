@@ -13,6 +13,7 @@ import {
   playerIsOwnPage,
   isFullScreenButton,
   shownPlayerRoot,
+  restingPoint,
 } from '../src/layer/player';
 import { SpatialNavigator } from '../src/layer/spatial/navigator';
 import {
@@ -471,5 +472,22 @@ describe("the site's player, shown before its video has started", () => {
     expect(shownPlayerRoot(document, [])).toBeNull();
     sized('<div id="p" style="opacity:0" data-box="960,540"></div>');
     expect(shownPlayerRoot(document, ['#p'])).toBeNull();
+  });
+});
+
+describe('where the pointer rests in a player', () => {
+  it('is on the picture, left of the middle, when nothing covers it there', () => {
+    expect(restingPoint(1000, 500, () => false)).toEqual({ x: 100, y: 225 });
+  });
+  it('goes round a panel: a panel over the left half sends it to the right', () => {
+    expect(restingPoint(1000, 500, (x) => x < 500)).toEqual({ x: 900, y: 225 });
+  });
+  it('is never the middle of the screen, where panels open', () => {
+    const seen: Array<[number, number]> = [];
+    restingPoint(1000, 500, (x, y) => (seen.push([x, y]), true));
+    expect(seen.some(([x, y]) => x === 500 && y === 250)).toBe(false);
+  });
+  it('is null when every point is covered', () => {
+    expect(restingPoint(1000, 500, () => true)).toBeNull();
   });
 });

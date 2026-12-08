@@ -15,6 +15,10 @@
   #menu { position: absolute; right: 40px; top: 80px; background: #222; padding: 12px; }
   #menu label { display: block; width: 240px; height: 36px; }
   #menu input { opacity: 0; }
+  #langs-panel { position: absolute; left: 30%; top: 15%; width: 60%; height: 60%; background: #223; margin: 0; padding: 16px; list-style: none; }
+  #langs-panel button { display: block; width: 280px; height: 40px; margin: 4px 0; }
+  #langs-panel button:hover { background: #889; }
+  #langs { left: calc(50% + 150px); }
 </style>
 </head>
 <body>
@@ -42,7 +46,12 @@
     if (!controls) {
       controls = document.createElement('div');
       controls.id = 'controls';
-      controls.innerHTML = '<button id="pp">pp</button><button id="more">more</button>';
+      controls.innerHTML = '<button id="pp">pp</button><button id="more">more</button>' + (panelMode ? '<button id="langs">langs</button>' : '');
+      if (panelMode) {
+        const langs = controls.querySelector('#langs');
+        langs.onclick = openPanel;
+        langs.addEventListener('mouseenter', openPanel);
+      }
       controls.querySelector('#pp').onclick = () => (video.paused ? video.play() : video.pause());
       controls.querySelector('#more').onclick = () => {
         if (controls.querySelector('#menu')) return controls.querySelector('#menu').remove();
@@ -54,6 +63,26 @@
     clearTimeout(hideTimer);
     hideTimer = setTimeout(hide, 1500);
   };
+  // With "?panel": a languages button whose panel opens over the middle of the
+  // picture, on a click or when the pointer comes to the button, and stays open
+  // while the pointer is over the panel or the button. Moving the pointer
+  // anywhere else closes it; Escape does not.
+  const panelMode = new URLSearchParams(location.search).has('panel');
+  state.panelOpen = false;
+  state.picked = null;
+  function openPanel() {
+    if (document.getElementById('langs-panel')) return;
+    const panel = document.createElement('ul');
+    panel.id = 'langs-panel';
+    panel.innerHTML = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'].map((n) => `<li><button id="lang-${n}">${n}</button></li>`).join('');
+    panel.querySelectorAll('button').forEach((b) => (b.onclick = () => (state.picked = b.textContent)));
+    player.append(panel);
+    state.panelOpen = true;
+  }
+  player.addEventListener('mousemove', (e) => {
+    const panel = document.getElementById('langs-panel');
+    if (panel && !e.target.closest('#langs-panel, #langs')) { panel.remove(); state.panelOpen = false; }
+  });
   player.addEventListener('mousemove', () => { state.moves++; show(); });
 
   // With "?needsClick" the player answers its keys only once it has been clicked, as some do; a click on the picture plays or pauses.
@@ -65,6 +94,7 @@
     if (e.key === ' ') { state.space++; video.paused ? video.play() : video.pause(); }
     if (e.key === 'ArrowLeft') state.left++;
     if (e.key === 'ArrowRight') state.right++;
+    if (e.key === 'Escape' && document.getElementById('langs-panel')) { state.escape++; return; }
     if (e.key === 'Escape') {
       state.escape++;
       const menu = document.getElementById('menu');

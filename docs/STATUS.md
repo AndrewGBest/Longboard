@@ -87,6 +87,16 @@ checksums and build records published.
 - **Not tested by anyone:** that a minimised Longboard leaves Bilby in
   front on a real TV session; the whole exchange from Bilby with a remote.
 
+## 2026-12-08: the languages panel in a film service's player (not released)
+
+- Andrew's photograph: the panel open, the site's hover mark on the
+  middle entry. Read as the pointer Longboard keeps in the middle of the
+  screen holding the panel open. Back now moves the pointer off such a
+  panel (DECISIONS, 2026-12-08). A scenario on an invented player fails
+  on the old code and passes on the new. **Not verified** on the service:
+  that the panel closes when the pointer leaves it is a guess from the
+  photograph.
+
 ## 2026-12-08: 0.3.41 released
 
 Andrew: "Release them". Tagged `v0.3.41` at 386c0b4: one tab for an

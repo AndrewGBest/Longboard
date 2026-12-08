@@ -309,6 +309,40 @@ export default async function run() {
     check('the button laid over the whole picture is never landed on', await focused(), 'x');
   });
 
+  // A made-up player with a languages panel that opens over the middle of the
+  // picture and stays open while the pointer is over it; Escape does not shut
+  // it. (A film service's panel was photographed on a TV, 2026-12-08, that
+  // could not be closed; the pointer's own highlight sat on its middle entry.)
+  await scenario(
+    'a panel over the picture that stays open under the pointer',
+    { url: `${site.origin}/player.html?panel` },
+    async (app) => {
+      const page = await app.page(site.origin);
+      const { evaluate, focused, press } = page;
+      await sleep(1500);
+      await press('ArrowDown', 700);
+      for (let i = 0; i < 6 && (await focused()) !== 'langs'; i++) await press('ArrowRight', 400);
+      check('the highlight reaches the languages button', await focused(), 'langs');
+      await press('Enter', 900);
+      check('OK opens its panel', await evaluate('__p.panelOpen'), true);
+      for (let i = 0; i < 4 && !String(await focused()).startsWith('lang-'); i++) await press('ArrowUp', 500);
+      check('the highlight goes into the panel', String(await focused()).startsWith('lang-'), true);
+      await sleep(2500);
+      check('the panel stays open while the highlight is in it', await evaluate('__p.panelOpen'), true);
+      await press('Escape', 1200);
+      check(
+        'Back closes the panel: the pointer is moved off it, and the player is still there',
+        [await evaluate('__p.panelOpen'), await evaluate('__p.closed'), await focused()],
+        [false, 0, null],
+      );
+      await sleep(1500);
+      check('and the panel stays closed', await evaluate('__p.panelOpen'), false);
+      await press('ArrowDown', 700);
+      check('the arrows bring the controls back', (await focused()) !== null, true);
+      check('without opening the panel again', await evaluate('__p.panelOpen'), false);
+    },
+  );
+
   // A made-up player that ignores its keys until it has been clicked, as a
   // sports network's live player was seen to (2026-11-23).
   await scenario(
