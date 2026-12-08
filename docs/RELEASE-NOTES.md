@@ -3,6 +3,26 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.41:
+
+- **A web app has one tab.** Each time an app was started, Longboard
+  kept the app's tab from last time and opened it again in another, so
+  tabs of the same app piled up. Opening an app now goes back to the tab
+  it is in, as you left it, and its old tabs from earlier starts are
+  closed the first time you open it. Tabs of other sites, private tabs
+  and apps that keep their own sign-ins are left as they are.
+- **The extensions store's "Choose Chrome" notice can be dismissed.** It
+  is a small frame laid over the page, and the highlight only went into
+  it if you pressed OK on its outline. Now an arrow that reaches a frame
+  like this goes straight in, so its "no" can be chosen.
+- **The store says how to add an extension.** Its own "Add to Chrome"
+  button is shut to every other browser. On an extension's page,
+  Longboard now says to open the menu and choose "Add this extension",
+  which is how extensions are added.
+- Tested by automated tests and on the live store. Not yet tested on a
+  TV, nor the "how to add" notice when the page is reached from a card
+  in the store.
+
 New in 0.3.40:
 
 - **After a sign-in for another program, Longboard gets out of the way.**
