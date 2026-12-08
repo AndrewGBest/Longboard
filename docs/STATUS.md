@@ -87,7 +87,27 @@ checksums and build records published.
 - **Not tested by anyone:** that a minimised Longboard leaves Bilby in
   front on a real TV session; the whole exchange from Bilby with a remote.
 
-## 2026-12-08: the languages panel in a film service's player (not released)
+## 2026-12-08, later: 0.3.42 released
+
+Andrew: "Go ahead". Tagged `v0.3.42` at 97e873a (Back moves the pointer
+off a panel over a player's picture).
+
+- Before the tag: the player scenarios on the workflow's x64 tarball.
+- After: eight files published; checksums match; the updater's own
+  check verifies the Flatpak and tarball as 0.3.42 and refuses them as
+  0.3.41.
+- **Flaky on GitHub's x64 runner, three times now** (0.3.39 arm64 once,
+  0.3.42's build once, its release build in four scenarios): a scenario
+  whose page never appears. In the failed starts the playback
+  component's line never came: the page waits for that download from
+  Google, and the harness gives a page 20 seconds while the app waits up
+  to 45. Each passed when run again and passes here. Not fixed: the
+  harness could start pages without waiting for the component. A guess
+  that this is the whole cause; the download time was not measured.
+- Still open: whether 0.3.42 closes the service's panel on Andrew's TV;
+  whether websites load there since 0.3.39.
+
+## 2026-12-08: the languages panel in a film service's player (released in 0.3.42)
 
 - Andrew's photograph: the panel open, the site's hover mark on the
   middle entry. Read as the pointer Longboard keeps in the middle of the
