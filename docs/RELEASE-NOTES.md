@@ -3,6 +3,18 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.42:
+
+- **Back closes a player's language panel.** To keep a video player's
+  controls on screen, Longboard keeps the pointer in the middle of the
+  screen, and a panel that opens there (such as a list of audio and
+  subtitle languages) stayed open under it. Back now moves the pointer
+  onto the picture, away from the panel, so a panel that closes when the
+  pointer leaves it closes. If it is still open, the next Back works as
+  before.
+- Tested on a made-up player that behaves this way. Not yet tested on
+  the film service where it was seen.
+
 New in 0.3.41:
 
 - **A web app has one tab.** Each time an app was started, Longboard
