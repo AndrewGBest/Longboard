@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.40, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.41, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -87,14 +87,30 @@ checksums and build records published.
 - **Not tested by anyone:** that a minimised Longboard leaves Bilby in
   front on a real TV session; the whole exchange from Bilby with a remote.
 
-## 2026-12-06: one tab for an app (not released)
+## 2026-12-08: 0.3.41 released
+
+Andrew: "Release them". Tagged `v0.3.41` at 386c0b4: one tab for an
+app, the store's notice in a frame, the "how to add an extension"
+notice.
+
+- Before the tag, on the workflow's x64 tarball: the scenarios for an
+  app's tab, kept tabs, starting an app, frames and the notice in a
+  frame; and the live store, where the notice shows on an extension's
+  page.
+- After: six packages published; checksums match; the updater's own
+  check verifies the Flatpak and tarball as 0.3.41 and refuses them as
+  0.3.40.
+- Still open from Andrew: whether websites load on his box since
+  0.3.39; the Netflix language options (needs which panel and what Back
+  does, or a sign-in on the VM).
+
+## 2026-12-06: one tab for an app (released in 0.3.41)
 
 - Andrew: tabs of his web apps pile up. Cause found in the code: every
   start through an app's entry added the app to the tabs kept from last
   time. An app now has one tab (DECISIONS, 2026-12-06). Unit tests and
   a new scenario; **not verified** on his box.
-- Not in any release, with the two store fixes of 2026-12-05 (the
-  notice in a frame, "how to add an extension"): they need a 0.3.41.
+- Released in 0.3.41 with the two store fixes of 2026-12-05.
 
 ## 2026-12-05: after 0.3.39, on Andrew's box (released in 0.3.40)
 
