@@ -95,6 +95,10 @@ checksums and build records published.
   on the button that opened it (DECISIONS, 2026-12-08, second part).
   Reproduced on an invented player with 0.3.42's code; fixed there.
   **Not verified** on the service.
+- The first 0.3.43 build failed that scenario on GitHub's x64 runner: a
+  race between Back and the controls' keep-alive movement. Fixed (a new
+  movement drops the old one's pending steps); the scenario now forces
+  the race.
 
 ## 2026-12-08, later: 0.3.42 released
 

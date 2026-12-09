@@ -349,6 +349,10 @@ export default async function run() {
         [await evaluate('__p.panelOpen'), String(await focused()).startsWith('lang-')],
         [true, true],
       );
+      // Back pressed just as one of the movements that keep the controls up begins: its later steps must not put the pointer back.
+      await evaluate(
+        'new Promise((done) => { const at = __p.moves; const t = setInterval(() => { if (__p.moves > at) { clearInterval(t); done(); } }, 5); })',
+      );
       await press('Escape', 1200);
       check(
         'Back closes the panel: the pointer is moved off it, and the player is still there',

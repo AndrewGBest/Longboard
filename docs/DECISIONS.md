@@ -143,6 +143,14 @@ leaves it stuck with the highlight on the other controls, and Back fails
 on it, as on Andrew's TV; the new code closes it. Still **not verified**
 on the service.
 
+A race found by GitHub's test machine on the 0.3.43 build: each
+movement that keeps the controls up is four steps over 120 ms, and a
+Back pressed just after one began had its move off the panel undone by
+the remaining steps. A new pointer movement now drops the steps still
+pending from the last one. The scenario presses Back at that moment on
+purpose: without the change it failed 1 run in 3; with it, 9 in 9
+passed.
+
 ## 2026-12-06: an app has one tab
 
 Andrew: "Im noticing tabs building up as I use my webapps too, multiple

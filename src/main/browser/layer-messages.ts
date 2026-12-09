@@ -41,26 +41,38 @@ export function createLayerMessages(core: Core): Omit<LayerMessagesPart, 'blocke
   // players, and steps sent together are merged into one, so it is a short
   // sweep spread over time, in alternating directions so every call is a
   // real movement.
+  // The steps of the last pointer movement not yet made. A new movement
+  // drops them: a sweep begun just before Back moved the pointer off a
+  // panel put it back on the panel with its last steps (seen on a slow
+  // test machine, 2026-12-08).
+  let moving: NodeJS.Timeout[] = [];
+  const stopMoving = (): void => {
+    for (const t of moving) clearTimeout(t);
+    moving = [];
+  };
   const sweep = (wc: WebContents, cx: number, cy: number): void => {
+    stopMoving();
     core.nudge = !core.nudge;
     const forward = core.nudge;
     const steps = forward ? [0, 20, 40, 60] : [60, 40, 20, 0];
     steps.forEach((dx, i) => {
-      setTimeout(() => {
-        if (wc.isDestroyed()) return;
-        const x = Math.round(cx) + dx;
-        const y = Math.round(cy);
-        // A real pointer reports how far it moved; some players ignore a move that reports zero.
-        wc.sendInputEvent({
-          type: 'mouseMove',
-          x,
-          y,
-          globalX: x,
-          globalY: y,
-          movementX: forward ? 20 : -20,
-          movementY: 0,
-        });
-      }, i * 40);
+      moving.push(
+        setTimeout(() => {
+          if (wc.isDestroyed()) return;
+          const x = Math.round(cx) + dx;
+          const y = Math.round(cy);
+          // A real pointer reports how far it moved; some players ignore a move that reports zero.
+          wc.sendInputEvent({
+            type: 'mouseMove',
+            x,
+            y,
+            globalX: x,
+            globalY: y,
+            movementX: forward ? 20 : -20,
+            movementY: 0,
+          });
+        }, i * 40),
+      );
     });
   };
   const viewSize = (wc: WebContents): [number, number] => {
@@ -259,12 +271,15 @@ export function createLayerMessages(core: Core): Omit<LayerMessagesPart, 'blocke
         // coordinates are CSS pixels; input events are in view pixels.
         const point = hoverPoint(msg, wc.getZoomFactor(), viewSize(wc));
         if (point) {
+          stopMoving();
           // Two steps: a single event is not always treated as movement.
           wc.sendInputEvent({ type: 'mouseMove', x: Math.max(0, point.x - 3), y: point.y, movementX: 0, movementY: 0 });
-          setTimeout(() => {
-            if (!wc.isDestroyed())
-              wc.sendInputEvent({ type: 'mouseMove', x: point.x, y: point.y, movementX: 3, movementY: 0 });
-          }, 40);
+          moving.push(
+            setTimeout(() => {
+              if (!wc.isDestroyed())
+                wc.sendInputEvent({ type: 'mouseMove', x: point.x, y: point.y, movementX: 3, movementY: 0 });
+            }, 40),
+          );
         }
         break;
       }
