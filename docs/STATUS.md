@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.42, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.43, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -87,7 +87,22 @@ checksums and build records published.
 - **Not tested by anyone:** that a minimised Longboard leaves Bilby in
   front on a real TV session; the whole exchange from Bilby with a remote.
 
-## 2026-12-08, night: the languages panel again (not released)
+## 2026-12-09: 0.3.43 released
+
+Andrew: "Go ahead". Tagged `v0.3.43` at 89407ca: the pointer rests off a
+player's panel unless the highlight is in it; a new pointer movement
+drops the last one's pending steps; the tests wait for a page as long as
+the app waits for the protected-playback component (45 s).
+
+- Before the tag: the player scenarios on the workflow's x64 tarball;
+  the whole suite here (830 ok).
+- After: eight files published; checksums match; the updater's own
+  check verifies the Flatpak and tarball as 0.3.43 and refuses them as
+  0.3.42.
+- Still open: whether 0.3.43 frees the service's languages panel on
+  Andrew's TV; whether websites load there since 0.3.39.
+
+## 2026-12-08, night: the languages panel again (released in 0.3.43)
 
 - Andrew on 0.3.42: the panel still sticks, with the highlight gone to
   the other controls. The pointer was put back on the panel each second.
@@ -109,7 +124,8 @@ off a panel over a player's picture).
 - After: eight files published; checksums match; the updater's own
   check verifies the Flatpak and tarball as 0.3.42 and refuses them as
   0.3.41.
-- **Flaky on GitHub's x64 runner, three times now** (0.3.39 arm64 once,
+- **Flaky on GitHub's runners** (fixed 2026-12-09 by letting the tests
+  wait as long as the app does, 89407ca; five failures by then) (0.3.39 arm64 once,
   0.3.42's build once, its release build in four scenarios): a scenario
   whose page never appears. In the failed starts the playback
   component's line never came: the page waits for that download from
