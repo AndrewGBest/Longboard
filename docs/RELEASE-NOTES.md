@@ -3,6 +3,19 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.43:
+
+- **A player's language panel closes when you leave it.** 0.3.42 was not
+  enough: while the highlight was on any of the player's controls,
+  Longboard put the pointer back in the middle of the screen every
+  second to keep the controls showing, on top of the panel, so the panel
+  stayed open. Now the pointer stays there only while the highlight is in
+  the panel or on the button that opened it. Move the highlight
+  elsewhere, or press Back, and the panel closes, as it would for a
+  mouse.
+- Tested on a made-up player whose panel behaves the way the one on the
+  TV did. Not yet tested on the film service where it was seen.
+
 New in 0.3.42:
 
 - **Back closes a player's language panel.** To keep a video player's
