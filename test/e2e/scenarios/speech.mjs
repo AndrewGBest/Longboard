@@ -54,7 +54,8 @@ export default async function run() {
         const text = await until(
           () => notice.evaluate('document.body?.innerText ?? ""'),
           (t) => t && !t.startsWith('Starting'),
-          100,
+          // "Starting" stays until the protected-playback component is ready, which the app waits up to 45 s for.
+          500,
         );
         check(
           'the notice says the site cannot be reached and that it will retry',

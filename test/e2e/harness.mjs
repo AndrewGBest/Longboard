@@ -394,8 +394,15 @@ export async function launch({
       return [];
     }
   };
-  /** Waits for a view whose address passes `test` and attaches to it. Null if none turns up. */
-  app.view = async (test, tries = 100) => {
+  /**
+   * Waits for a view whose address passes `test` and attaches to it. Null if none turns up.
+   * By default it waits as long as the app may hold a page back for the
+   * protected-playback component, a download from its maker on a fresh data
+   * folder (COMPONENT_WAIT_MS in src/main/index.ts, 45 s), and a little more.
+   * Twenty seconds was not enough on GitHub's runners five times in
+   * 2026-12: each time the start never printed the component's line.
+   */
+  app.view = async (test, tries = 250) => {
     for (let i = 0; i < tries; i++) {
       const hit = (await targets()).find((t) => test(t.url));
       if (hit) {
