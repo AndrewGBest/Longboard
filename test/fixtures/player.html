@@ -66,7 +66,7 @@
   // With "?panel": a languages button whose panel opens over the middle of the
   // picture, on a click or when the pointer comes to the button, and stays open
   // while the pointer is over the panel or the button. Moving the pointer
-  // anywhere else closes it; Escape does not.
+  // anywhere else closes it a moment later; Escape does not.
   const panelMode = new URLSearchParams(location.search).has('panel');
   state.panelOpen = false;
   state.picked = null;
@@ -79,9 +79,14 @@
     player.append(panel);
     state.panelOpen = true;
   }
+  // It closes a moment after the pointer leaves it, unless the pointer comes back first, as hover menus commonly do.
+  let panelTimer;
   player.addEventListener('mousemove', (e) => {
     const panel = document.getElementById('langs-panel');
-    if (panel && !e.target.closest('#langs-panel, #langs')) { panel.remove(); state.panelOpen = false; }
+    if (!panel) return;
+    if (e.target.closest('#langs-panel, #langs')) { clearTimeout(panelTimer); panelTimer = undefined; return; }
+    if (panelTimer) return;
+    panelTimer = setTimeout(() => { panelTimer = undefined; document.getElementById('langs-panel')?.remove(); state.panelOpen = false; }, 400);
   });
   player.addEventListener('mousemove', () => { state.moves++; show(); });
 

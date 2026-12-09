@@ -329,6 +329,26 @@ export default async function run() {
       check('the highlight goes into the panel', String(await focused()).startsWith('lang-'), true);
       await sleep(2500);
       check('the panel stays open while the highlight is in it', await evaluate('__p.panelOpen'), true);
+      for (let i = 0; i < 10 && String(await focused()).startsWith('lang-'); i++) await press('ArrowDown', 300);
+      check(
+        'the highlight can leave the panel for the other controls',
+        ['pp', 'more', 'langs'].includes(await focused()),
+        true,
+      );
+      await sleep(2500);
+      check(
+        'and the panel closes then, though the highlight stays on the controls and keeps them up',
+        [await evaluate('__p.panelOpen'), (await focused()) !== null],
+        [false, true],
+      );
+      for (let i = 0; i < 6 && (await focused()) !== 'langs'; i++) await press('ArrowRight', 300);
+      await press('Enter', 900);
+      for (let i = 0; i < 4 && !String(await focused()).startsWith('lang-'); i++) await press('ArrowUp', 500);
+      check(
+        'opened again, the highlight goes back into it',
+        [await evaluate('__p.panelOpen'), String(await focused()).startsWith('lang-')],
+        [true, true],
+      );
       await press('Escape', 1200);
       check(
         'Back closes the panel: the pointer is moved off it, and the player is still there',

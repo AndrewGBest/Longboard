@@ -37,7 +37,8 @@ export type BridgeMessage =
   /** Ask the shell to type text into whatever has focus, as a keyboard would. */
   | { kind: 'typeText'; text: string }
   /** Ask the shell to move the pointer a little, which makes a site's player show its controls. */
-  | { kind: 'revealControls' }
+  /** `at`: where to move the pointer, in page pixels; the middle of the screen without it. */
+  | { kind: 'revealControls'; at?: { x: number; y: number } }
   /** Ask the shell to rest the pointer on a point of the page (CSS pixels), for menus that open on hover. */
   | { kind: 'hover'; x: number; y: number }
   | { kind: 'diagnostics'; outline: string; url: string }

@@ -1,6 +1,6 @@
 // A playing video: showing the player's controls and moving among them.
 import type { Direction } from '../../shared/actions';
-import { isSeekBar, playControl, tracksPlayback } from '../player';
+import { isSeekBar, panelAt, playControl, restingPoint, tracksPlayback } from '../player';
 import { isSidewaysSlider } from '../spatial/controls';
 import { deepActiveElement } from '../spatial/deep';
 import type { LayerCore } from './core';
@@ -15,20 +15,46 @@ export interface PlayerControlsPart {
   lastControlKeyAt: number;
   /** The timer that keeps the controls up while the highlight is on one. */
   keepAlive: number;
+  /** The player control OK was last pressed on: a panel that opens from it is its own, and stays open while the highlight is on it. */
+  pressedControl: Element | null;
   /** An arrow while a video is being watched: brings the controls up and moves among them. */
   moveInPlayer: (dir: Direction) => void;
 }
 
 export function createPlayerControls(
   core: LayerCore,
-): Omit<PlayerControlsPart, 'ignorePointerUntil' | 'controlsTimer' | 'lastControlKeyAt'> {
+): Omit<PlayerControlsPart, 'ignorePointerUntil' | 'controlsTimer' | 'lastControlKeyAt' | 'pressedControl'> {
   // Up or down in the player: show the site's controls (they appear when the
   // pointer moves) and put focus on the nearest one in that direction.
   core.ignorePointerUntil = 0;
   core.controlsTimer = undefined;
+  core.pressedControl = null;
+  // The pointer is moved in the middle of the screen, where nothing usually
+  // is. A panel the player opens there (its list of audio and subtitle
+  // languages) stays open while the pointer is over it, as it would for a
+  // mouse resting on it. So the pointer goes there only while the highlight
+  // is in that panel or on the control that opened it; anywhere else it
+  // rests on the picture, clear of the panel, which can then close. (A
+  // film service's panel stayed open with the highlight gone to the other
+  // controls, Andrew, 2026-12-08: the pointer was put back on it each
+  // second.) In the panel, the pointer follows the highlight.
   const revealControls = (): void => {
     core.ignorePointerUntil = Date.now() + 500;
-    core.send({ kind: 'revealControls' });
+    const w = core.view.innerWidth;
+    const h = core.view.innerHeight;
+    const panel = panelAt(core.doc, core.view, w / 2, h / 2);
+    const f = core.nav.focused;
+    if (!panel || (f && f === core.pressedControl)) {
+      core.send({ kind: 'revealControls' });
+      return;
+    }
+    if (f && panel.contains(f)) {
+      const r = f.getBoundingClientRect();
+      core.send({ kind: 'revealControls', at: { x: r.left + Math.min(r.width / 3, 40), y: (r.top + r.bottom) / 2 } });
+      return;
+    }
+    const rest = restingPoint(w, h, (x, y) => panelAt(core.doc, core.view, x, y) !== null);
+    core.send({ kind: 'revealControls', ...(rest ? { at: rest } : {}) });
   };
   // The site hides its controls soon after the pointer stops (under two
   // seconds on the live site; a movement every second holds them). While the

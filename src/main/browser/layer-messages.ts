@@ -250,7 +250,8 @@ export function createLayerMessages(core: Core): Omit<LayerMessagesPart, 'blocke
       }
       case 'revealControls': {
         const [w, h] = viewSize(wc);
-        sweep(wc, w / 2, h / 2);
+        const at = msg.at ? hoverPoint({ x: msg.at.x, y: msg.at.y }, wc.getZoomFactor(), [w, h]) : null;
+        sweep(wc, at ? at.x : w / 2, at ? at.y : h / 2);
         break;
       }
       case 'hover': {

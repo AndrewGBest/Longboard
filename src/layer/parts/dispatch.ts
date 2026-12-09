@@ -231,6 +231,7 @@ export function createDispatch(core: LayerCore): DispatchPart {
         // Activating a player control can replace it (a menu opens, a list
         // changes). Pick focus up again next to where it was.
         if (box && core.inPlayer()) {
+          core.pressedControl = target ?? null;
           const before = new Set(core.nav.candidates());
           core.view.clearTimeout(core.refocusTimer);
           core.refocusTimer = core.view.setTimeout(() => {

@@ -87,6 +87,15 @@ checksums and build records published.
 - **Not tested by anyone:** that a minimised Longboard leaves Bilby in
   front on a real TV session; the whole exchange from Bilby with a remote.
 
+## 2026-12-08, night: the languages panel again (not released)
+
+- Andrew on 0.3.42: the panel still sticks, with the highlight gone to
+  the other controls. The pointer was put back on the panel each second.
+  Now it rests on the picture unless the highlight is in the panel or
+  on the button that opened it (DECISIONS, 2026-12-08, second part).
+  Reproduced on an invented player with 0.3.42's code; fixed there.
+  **Not verified** on the service.
+
 ## 2026-12-08, later: 0.3.42 released
 
 Andrew: "Go ahead". Tagged `v0.3.42` at 97e873a (Back moves the pointer

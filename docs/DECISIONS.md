@@ -129,6 +129,20 @@ Shown on an invented player whose panel behaves this way: the old code
 left it open, the new one closes it. **Not verified** on the service
 itself.
 
+**Not enough (Andrew, on 0.3.42: "The language menu still gets stuck";
+"The highlight goes to other ui elements on the media player it leaves
+the language selection").** While the highlight is on any control the
+pointer was put back in the middle of the screen each second, on the
+panel; a panel that waits a moment before closing never got the chance.
+Now the pointer goes to the middle only while the highlight is in the
+panel or on the control OK last pressed (the one that opened it); in the
+panel it follows the highlight, and anywhere else it rests on the
+picture, clear of the panel, as a mouse would. The invented player's
+panel now closes 400 ms after the pointer leaves it; 0.3.42's code
+leaves it stuck with the highlight on the other controls, and Back fails
+on it, as on Andrew's TV; the new code closes it. Still **not verified**
+on the service.
+
 ## 2026-12-06: an app has one tab
 
 Andrew: "Im noticing tabs building up as I use my webapps too, multiple
