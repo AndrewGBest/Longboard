@@ -3,6 +3,17 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.45:
+
+- **Longboard's new home has its name.** The repositories it moves to on
+  GitHub are named after the products: github.com/OnCrumpet/Crumpet-Browser,
+  and its reviewed profiles OnCrumpet/Crumpet-Browser-Profiles. 0.3.44 knew
+  them by shorter names; this version looks for new versions and profiles
+  there first, and at the old addresses while they are still there. Update
+  to this version before Longboard moves.
+- Tested by the automated checks. Not yet tested against the moved
+  repositories, which do not exist until the move is made.
+
 New in 0.3.44:
 
 - **Longboard is moving house.** Its home on GitHub moves to the Crumpet
