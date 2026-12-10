@@ -10,6 +10,7 @@ import { app, nativeTheme, protocol, safeStorage, session } from 'electron';
 import { blockingMode, DEFAULT_FILTER_LISTS, effectiveVerified, parseVerified } from '../shared/adblock';
 import { resolveAddress } from '../shared/address';
 import { DEFAULT_INDEX_URL } from '../shared/catalogue';
+import { fetchMoved } from '../shared/moved';
 import { parseConfig, type UserConfig } from '../shared/config';
 import { askForKeyring } from './keyring-ask';
 import { desktopKeyring } from './keyring-unlock';
@@ -258,13 +259,16 @@ async function main(): Promise<void> {
   let startsOff = effectiveVerified(reviewed, config.adBlockingStartsOff, config.adBlockingStartsOn);
   // Its own session, kept in memory: no cookies go out and none are kept.
   const fetcher = session.fromPartition('longboard-catalogue');
-  const fetchBytes = async (url: string, maxBytes: number): Promise<Buffer> => {
+  const fetchOnce = async (url: string, maxBytes: number): Promise<Buffer> => {
     const response = await fetcher.fetch(url, { credentials: 'omit', cache: 'no-store', redirect: 'error' });
     if (!response.ok) throw new Error(`${response.status} for ${new URL(url).pathname}`);
     const bytes = Buffer.from(await response.arrayBuffer());
     if (bytes.length > maxBytes) throw new Error(`${new URL(url).pathname} is larger than expected`);
     return bytes;
   };
+  // Longboard's own addresses are asked at their new home first (shared/moved.ts).
+  const fetchBytes = (url: string, maxBytes: number): Promise<Buffer> =>
+    fetchMoved(url, (at) => fetchOnce(at, maxBytes));
   const note = (line: string): void => console.log(`[longboard] ${line}`);
   // A scripted run uses the lists it is pointed at with --filters=, and fetches none otherwise.
   const filterStore = new FilterStore({

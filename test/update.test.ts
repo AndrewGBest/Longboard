@@ -239,11 +239,18 @@ describe('the build proof', () => {
     expect(
       signer.test('https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34'),
     ).toBe(true);
+    // Where Longboard moved (shared/moved.ts).
+    expect(signer.test('https://github.com/OnCrumpet/browser/.github/workflows/release.yml@refs/tags/v0.3.34')).toBe(
+      true,
+    );
     for (const other of [
       'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.33',
       'https://github.com/AndrewGBest/Longboard/.github/workflows/build.yml@refs/tags/v0.3.34',
       'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/heads/main',
       'https://github.com/Someone/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
+      'https://github.com/OnCrumpet/store/.github/workflows/release.yml@refs/tags/v0.3.34',
+      'https://github.com/OnCrumpet/browser-profiles/.github/workflows/release.yml@refs/tags/v0.3.34',
+      'https://github.com/OnCrumpet/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
       'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.345',
       'https://githubXcom/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
     ])

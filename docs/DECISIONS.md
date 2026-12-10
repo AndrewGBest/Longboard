@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-10: Longboard's addresses move to OnCrumpet, asked new first](#2026-12-10-longboards-addresses-move-to-oncrumpet-asked-new-first)
 - [2026-12-10: a player beside a chat, in a page that scrolls inside a box](#2026-12-10-a-player-beside-a-chat-in-a-page-that-scrolls-inside-a-box)
 - [2026-12-10: under a dark layer over the whole screen, the page off the screen is covered too](#2026-12-10-under-a-dark-layer-over-the-whole-screen-the-page-off-the-screen-is-covered-too)
 - [2026-12-08: Back moves the pointer off a panel over the picture](#2026-12-08-back-moves-the-pointer-off-a-panel-over-the-picture)
@@ -100,6 +101,28 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-10: Longboard's addresses move to OnCrumpet, asked new first
+
+Andrew decided (2026-12-09, in the Crumpet Store session) that Longboard,
+its web page and its profiles move to the Crumpet organisation on GitHub:
+`AndrewGBest/Longboard` to `OnCrumpet/browser`, `Longboard-Web` to
+`browser-web`, `Longboard-Profiles` to `browser-profiles`; it takes
+Crumpet's name later. GitHub forwards an old address after a move, but
+Longboard fetches its release feed, build records and profiles with
+`redirect: 'error'` (src/main/index.ts) and would follow none of it, and
+the release workflow's identity, which an update's build record must
+name, changes with the repository.
+
+So, before the move: every fetch of one of Longboard's own addresses asks
+the new home first and the old one when that fails (`src/shared/moved.ts`),
+and an update's build record may name the release workflow of either
+repository (`releaseSigner`). Redirects stay refused. The move itself waits
+until copies have had time to take this version (an assumption of the
+agent's: some weeks), since a copy from before it loses its updates once
+the repository moves. Unit tests in `test/moved.test.ts` and
+`test/update.test.ts`; not tried against the moved repositories, which do
+not exist yet.
 
 ## 2026-12-10: a player beside a chat, in a page that scrolls inside a box
 
