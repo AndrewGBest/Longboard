@@ -3,6 +3,26 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.44:
+
+- **Longboard is moving house.** Its home on GitHub moves to the Crumpet
+  organisation (github.com/OnCrumpet/browser, and its reviewed profiles
+  to OnCrumpet/browser-profiles); later it takes Crumpet's name. From
+  this version Longboard looks for new versions and profiles at the new
+  addresses first and at the old ones while they are still there, and
+  accepts a new version built by the release process of either. A copy
+  older than this one will stop finding new versions once the move is
+  made, so update to this one.
+- **Arrows reach a video player beside a chat** on a page that scrolls
+  inside a box, as streaming sites' channel pages do: the picture is a
+  stop from above, below and beside; OK fills the screen by the site's
+  own button; Up lands on play/pause.
+- **A cookie notice beside a dark layer over the whole screen** can be
+  reached: the first Down no longer goes to a link under the layer.
+- Tested by the automated checks, with made-up addresses standing in
+  for both homes. Not yet tested against the moved repositories, which
+  do not exist until the move is made.
+
 New in 0.3.43:
 
 - **A player's language panel closes when you leave it.** 0.3.42 was not
