@@ -109,6 +109,37 @@ describe('the covered rule and one widget', () => {
     expect(isCovered($('more'), window)).toBe(false);
   });
 
+  it('counts what is off the screen as covered while a backdrop lies over the whole screen', () => {
+    // A notice beside (not inside) a dark layer over everything, as a cookie notice may be.
+    const page = `
+      <main data-rect="0,0,1024,3000">
+        <a href="#" id="top" data-rect="20,20,200,60">Top</a>
+        <a href="#" id="peeking" data-rect="300,700,200,100">Peeking out at the bottom, under the notice</a>
+        <a href="#" id="below" data-rect="20,1200,200,60">Below the screen</a>
+        <a href="#" id="beside" data-rect="1100,100,200,60">Beside the screen</a>
+        <div style="overflow:hidden" data-rect="300,520,200,30"><a href="#" id="cut" data-rect="300,550,200,30">Cut off by its box</a></div>
+      </main>
+      <div id="consent">
+        <div id="dark" style="position:fixed" data-z="9" data-rect="0,0,1010,760"></div>
+        <div id="notice" style="position:fixed" data-z="9" data-rect="0,600,1010,160">
+          <button id="settings" data-rect="600,620,150,40">Settings</button><button id="accept" data-rect="600,680,150,40">Accept</button>
+          <a href="#" id="further" data-rect="20,800,100,40">Further down the notice</a>
+        </div>
+      </div>`;
+    document.body.innerHTML = page;
+    const named = (): Element[] => ['top', 'peeking', 'below', 'beside', 'cut', 'settings', 'accept', 'further'].map($);
+    let all = named();
+    expect(ids(uncovered(all, window))).toEqual(['accept', 'further', 'settings']);
+    // Without the dark layer the notice is a bar at the bottom, and the page is the page.
+    $('dark').remove();
+    expect(ids(uncovered(all, window))).toEqual(ids(all));
+    // A layer over only part of the screen leaves what is off the screen alone.
+    document.body.innerHTML = page;
+    $('dark').setAttribute('data-rect', '0,0,1010,500');
+    all = named();
+    expect(ids(uncovered(all, window))).toEqual(['accept', 'below', 'beside', 'cut', 'further', 'peeking', 'settings']);
+  });
+
   it('gives the list back whole when a layer that holds nothing covers all of it', () => {
     document.body.innerHTML = `
       <main data-rect="0,0,1024,768"><a href="#" id="one" data-rect="20,20,200,60">One</a><a href="#" id="two" data-rect="20,120,200,60">Two</a></main>

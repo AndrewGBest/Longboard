@@ -675,6 +675,46 @@ export default async function run() {
     },
   );
 
+  // The same notice with a dark layer over the whole screen beside it, as a
+  // cookie notice may come (seen on a streaming site): the page below the
+  // screen would only scroll in under the dark layer. (Down with nothing
+  // below still scrolls the dimmed page, as a mouse's wheel does there.)
+  await scenario(
+    'a notice beside a dark layer over the whole screen',
+    { url: `${site.origin}/covered.html?backdrop` },
+    async (app) => {
+      const page = await app.page(site.origin);
+      const { evaluate, focused } = page;
+      const press = (key, wait = 500) => page.press(key, wait);
+      await sleep(800);
+      const where = [];
+      for (const key of [
+        'ArrowDown',
+        'ArrowDown',
+        'ArrowDown',
+        'ArrowRight',
+        'ArrowRight',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowUp',
+        'ArrowDown',
+      ]) {
+        await press(key);
+        where.push(await focused());
+      }
+      check(
+        'the arrows stay on the notice’s buttons',
+        where.every((id) => id === 'agree' || id === 'choices') && where.includes('agree') && where.includes('choices'),
+        true,
+      );
+      for (let i = 0; i < 3 && (await focused()) !== 'agree'; i++) await press('ArrowLeft');
+      await press('Enter', 800);
+      check('OK on Agree shuts the notice', await evaluate(`document.getElementById('consent').hidden`), true);
+      for (let i = 0; i < 4 && !/^card/.test((await focused()) ?? ''); i++) await press('ArrowDown');
+      check('and the page can be reached again', /^card/.test((await focused()) ?? ''), true);
+    },
+  );
+
   await scenario('a long article: reading with the arrows', { url: `${site.origin}/article.html` }, async (app) => {
     const page = await app.page(site.origin);
     const { evaluate, press, focused } = page;

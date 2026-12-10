@@ -35,10 +35,14 @@ function onScreenPart(el: Element, box: Rect, view: Window): Rect | null {
   // Asked first, and cheaply: a long page has thousands of links off the screen.
   if (box.bottom <= 0 || box.right <= 0 || box.top >= view.innerHeight || box.left >= view.innerWidth) return null;
   const part = shownPart(el, box, view);
+  // Without the page's scroll bars, where the browser finds nothing on top.
+  // (Seen on a streaming site: a row running off the right edge showed 11
+  // pixels, the last 3 of them under the scroll bar, so it was never covered.)
+  const page = el.ownerDocument.documentElement;
   const left = Math.max(part.left, 0);
   const top = Math.max(part.top, 0);
-  const right = Math.min(part.right, view.innerWidth);
-  const bottom = Math.min(part.bottom, view.innerHeight);
+  const right = Math.min(part.right, page.clientWidth || view.innerWidth);
+  const bottom = Math.min(part.bottom, page.clientHeight || view.innerHeight);
   return right - left >= 2 && bottom - top >= 2 ? { left, top, right, bottom } : null;
 }
 
@@ -97,10 +101,11 @@ export function isCovered(el: Element, view: Window, popups?: Set<Element>): boo
     const top = doc.elementFromPoint(part.left + (part.right - part.left) * x, part.top + (part.bottom - part.top) * y);
     const front = top && layerInFront(el, top, area, view);
     if (!front) return false;
-    // A bar at an edge, over what scrolls: it comes out from under it.
+    // A bar at an edge, over what scrolls: it comes out from under it,
+    // unless what it comes out under is a backdrop over the whole screen.
     if (front.pinned && scrolls) {
       const there = doc.elementFromPoint(middle.x, middle.y);
-      if (!there || !deepContains(front.pinned, there)) return false;
+      if (!there || (!deepContains(front.pinned, there) && !underBackdrop(there, view))) return false;
     }
     if (front.pinned) over.add(front.pinned);
   }
@@ -121,12 +126,44 @@ export function uncovered(list: Element[], view: Window, popups?: Set<Element>):
   const doc = view.document;
   if (!doc || typeof doc.elementFromPoint !== 'function') return list;
   const found = new Set<Element>();
-  const open = list.filter((el) => !isCovered(el, view, found));
+  let open = list.filter((el) => !isCovered(el, view, found));
   if (open.length === list.length) return list;
   for (const layer of found) popups?.add(layer);
   const onScreen = (el: Element): boolean => {
     const r = el.getBoundingClientRect();
     return r.bottom > 0 && r.right > 0 && r.top < view.innerHeight && r.left < view.innerWidth;
   };
+  // Under a backdrop over the whole screen, what is off the screen and
+  // scrolls with the page would only scroll in underneath it: it is covered
+  // too. (Seen on a streaming site: a cookie notice at the bottom, beside a
+  // dark layer over everything that holds nothing to press; Down from the
+  // notice's last button went to a link below the screen, which scrolled up
+  // under the dark layer, and the highlight was lost behind it.) So is what
+  // shows nothing on the screen because what it is in cuts it off: brought
+  // into view, it too would be under the dark layer. (Seen there too: a
+  // card's second line of tags, cut off by its one-line box, and a row
+  // running off the right edge.)
+  if ([...found].some((layer) => isBackdrop(layer, view))) {
+    const pinned = new Map<Element, boolean>();
+    open = open.filter((el) => {
+      if (isPinned(el, view, pinned)) return true;
+      const r = el.getBoundingClientRect();
+      return onScreenPart(el, { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, view) !== null;
+    });
+  }
   return open.some(onScreen) ? open : list;
+}
+
+/** True when `top`, found on top at a point, is in a layer fixed over the whole screen. */
+function underBackdrop(top: Element, view: Window): boolean {
+  for (let n: Element | null = top, i = 0; n && i < 200; n = composedParent(n), i++)
+    if (isBackdrop(n, view)) return true;
+  return false;
+}
+
+/** True for a layer fixed over the whole screen (a scroll bar's width short of it allowed). */
+function isBackdrop(layer: Element, view: Window): boolean {
+  if (view.getComputedStyle(layer).position !== 'fixed') return false;
+  const r = layer.getBoundingClientRect();
+  return r.left <= 2 && r.top <= 2 && r.right >= view.innerWidth * 0.97 && r.bottom >= view.innerHeight * 0.97;
 }

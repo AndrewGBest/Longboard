@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-10: under a dark layer over the whole screen, the page off the screen is covered too](#2026-12-10-under-a-dark-layer-over-the-whole-screen-the-page-off-the-screen-is-covered-too)
 - [2026-12-08: Back moves the pointer off a panel over the picture](#2026-12-08-back-moves-the-pointer-off-a-panel-over-the-picture)
 - [2026-12-06: an app has one tab](#2026-12-06-an-app-has-one-tab)
 - [2026-12-05: a hand-back may be a sign-in (Andrew amends the rule of 2026-11-21)](#2026-12-05-a-hand-back-may-be-a-sign-in-andrew-amends-the-rule-of-2026-11-21)
@@ -98,6 +99,33 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-10: under a dark layer over the whole screen, the page off the screen is covered too
+
+Andrew: "I cant get to the kick.com cookie banner". Measured on the site's
+public front page (signed out, throw-away profile, `--automation`): its
+cookie notice is a box pinned across the bottom, with no dialog role,
+beside a dark layer fixed over the whole screen that holds nothing to
+press. Both sit in one unpositioned wrapper. None of `dialogs.ts`'s rules
+holds the highlight in it. The covered rule (2026-12-03) dropped the
+on-screen links under the dark layer, but kept four kinds of link that
+then scrolled into view under it: those below the screen, those beside
+it, those cut off by their own box (a card's second line of tags), and
+the cards half under the notice at the bottom, which the rule took for
+cards under a bar that scrolling brings out.
+
+| Question | Decision | Why |
+|---|---|---|
+| What is covered while such a layer is up | When a layer fixed over the whole screen (to within a scroll bar's width) is found covering controls, everything that scrolls with the page is covered too, unless part of it is on the screen, uncut by what it is in, and in front | **The agent's choice (assumption).** Scrolling only brings it in under the same layer. What is pinned (the notice's own controls further down it) is left alone |
+| A bar at the bottom over the page, with such a layer up | Counts as covering what it lies over | The "scrolling brings it out" exception of 2026-12-03 assumed what lies over the middle of the screen is the page; here it is the dark layer |
+| The scroll bar | The screen is measured without it (`clientWidth`, `clientHeight`) | Measured on the same site: a row running off the right edge showed 11 pixels, the last 3 under the scroll bar, where the browser finds nothing on top; the row was never covered and took the highlight |
+| What it does not do | Down with nothing below still scrolls the dimmed page, as a mouse's wheel does there; Back is not made to close the notice | The highlight stays on the notice either way. Turning the notice into a dialog needs surer signs, as in 2026-12-03 |
+
+**Measured:** before, the first Down from the start went to a link in the
+page. After, 16 presses of Down stayed on the notice's buttons, every
+arrow moved among them, and OK on its accept button shut it and gave the
+page back. **Not known:** how it does on Andrew's TV, and on other sites
+with such a layer.
 
 ## 2026-12-08: Back moves the pointer off a panel over the picture
 

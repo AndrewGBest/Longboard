@@ -42,6 +42,32 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-10: a cookie notice beside a dark layer (not released)
+
+Andrew: "I cant get to the kick.com cookie banner".
+
+- **Seen on the live site** (its public front page, signed out, a
+  throw-away profile, `--automation`): the notice is pinned across the
+  bottom with three buttons and no dialog role. Beside it, not round it,
+  is a dark layer fixed over the whole screen with nothing to press. The
+  covered rule already dropped the links under the dark layer, but not
+  those off the screen (below, beside, or cut off by their own box) nor
+  those half under the notice at the bottom. So the first Down went into
+  the page, which then scrolled up under the dark layer.
+- **Changed** (`src/layer/spatial/covered.ts`, DECISIONS 2026-12-10): while
+  a layer fixed over the whole screen covers controls, what scrolls with
+  the page counts as covered unless part of it is on screen and in front.
+  The screen's edge is now measured without the page's scroll bar.
+- **Verified:** on kick.com with the change, 16 presses of Down stayed on
+  the notice's buttons; every arrow moved among its three buttons; OK on
+  its accept button shut it and Down then went into the page. Without the
+  change, the same first Down went to a link in the page. Unit tests (one
+  new case, failing without the change) and a new end-to-end scenario on
+  an invented page; `npm run check`; the whole suite, 833 checks, passed.
+- **Not verified:** Andrew's TV. Down with nothing below still scrolls
+  the dimmed page behind the notice (as a mouse's wheel does there); the
+  highlight stays on the notice.
+
 ## 2026-12-05, evening: 0.3.40 released
 
 Andrew: "Release longboard". Tagged `v0.3.40` at d79fbfe; six packages,

@@ -5,7 +5,9 @@
 <title>Longboard fixture: a bar, a banner and a pop-up lying over the page</title>
 <!-- A made-up page for testing. It imitates no real service. A bar stays at the top while the page scrolls
      under it, a notice is fixed across the bottom, and "Offer" opens a panel over the middle. None of them
-     says what it is in its markup (no roles), and each lies over cards of the page. -->
+     says what it is in its markup (no roles), and each lies over cards of the page.
+     With ?backdrop the notice has a dark layer over the whole screen beside it (not round it), holding
+     nothing to press, and a second button. -->
 <style>
   body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
   a { color: #9cf; }
@@ -15,13 +17,14 @@
   #banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; height: 130px; background: #432; padding: 16px 36px; box-sizing: border-box; }
   #panel { position: fixed; left: 300px; top: 140px; z-index: 7; width: 330px; height: 260px; background: #353; padding: 20px; box-sizing: border-box; }
   #nothanks { display: block; margin-top: 70px; padding: 12px 20px; }
+  #dark { position: fixed; inset: 0; z-index: 9; background: rgba(0, 0, 0, 0.6); }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <div id="bar"><a href="#home" id="home">Home</a><button id="offer">Offer</button></div>
 <div class="grid" id="grid"></div>
-<div id="banner"><p>This made-up page keeps a notice here.</p><button id="agree">Agree</button></div>
+<div id="consent"><div id="dark" hidden></div><div id="banner"><p>This made-up page keeps a notice here.</p><button id="agree">Agree</button><button id="choices" hidden>Choices</button></div></div>
 <div id="panel" hidden><p>A made-up offer.</p><button id="nothanks">No thanks</button></div>
 <script>
   const grid = document.getElementById('grid');
@@ -33,7 +36,11 @@
     a.textContent = `Card ${i}`;
     grid.append(a);
   }
-  document.getElementById('agree').addEventListener('click', () => { document.getElementById('banner').hidden = true; });
+  if (new URLSearchParams(location.search).has('backdrop')) {
+    document.getElementById('dark').hidden = false;
+    document.getElementById('choices').hidden = false;
+  }
+  document.getElementById('agree').addEventListener('click', () => { document.getElementById('consent').hidden = true; });
   document.getElementById('offer').addEventListener('click', () => { document.getElementById('panel').hidden = false; });
   document.getElementById('nothanks').addEventListener('click', () => { document.getElementById('panel').hidden = true; });
 </script>
