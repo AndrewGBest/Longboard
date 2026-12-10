@@ -3,6 +3,19 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.3.46:
+
+- **Longboard has moved to github.com/OnCrumpet/Crumpet-Browser**, as part
+  of Crumpet; it becomes Crumpet Browser later. Its website is now
+  oncrumpet.github.io/Crumpet-Browser, and the old one sends you there.
+  This version looks for new versions there directly. A copy older than
+  0.3.44 cannot follow the move and will not find new versions by itself:
+  download this one by hand.
+- Settings says where the reviewed profiles come from by their new name,
+  Crumpet-Browser-Profiles.
+- Tested by the automated checks. That the move works was checked by
+  asking the new addresses for the release list and the profiles.
+
 New in 0.3.45:
 
 - **Longboard's new home has its name.** The repositories it moves to on
