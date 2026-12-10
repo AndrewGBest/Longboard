@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longboard fixture: a player in a page that scrolls inside a box</title>
+<!-- A made-up page for testing. It imitates no real service. The document is the window's height; the page
+     scrolls in a box under a top bar. In it, a player a third of the window's size, beside a column of channels on
+     the left and a chat on the right, each with something level with the gap under the picture. An empty frame
+     lies over the picture, and a layer that takes clicks over that. The player's controls fade in when the
+     pointer moves over the picture, in a section marked hidden from assistive technology whether they show or
+     not. The picture is drawn on a canvas. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  #top { height: 60px; display: flex; gap: 20px; align-items: center; padding: 0 20px; }
+  #top input { width: 300px; height: 32px; margin-left: 120px; }
+  #side { position: absolute; left: 0; top: 60px; bottom: 0; width: 50px; display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+  #side a { display: block; width: 40px; height: 40px; margin-left: 5px; background: #345; }
+  #main { position: absolute; left: 50px; top: 60px; right: 36vw; bottom: 0; overflow-y: auto; }
+  #player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+  #player video, #addons, #hit { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #hit { background: transparent; }
+  #controls { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; opacity: 0; transition: opacity 0.1s; }
+  #controls.up { opacity: 1; }
+  #controls button { position: absolute; top: 8px; width: 34px; height: 34px; }
+  #pp { left: 10px; } #mute { left: 50px; } #full { right: 10px; }
+  #info { padding: 20px; height: 900px; }
+  #follow { width: 140px; height: 36px; }
+  #chat { position: absolute; right: 0; top: 60px; bottom: 0; width: 36vw; padding: 10px; box-sizing: border-box; }
+  #chat button { display: block; margin: 10px 0; }
+  /* Level with the gap under the picture, beside it. */
+  #gift { position: absolute; top: 324px; left: 10px; }
+</style>
+</head>
+<body>
+<div id="top"><a href="#home" id="home">Home</a><input id="search" placeholder="Search"></div>
+<div id="side"><a href="#c1" id="c1"></a><a href="#c2" id="c2"></a><a href="#c3" id="c3"></a><a href="#c4" id="c4"></a><a href="#c5" id="c5"></a><a href="#c6" id="c6"></a><a href="#c7" id="c7"></a></div>
+<div id="main">
+  <div id="player">
+    <video id="v" playsinline></video>
+    <iframe id="addons" srcdoc="<!doctype html><title>add-ons</title>" title=""></iframe>
+    <div id="hit" role="presentation"></div>
+    <section id="controls" aria-hidden="true" aria-label="Player controls">
+      <button id="pp" aria-label="Pause">||</button><button id="mute" aria-label="Mute">m</button><button id="full" aria-label="Fullscreen">[]</button>
+    </section>
+  </div>
+  <div id="info"><button id="follow">Follow</button><p>A made-up channel's notes, long enough for the box to scroll.</p></div>
+</div>
+<div id="chat"><button id="badge">Badge</button><button id="send">Send</button><button id="gift">Gift</button></div>
+<script>
+  const state = (window.__bp = { full: 0, pp: 0 });
+  const player = document.getElementById('player');
+  const video = document.getElementById('v');
+  const canvas = document.createElement('canvas');
+  canvas.width = 320; canvas.height = 180;
+  const ctx = canvas.getContext('2d');
+  let frame = 0;
+  setInterval(() => { ctx.fillStyle = `hsl(${frame++ % 360} 60% 30%)`; ctx.fillRect(0, 0, 320, 180); }, 100);
+  video.srcObject = canvas.captureStream(10);
+  video.muted = false;
+  video.play();
+  const controls = document.getElementById('controls');
+  let hideTimer;
+  player.addEventListener('mousemove', () => {
+    controls.classList.add('up');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => controls.classList.remove('up'), 1500);
+  });
+  document.getElementById('pp').addEventListener('click', () => { state.pp++; video.paused ? video.play() : video.pause(); });
+  document.getElementById('full').addEventListener('click', () => { state.full++; player.requestFullscreen(); });
+</script>
+</body>
+</html>

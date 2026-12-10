@@ -6,8 +6,12 @@ import {
   findMainVideo,
   GENERIC_PLAYER_SHARE,
   isFullScreenButton,
+  LONGER_PAGE,
+  PAGE_PLAYER_SHARE,
   pageVideo,
   playerScope,
+  samePlaceAsPicture,
+  scrollsAround,
   shownPlayerRoot,
 } from '../player';
 import type { SiteRules } from '../profile/rules';
@@ -35,6 +39,8 @@ export interface PagePart {
   playerShare: () => number;
   /** True when a player is one part of a longer page that the arrows must also reach. */
   playerInPage: () => boolean;
+  /** Says the highlight has been put on the picture of a player in a longer page (nothing of the page has it). */
+  atPicture: () => void;
   /** The video being watched, or null on a page that is being browsed. */
   mainVideo: () => HTMLVideoElement | null;
   /** True for the length of one move out of a player that is part of a longer page: the whole page is in reach. */
@@ -76,17 +82,32 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
   // something else of the page, the page is being browsed. Sites with no
   // profile only, and not in a frame or full screen, where the player is all
   // there is.
-  const playerInPage = (): boolean =>
-    rules.generic &&
-    !frame &&
-    !doc.fullscreenElement &&
-    (doc.scrollingElement?.scrollHeight ?? 0) > view.innerHeight * 1.25;
-  /** The highlight is on something inside that page's big video's own player. */
-  const onPagePlayer = (): HTMLVideoElement | null => {
-    const on = nav.focused;
-    if (!on || !playerInPage()) return null;
+  // The page may scroll as a whole, or inside a box of its own round the
+  // player (a streaming site's channel page).
+  const playerInPage = (): boolean => {
+    if (!rules.generic || frame || doc.fullscreenElement) return false;
+    if ((doc.scrollingElement?.scrollHeight ?? 0) > view.innerHeight * LONGER_PAGE) return true;
     const v = pageVideo(doc);
-    return v && deepContains(playerScope(v, playerRoots), on) ? v : null;
+    return !!v && scrollsAround(v, view);
+  };
+  // Whether the highlight was last at the picture of a player in a longer
+  // page or on one of its controls, as opposed to something else of the page.
+  // Nothing highlighted counts as the picture only then: when the page has
+  // just come up, nothing is highlighted and the page is being browsed.
+  let lastAtPicture = false;
+  /**
+   * That page's big video, while the highlight is on something of its own
+   * player, or on its picture. A picture as big as the window was found
+   * without this; one beside a chat, a third of the window, was not, and the
+   * picture was a stop where neither OK nor the arrows were the player's.
+   * (Seen on a streaming site's channel page.)
+   */
+  const onPagePlayer = (): HTMLVideoElement | null => {
+    if (!playerInPage()) return null;
+    const v = pageVideo(doc);
+    if (!v) return null;
+    const on = nav.focused;
+    return on ? (deepContains(playerScope(v, playerRoots), on) ? v : null) : lastAtPicture ? v : null;
   };
   // The video being watched: the one that fills the window. In a longer
   // page it is also the big one whose controls the highlight is on, though
@@ -147,6 +168,35 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
     return v ? playerScope(v, playerRoots) : null;
   };
 
+  // What lies over the picture of a player in a longer page, the picture's
+  // size, is the picture (a frame of the site's add-ons): the picture is
+  // the stop, and OK there fills the screen. Asked of every candidate, so
+  // the picture is looked for once in a while, not each time.
+  let picture: { at: number; video: HTMLVideoElement | null } = { at: -1, video: null };
+  const onThePicture = (el: Element): boolean => {
+    const r = el.getBoundingClientRect();
+    if (r.width * r.height < view.innerWidth * view.innerHeight * PAGE_PLAYER_SHARE * 0.9) return false;
+    const now = view.performance.now();
+    if (now - picture.at > 250) picture = { at: now, video: playerInPage() ? pageVideo(doc) : null };
+    return !!picture.video && samePlaceAsPicture(el, picture.video);
+  };
+  // A player's controls the site marks hidden from assistive technology
+  // while they are on screen: those the browser finds on top at their middle
+  // are shown, and are reached. (Seen on a streaming site: its section of
+  // player controls says it is hidden whether they show or not, and play,
+  // pause and full screen could never be reached.)
+  let scopeSeen: { at: number; scope: Element | null } = { at: -1, scope: null };
+  const shownThoughHidden = (el: Element): boolean => {
+    const now = view.performance.now();
+    if (now - scopeSeen.at > 250) {
+      const v = mainVideo();
+      scopeSeen = { at: now, scope: v ? playerScope(v, playerRoots) : null };
+    }
+    if (!scopeSeen.scope || !deepContains(scopeSeen.scope, el)) return false;
+    const r = el.getBoundingClientRect();
+    const top = doc.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    return !!top && deepContains(el, top);
+  };
   const overlay = new Overlay(doc);
   const keyboardBarred = (el: Element): boolean =>
     options.automation &&
@@ -159,10 +209,15 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
   // The navigator keeps this object, so setRules can change what it goes by.
   const navOptions: NavigatorOptions = {
     extraFocusable: rules.selectors.extraFocusable,
+    shownThoughHidden,
     ignoreWithin: HOST_TAG,
-    avoid: (el) => jumpers.has(el) || (coversPicture(el, view) && inPlayer()),
+    avoid: (el) => jumpers.has(el) || (coversPicture(el, view) && inPlayer()) || onThePicture(el),
     onFocusChange: (el) => {
       overlay.track(el);
+      if (el) {
+        const v = playerInPage() ? pageVideo(doc) : null;
+        lastAtPicture = !!v && deepContains(playerScope(v, playerRoots), el);
+      }
       // The highlight passing over a text field does not bring the keyboard
       // up: OK on the field does (DESIGN.md 3.2).
       if (core.typedInto !== el) core.typedInto = null;
@@ -190,6 +245,7 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
     } else if (filled && !nav.focused) {
       const v = filled;
       filled = null;
+      lastAtPicture = true;
       for (const wait of [50, 400])
         view.setTimeout(() => {
           if (nav.focused || !v.isConnected || !playerInPage()) return;
@@ -210,6 +266,9 @@ export function createPage(core: LayerCore): Omit<PagePart, 'leavingPlayer'> {
     playerRoots,
     playerShare,
     playerInPage,
+    atPicture: () => {
+      lastAtPicture = true;
+    },
     mainVideo,
     inPlayer,
     pictureStop,

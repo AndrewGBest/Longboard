@@ -221,6 +221,7 @@ export function createDispatch(core: LayerCore): DispatchPart {
               Math.min(box.bottom, core.view.innerHeight) - Math.max(box.top, 0) >= box.height / 2
             ) {
               core.nav.clear();
+              core.atPicture();
               picture.scrollIntoView({ block: 'center', behavior: 'instant' });
               core.overlay.track(picture);
               return;

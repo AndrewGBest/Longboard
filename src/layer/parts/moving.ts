@@ -4,7 +4,7 @@
 import type { Direction } from '../../shared/actions';
 import { scrollBy } from '../generic/scroll';
 import { TopEdge } from '../input/top-edge';
-import { pageVideo, passedOver } from '../player';
+import { pageVideo, passedOver, playerScope } from '../player';
 import { isSidewaysSlider, press } from '../spatial/controls';
 import { deepActiveElement, deepContains } from '../spatial/deep';
 import { edgeControl, rowArrow } from '../spatial/scrolling';
@@ -179,6 +179,7 @@ export function createMoving(
     });
     const stopAtPicture = (picture: Element): void => {
       core.nav.clear();
+      core.atPicture();
       picture.scrollIntoView({ block: 'center', behavior: 'instant' });
       // The ring goes round the picture, so it is plain where the highlight is.
       core.overlay.track(picture);
@@ -195,14 +196,48 @@ export function createMoving(
         const p = inPage(picture);
         const ahead = dir === 'down' ? p.top >= wasTo - 4 : p.bottom <= wasAt + 4;
         // Is anything of the page between here and the picture's nearer edge?
+        // Only what overlaps the picture's width: a column of channels or a
+        // chat beside it is not in the way. (Seen on a streaming site's
+        // channel page: a link of the column on the left and a button of the
+        // chat on the right, level with the gap under the picture, kept Up
+        // from the row below from coming back to it.)
         const nearEdge = dir === 'down' ? p.top : p.bottom;
+        const across = picture.getBoundingClientRect();
         const before = (el: Element): boolean => {
           if (el === cameFrom) return false;
+          const box = el.getBoundingClientRect();
+          if (box.right <= across.left || box.left >= across.right) return false;
           const b = inPage(el);
           const mid = (b.top + b.bottom) / 2;
           return dir === 'down' ? mid > wasTo && mid < nearEdge : mid < wasAt && mid > nearEdge;
         };
         if (ahead && !core.nav.candidates(true).some(before)) {
+          stopAtPicture(picture);
+          return;
+        }
+      }
+    }
+    // Sideways too, from beside the picture and level with it, when nothing
+    // of the page lies between. (Seen on a streaming site's channel page:
+    // Right from its column of channels went over the picture, whose
+    // controls are hidden, to the chat beyond it.)
+    if ((dir === 'left' || dir === 'right') && cameFrom && core.playerInPage()) {
+      const picture = pageVideo(core.doc);
+      if (picture && !deepContains(playerScope(picture, core.playerRoots), cameFrom)) {
+        const p = picture.getBoundingClientRect();
+        const c = cameFrom.getBoundingClientRect();
+        const level = (c.top + c.bottom) / 2 >= p.top && (c.top + c.bottom) / 2 <= p.bottom;
+        const ahead = dir === 'right' ? p.left >= c.right - 4 : p.right <= c.left + 4;
+        const nearEdge = dir === 'right' ? p.left : p.right;
+        const between = (el: Element): boolean => {
+          if (el === cameFrom) return false;
+          const b = el.getBoundingClientRect();
+          const x = (b.left + b.right) / 2;
+          const y = (b.top + b.bottom) / 2;
+          if (y < p.top || y > p.bottom) return false;
+          return dir === 'right' ? x > c.right && x < nearEdge : x < c.left && x > nearEdge;
+        };
+        if (level && ahead && !core.nav.candidates(true).some(between)) {
           stopAtPicture(picture);
           return;
         }
@@ -384,7 +419,7 @@ export function createMoving(
     // asked by timers, and clearing here would drop focus on a browse page.
     if (!f || !core.inPlayer()) return false;
     const within = core.scope();
-    if (within && deepContains(within, f) && isVisible(f, core.view)) return true;
+    if (within && deepContains(within, f) && core.nav.shows(f, core.view)) return true;
     core.nav.clear();
     return false;
   };

@@ -14,13 +14,63 @@ function shownArea(el: Element): number {
 }
 
 /**
+ * How much of the window a page's video must cover to be its player, a stop
+ * of its own. Half, from a sports service's page (2026-12-02), was too much
+ * for a streaming site's channel page: its player is beside the chat, and
+ * covered 35% of the window in one run and 27% in another a few minutes
+ * later (measured 2026-12-10, at the size Longboard draws every page on a
+ * TV). A muted video never counts. **The agent's choice (assumption).**
+ */
+export const PAGE_PLAYER_SHARE = 0.2;
+
+/** How much longer than the box it shows in a page's content must be to count as a longer page. */
+export const LONGER_PAGE = 1.25;
+
+/**
+ * True when `video` sits in a box of its own page that scrolls: a page that
+ * scrolls inside a main box, not as a whole. (Seen on a streaming site: the
+ * document is the window's height, and the channel's page scrolls in a box
+ * under the top bar, the player at its top.) Measured by the content's
+ * height against the box's.
+ */
+export function scrollsAround(video: Element, view: Window): boolean {
+  for (let n = video.parentElement, i = 0; n && n !== video.ownerDocument.body && i < 40; n = n.parentElement, i++)
+    if (isPageBox(n, view)) return true;
+  return false;
+}
+
+/** True for a box a page scrolls in: it scrolls up and down, over content much taller than it. */
+function isPageBox(el: Element, view: Window): boolean {
+  if (!/^(auto|scroll)$/.test(view.getComputedStyle(el).overflowY)) return false;
+  return el.clientHeight > 0 && el.scrollHeight > el.clientHeight * LONGER_PAGE;
+}
+
+/**
+ * True for something laid over the page's video and no bigger or smaller
+ * than it, give or take a tenth: a frame of the site's add-ons over the
+ * picture, or a layer that takes clicks on it. On the picture it is the
+ * picture, not something else to land on. (Seen on a streaming site: a
+ * frame from elsewhere, exactly the player's size, over its picture.)
+ */
+export function samePlaceAsPicture(el: Element, video: Element): boolean {
+  if (el === video || el instanceof HTMLMediaElement) return false;
+  const a = el.getBoundingClientRect();
+  const b = video.getBoundingClientRect();
+  const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  if (w <= 0 || h <= 0) return false;
+  const both = w * h;
+  return both >= a.width * a.height * 0.9 && both >= b.width * b.height * 0.9;
+}
+
+/**
  * The big video of a page that is longer than the screen: the largest
  * unmuted one whose whole box, on screen or scrolled away, is at least
  * `minShare` of the window. Null when there is none. For a page where the
  * player is one stop among others (a row of channels below it, the site's
  * tabs above), so that the arrows can come back to the picture.
  */
-export function pageVideo(doc: Document, minShare = 0.5): HTMLVideoElement | null {
+export function pageVideo(doc: Document, minShare = PAGE_PLAYER_SHARE): HTMLVideoElement | null {
   const view = doc.defaultView;
   if (!view) return null;
   let best: HTMLVideoElement | null = null;
@@ -132,7 +182,11 @@ export function isPlayerActive(doc: Document, playerRoots: readonly string[] = [
 /**
  * The element holding the player and its controls: the profile's root when it
  * contains the video, otherwise the highest ancestor that is no bigger than
- * the viewport (the page behind a full-window player is taller or absent).
+ * the viewport (the page behind a full-window player is taller or absent)
+ * nor than twice the picture, and never the box a page scrolls in. The
+ * last two matter only on a page that is exactly the window's size and
+ * scrolls in a box of its own: the first rule alone took in the whole page,
+ * its search field too. (Seen on a streaming site's channel page.)
  */
 export function playerScope(video: HTMLVideoElement, playerRoots: readonly string[] = []): Element {
   for (const sel of playerRoots) {
@@ -151,10 +205,14 @@ export function playerScope(video: HTMLVideoElement, playerRoots: readonly strin
   const page = (el: Element | null): boolean =>
     !el || el === video.ownerDocument.body || el === video.ownerDocument.documentElement;
   if (page(video.parentElement)) return video;
+  const picture = video.getBoundingClientRect();
+  const most = picture.width * picture.height * 2 || Infinity;
   let scope: Element = video.parentElement ?? video;
+  if (view && isPageBox(scope, view)) return video;
   for (let el = scope.parentElement; !page(el) && el; el = el.parentElement) {
     const r = el.getBoundingClientRect();
-    if (r.width > maxW || r.height > maxH) break;
+    if (r.width > maxW || r.height > maxH || r.width * r.height > most) break;
+    if (view && isPageBox(el, view)) break;
     scope = el;
   }
   return scope;
@@ -239,15 +297,21 @@ const NOT_PLAY = /next|previous|speed|rate|list|episode|trailer|from|all/i;
 
 /**
  * The control to land on when the controls are brought up from the bare
- * picture: the play button. By its name where the player gives one in
+ * picture (the whole window's, or `picture`, the box of a player in a
+ * longer page): the play button. By its name where the player gives one in
  * English; otherwise by where players put it, first in the lowest row of
  * buttons. Null when the lower part of the screen has no buttons.
  */
-export function playControl(controls: readonly Element[], view: Window): Element | null {
+export function playControl(
+  controls: readonly Element[],
+  view: Window,
+  picture: { top: number; bottom: number } = { top: 0, bottom: view.innerHeight },
+): Element | null {
+  const lowerPart = picture.top + (picture.bottom - picture.top) * 0.6;
   const low = controls.filter((el) => {
     if (el.getAttribute('role') === 'slider' || el instanceof HTMLInputElement) return false;
     const r = el.getBoundingClientRect();
-    return (r.top + r.bottom) / 2 >= view.innerHeight * 0.6;
+    return (r.top + r.bottom) / 2 >= lowerPart;
   });
   if (low.length === 0) return null;
   const named = low.find((el) => {

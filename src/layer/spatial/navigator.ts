@@ -98,6 +98,12 @@ export const FOCUS_ATTR = 'data-longboard-focus';
 export interface NavigatorOptions {
   /** Selectors the site's profile adds to what can be focused. */
   extraFocusable?: string[];
+  /**
+   * Yes for something marked hidden from assistive technology that is shown
+   * all the same and is to be reached (a player's controls the site marks
+   * so). It still has to be laid out and not transparent.
+   */
+  shownThoughHidden?: (el: Element) => boolean;
   /** Elements the layer itself owns; never candidates. */
   ignoreWithin?: string;
   /** Told each time the highlight moves, and with null when it is taken away. */
@@ -295,7 +301,7 @@ export class SpatialNavigator {
         const r = el.getBoundingClientRect();
         if (r.bottom < above || r.top > below) continue;
       }
-      if (!isVisible(el, view, faded)) continue;
+      if (!this.shows(el, view, faded)) continue;
       if (outOfReach(el, view)) continue;
       // Too small to aim at or to see a ring on from a couch (a carousel's
       // row of dots, six to nine pixels high on Steamboat's service).
@@ -683,7 +689,7 @@ export class SpatialNavigator {
   leaveHidden(): boolean {
     const view = this.doc.defaultView;
     const cur = this.focused;
-    if (!view || !cur || isVisible(cur, view)) {
+    if (!view || !cur || this.shows(cur, view)) {
       this.hiddenLooks = 0;
       return false;
     }
@@ -1267,6 +1273,11 @@ export class SpatialNavigator {
    * Puts the highlight and keyboard focus on `el` and brings it into view.
    * `scroll: false` leaves the page where it is. False when `el` is null.
    */
+  /** Whether `el` shows: visible, or marked hidden and shown all the same where the options say it may be. */
+  shows(el: Element, view: Window, faded?: Map<Element, boolean>): boolean {
+    return isVisible(el, view, faded) || (!!this.opts.shownThoughHidden?.(el) && isVisible(el, view, faded, false));
+  }
+
   focus(el: Element | null, how: { scroll?: boolean } = {}): boolean {
     if (!el) return false;
     if (this.current && this.current !== el) this.previous = this.current;

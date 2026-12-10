@@ -14,7 +14,10 @@ import {
   isFullScreenButton,
   shownPlayerRoot,
   restingPoint,
+  samePlaceAsPicture,
+  scrollsAround,
 } from '../src/layer/player';
+import { isVisible } from '../src/layer/spatial/visibility';
 import { SpatialNavigator } from '../src/layer/spatial/navigator';
 import {
   cdpKey,
@@ -179,6 +182,36 @@ describe('player scope', () => {
     expect(playerScope(v).id).toBe('shell');
   });
 
+  it('climbs no higher than twice the picture, nor into the box the page scrolls in', () => {
+    // A page the window's size, scrolling in a box of its own, its player a third of the window.
+    const page = (): HTMLVideoElement => {
+      mount(
+        `<div id="root"><div id="scroller" style="overflow-y:auto"><div id="wrap"><div id="player">${video('real', 640, 360)}</div><button id="follow">Follow</button></div></div></div>`,
+      );
+      size(document.getElementById('player')!, 640, 360);
+      size(document.getElementById('wrap')!, 1200, 660);
+      size(document.getElementById('scroller')!, 1200, 660);
+      size(document.getElementById('root')!, 1280, 720);
+      return document.getElementById('real') as HTMLVideoElement;
+    };
+    // The wrapper is 3.4 times the picture: too big to be the player.
+    expect(playerScope(page()).id).toBe('player');
+    // Close to the picture's size, but the box the page scrolls in: not the player either.
+    const v = page();
+    const box = document.getElementById('scroller')!;
+    size(document.getElementById('wrap')!, 700, 400);
+    size(box, 700, 400);
+    Object.defineProperty(box, 'clientHeight', { value: 400, configurable: true });
+    Object.defineProperty(box, 'scrollHeight', { value: 1400, configurable: true });
+    expect(playerScope(v).id).toBe('wrap');
+    // A full-window player is as before.
+    mount(`<main id="page"><div id="shell"><div id="inner">${video('big', 1280, 720)}</div></div></main>`);
+    size(document.getElementById('inner')!, 1280, 720);
+    size(document.getElementById('shell')!, 1280, 720);
+    size(document.getElementById('page')!, 1280, 720);
+    expect(playerScope(document.getElementById('big') as HTMLVideoElement).id).toBe('page');
+  });
+
   it('keeps navigation inside the scope and can start from a point', () => {
     mount(
       `<a href="#x" id="behind">x</a><div id="player"><button id="left">a</button><button id="mid">b</button></div>`,
@@ -330,6 +363,14 @@ describe('landing in a player', () => {
     expect(playControl([close, bar, second, first, above], window)).toBe(first);
   });
 
+  it('for a player in a longer page, goes by the lower part of its picture, not of the screen', () => {
+    const picture = { top: 60, bottom: 380 };
+    const pause = at('<button aria-label="Pause (space)"></button>', [60, 340, 32, 32]);
+    const addOn = at('<button></button>', [580, 200, 20, 20]);
+    expect(playControl([addOn, pause], window)).toBe(null);
+    expect(playControl([addOn, pause], window, picture)).toBe(pause);
+  });
+
   it('is nothing when the lower part of the screen has no buttons', () => {
     expect(playControl([at('<button></button>', [20, 20, 40, 40])], window)).toBe(null);
   });
@@ -420,6 +461,99 @@ describe('a big player in a longer page', () => {
     expect(pageVideo(document)?.id).toBe('big');
     size(big!, 0, 300, 200);
     expect(pageVideo(document)).toBe(null);
+  });
+});
+
+describe('a player in a page that scrolls in a box', () => {
+  const box = (el: Element, left: number, top: number, width: number, height: number): void => {
+    el.getBoundingClientRect = () => ({
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+  };
+
+  it('is in a longer page when a box round it scrolls up and down over much more than it shows', () => {
+    document.body.innerHTML = '<div id="main" style="overflow-y:auto"><div><video id="v"></video></div></div>';
+    const main = document.getElementById('main')!;
+    const v = document.getElementById('v')!;
+    Object.defineProperty(main, 'clientHeight', { value: 480, configurable: true });
+    Object.defineProperty(main, 'scrollHeight', { value: 700, configurable: true });
+    expect(scrollsAround(v, window)).toBe(true);
+    Object.defineProperty(main, 'scrollHeight', { value: 560, configurable: true });
+    expect(scrollsAround(v, window)).toBe(false);
+    main.style.overflowY = 'hidden';
+    Object.defineProperty(main, 'scrollHeight', { value: 2000, configurable: true });
+    expect(scrollsAround(v, window)).toBe(false);
+  });
+
+  it('takes what lies over the picture at its size for the picture, and nothing smaller or bigger', () => {
+    document.body.innerHTML = '<video id="v"></video><iframe id="f"></iframe><div id="d"></div>';
+    const v = document.getElementById('v')!;
+    const f = document.getElementById('f')!;
+    box(v, 50, 50, 572, 322);
+    box(f, 50, 50, 572, 322);
+    expect(samePlaceAsPicture(f, v)).toBe(true);
+    box(f, 50, 300, 572, 72);
+    expect(samePlaceAsPicture(f, v)).toBe(false);
+    box(f, 0, 0, 962, 541);
+    expect(samePlaceAsPicture(f, v)).toBe(false);
+    expect(samePlaceAsPicture(v, v)).toBe(false);
+  });
+});
+
+describe('controls marked hidden from assistive technology', () => {
+  it('are hidden unless asked without that mark, but never when inert or transparent', () => {
+    document.body.innerHTML =
+      '<section id="s" aria-hidden="true"><button id="b">Pause</button></section><div inert><button id="i">x</button></div><div style="opacity:0"><button id="o">y</button></div>';
+    for (const el of document.querySelectorAll('button'))
+      el.getBoundingClientRect = () => ({
+        left: 10,
+        top: 10,
+        width: 32,
+        height: 32,
+        right: 42,
+        bottom: 42,
+        x: 10,
+        y: 10,
+        toJSON: () => ({}),
+      });
+    const b = document.getElementById('b')!;
+    expect(isVisible(b, window)).toBe(false);
+    expect(isVisible(b, window, undefined, false)).toBe(true);
+    expect(isVisible(document.getElementById('i')!, window, undefined, false)).toBe(false);
+    expect(isVisible(document.getElementById('o')!, window, undefined, false)).toBe(false);
+  });
+
+  it('are reached where the navigator is told they show', () => {
+    document.body.innerHTML =
+      '<section id="s" aria-hidden="true"><button id="b">Pause</button></section><button id="other">Other</button>';
+    for (const [id, left] of [
+      ['b', 10],
+      ['other', 200],
+    ] as const)
+      document.getElementById(id)!.getBoundingClientRect = () => ({
+        left,
+        top: 10,
+        width: 32,
+        height: 32,
+        right: left + 32,
+        bottom: 42,
+        x: left,
+        y: 10,
+        toJSON: () => ({}),
+      });
+    const plain = new SpatialNavigator(document, {});
+    expect(plain.candidates().map((e) => e.id)).toEqual(['other']);
+    const told = new SpatialNavigator(document, { shownThoughHidden: (el) => el.id === 'b' });
+    expect(told.candidates().map((e) => e.id)).toEqual(['b', 'other']);
+    expect(told.shows(document.getElementById('b')!, window)).toBe(true);
   });
 });
 

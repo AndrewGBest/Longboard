@@ -1,6 +1,6 @@
 // A playing video: showing the player's controls and moving among them.
 import type { Direction } from '../../shared/actions';
-import { isSeekBar, panelAt, playControl, restingPoint, tracksPlayback } from '../player';
+import { isSeekBar, pageVideo, panelAt, playControl, restingPoint, tracksPlayback } from '../player';
 import { isSidewaysSlider } from '../spatial/controls';
 import { deepActiveElement } from '../spatial/deep';
 import type { LayerCore } from './core';
@@ -143,14 +143,25 @@ export function createPlayerControls(
       // Up brings the controls up with the highlight on the play button;
       // the nearest thing above the middle is the player's Close. Down goes
       // to what is below the middle, the progress bar first where there is one.
+      // A player in a longer page is measured by its picture, not the window.
       const all = core.inPlayer() ? core.nav.candidates() : [];
-      const play = dir === 'up' ? playControl(all, core.view) : null;
+      const inPage = core.playerInPage() ? pageVideo(core.doc)?.getBoundingClientRect() : undefined;
+      const picture = inPage ?? { left: 0, top: 0, right: core.view.innerWidth, bottom: core.view.innerHeight };
+      const play = dir === 'up' ? playControl(all, core.view, picture) : null;
+      // The play button may fade in after what is always shown (a streaming
+      // site's row of add-on icons beside its picture): Up waits for it a
+      // little before going to whatever is nearest.
+      const waitForPlay = dir === 'up' && !play && tries < 6;
       const done =
         !core.inPlayer() ||
         (all.length > 0 &&
+          !waitForPlay &&
           (play
             ? core.nav.focus(play)
-            : core.nav.moveFrom({ x: core.view.innerWidth / 2, y: core.view.innerHeight / 2 }, dir)));
+            : core.nav.moveFrom(
+                { x: (picture.left + picture.right) / 2, y: (picture.top + picture.bottom) / 2 },
+                dir,
+              )));
       if (done || ++tries >= 15) core.view.clearInterval(core.controlsTimer);
     }, 100);
   };

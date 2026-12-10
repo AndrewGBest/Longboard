@@ -16,7 +16,7 @@ import { rowArrow } from './scrolling';
  * cost of a move on a long page. With it the search goes all the way up;
  * without it, twelve levels.
  */
-export function isVisible(el: Element, view: Window, faded?: Map<Element, boolean>): boolean {
+export function isVisible(el: Element, view: Window, faded?: Map<Element, boolean>, ariaHiddenCounts = true): boolean {
   const r = el.getBoundingClientRect();
   // A slider's track is the one thing drawn thinner than that and still meant to be used.
   if ((r.width < 4 || r.height < 4) && !isLongSlider(el)) return false;
@@ -35,7 +35,7 @@ export function isVisible(el: Element, view: Window, faded?: Map<Element, boolea
     // something laid over a picture. (Seen on a sports network's site.)
     if (Number(style.zIndex) < 0) return false;
   }
-  if (deepClosest(el, '[aria-hidden="true"], [inert]')) return false;
+  if (deepClosest(el, ariaHiddenCounts ? '[aria-hidden="true"], [inert]' : '[inert]')) return false;
   // Opacity is not inherited in the computed style, but a transparent ancestor
   // hides everything in it. Seen on the live site: the slides of a carousel
   // are stacked in one place and all but one sit in a fully transparent wrapper.

@@ -557,6 +557,92 @@ export default async function run() {
     },
   );
 
+  // A made-up page shaped like a streaming site's channel page: the page
+  // scrolls in a box, the player is a third of the window beside a chat, an
+  // empty frame lies over the picture, and the player's controls, which fade
+  // in under the pointer, are marked hidden from assistive technology.
+  await scenario(
+    'a player beside a chat, in a page that scrolls inside a box',
+    { url: `${site.origin}/boxplayer.html` },
+    async (app) => {
+      const page = await app.page(site.origin);
+      const { evaluate, focused } = page;
+      const press = (key, wait = 900) => page.press(key, wait);
+      const ringOnPicture = async () => {
+        const ring = await page.ringBox();
+        const r = await evaluate(
+          '(() => { const r = document.getElementById("v").getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; })()',
+        );
+        return (
+          !!ring &&
+          ring.width >= r.width * 0.9 &&
+          ring.height >= r.height * 0.9 &&
+          Math.abs(ring.left - r.left) <= 12 &&
+          Math.abs(ring.top - r.top) <= 12
+        );
+      };
+      await sleep(1500);
+      check(
+        'the picture is a third of the window, and the document itself does not scroll',
+        await evaluate(
+          '(() => { const r = document.getElementById("v").getBoundingClientRect(); const share = r.width * r.height / innerWidth / innerHeight; return share > 0.2 && share < 0.5 && document.scrollingElement.scrollHeight <= innerHeight; })()',
+        ),
+        true,
+      );
+      // From the search field above it.
+      for (let i = 0; i < 8 && (await focused()) !== 'search'; i++)
+        await press((await focused()) === 'home' ? 'ArrowRight' : 'ArrowUp', 500);
+      check('the search field above the player is reached', await focused(), 'search');
+      await press('ArrowDown');
+      check(
+        'down from it stops at the picture: nothing of the page is highlighted and the ring is round the picture',
+        [await focused(), await ringOnPicture()],
+        [null, true],
+      );
+      await press('Enter', 1500);
+      check(
+        "OK fills the screen with the player, by the player's own button",
+        [await evaluate('document.fullscreenElement?.id ?? null'), await evaluate('__bp.full')],
+        ['player', 1],
+      );
+      await press('Escape', 1500);
+      check(
+        'Back leaves full screen, back on the picture',
+        [await evaluate('document.fullscreenElement'), await focused(), await ringOnPicture()],
+        [null, null, true],
+      );
+      await press('ArrowUp', 1300);
+      check(
+        'up from the picture brings its controls up, on the play button, though they are marked hidden',
+        await focused(),
+        'pp',
+      );
+      await press('ArrowRight', 700);
+      check('and right goes along them', await focused(), 'mute');
+      await press('ArrowDown', 1300);
+      check('down leaves the player for the page below it', await focused(), 'follow');
+      // Once the controls have faded again.
+      await sleep(1600);
+      await press('ArrowUp');
+      check('up from below comes back to the picture', [await focused(), await ringOnPicture()], [null, true]);
+      await press('ArrowUp', 1300);
+      await press('ArrowUp');
+      check('up from the play button goes on to the column of channels', /^c\d$/.test((await focused()) ?? ''), true);
+      await sleep(1600);
+      await press('ArrowRight');
+      check(
+        'right from a channel level with the picture stops at the picture, not at the chat beyond it',
+        [await focused(), await ringOnPicture()],
+        [null, true],
+      );
+      check(
+        'the frame over the picture was never landed on',
+        await evaluate('document.getElementById("addons").hasAttribute("data-longboard-focus")'),
+        false,
+      );
+    },
+  );
+
   // Seen on a sports network's pages: a card whose picture is bare and
   // whose only link is its title. The highlight is drawn round the card.
   await scenario('cards whose only link is the title', { url: `${site.origin}/titlecards.html` }, async (app) => {

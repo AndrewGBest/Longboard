@@ -42,6 +42,32 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-10, later: the player on a streaming site's channel page (not released)
+
+Andrew: "Can't select the media player on twitch".
+
+- **Seen on the live site** (live channel pages, public, signed out,
+  throw-away profile, `--automation`): the arrows went over the player in
+  every direction. Six causes, each measured, in DECISIONS 2026-12-10 ("a
+  player beside a chat"): the page scrolls in a box, the picture is a
+  third of the window, the player's extent took in the whole page, its
+  controls are marked hidden while shown, a frame of add-ons lies over the
+  picture, and things beside the picture counted as in the way.
+- **Changed:** `src/layer/player.ts`, `parts/page.ts`, `parts/moving.ts`,
+  `parts/player-controls.ts`, `spatial/navigator.ts`,
+  `spatial/visibility.ts`.
+- **Verified on the site:** Down from the search field stops at the picture,
+  ringed; OK fills the screen by its own button; Back returns to the
+  picture; Up lands on play/pause and Right goes along the controls; Down
+  leaves for the row below and Up comes back; Right from the column of
+  channels stops at the picture. On another video site's public watch page
+  the player, skipped before, is now reached the same way.
+- **Tests:** unit tests for each pure part; a new invented page
+  (`boxplayer.html`) and scenario, which fails 9 of 12 checks on the old
+  code and its gap check without the last fix; `npm run check` (794 unit
+  tests); the whole suite, 845 checks, passed.
+- **Not verified:** Andrew's TV; signed in; a channel that is not live.
+
 ## 2026-12-10: a cookie notice beside a dark layer (not released)
 
 Andrew: "I cant get to the kick.com cookie banner".

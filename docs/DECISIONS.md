@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-10: a player beside a chat, in a page that scrolls inside a box](#2026-12-10-a-player-beside-a-chat-in-a-page-that-scrolls-inside-a-box)
 - [2026-12-10: under a dark layer over the whole screen, the page off the screen is covered too](#2026-12-10-under-a-dark-layer-over-the-whole-screen-the-page-off-the-screen-is-covered-too)
 - [2026-12-08: Back moves the pointer off a panel over the picture](#2026-12-08-back-moves-the-pointer-off-a-panel-over-the-picture)
 - [2026-12-06: an app has one tab](#2026-12-06-an-app-has-one-tab)
@@ -99,6 +100,54 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-10: a player beside a chat, in a page that scrolls inside a box
+
+Andrew: "Can't select the media player on twitch". Measured on live
+channel pages of that site (public, signed out, throw-away profile,
+`--automation`, at the size Longboard draws every page on a TV): Down from
+the search field went over the player to the channel's picture below it;
+Right from the column of channels went over it to the chat. Six things
+stood in the way, each measured:
+
+1. The document is the window's height; the page scrolls in a box under
+   the top bar. The rule for a player in a longer page (2026-12-02) looked
+   only at the document.
+2. The picture covered 35% of the window beside the chat (27% in another
+   run minutes later); that rule wanted half.
+3. The highest ancestor of the video no bigger than the window was the
+   page's root, so its "player" took in the whole page, the search field
+   too.
+4. Its controls section is marked `aria-hidden="true"` whether they show
+   or not, so play, pause and full screen were never targets.
+5. A frame of the site's add-ons lies over the picture at its size, and
+   was the one target there.
+6. Up from the row under the picture was kept from it by a link of the
+   column and a button of the chat, beside the picture, level with the gap
+   under it.
+
+| Question | Decision | Why |
+|---|---|---|
+| When a page is longer than its player | Its document scrolls more than 1.25 screens, as before, **or** a box round the video scrolls up and down over content more than 1.25 times its height (`scrollsAround`) | Point 1 |
+| How big a page's player must be | A fifth of the window, unmuted (`PAGE_PLAYER_SHARE`) | **The agent's choice (assumption).** Point 2. It only makes the picture a stop the arrows may land on; a muted preview never counts |
+| What the player is (`playerScope`) | As before, and also no box more than twice the picture's area, nor the box the page scrolls in | Point 3. For a picture of half the window or more nothing changes, so a full-window player is as before |
+| Nothing highlighted | Counts as being at the picture only when the highlight was last at the picture or on one of its controls | Without it a 35% picture was never the player at its own stop (OK and the arrows were the page's). With "nothing highlighted" alone, a page just come up counted as the player, and the 2026-12-02 scenario's first press stopped reaching the tabs |
+| Controls marked hidden | Inside the player of the page, a control that is laid out, not transparent and on top at its middle (the browser's `elementFromPoint`) is reached though marked `aria-hidden` (`shownThoughHidden`) | **The agent's choice (assumption).** Point 4. Anywhere else the mark still hides, as before: on other pages it hides what is put away |
+| Up from the picture | Lands on the play button found in the lower part of **the picture**, not of the screen, and waits up to 0.6 s for it to fade in | Measured: the add-on icons beside the picture are always shown, and were taken first |
+| What lies over the picture at its size | Is the picture: not a target while the picture is a stop (`samePlaceAsPicture`, within a tenth either way) | Point 5 |
+| Sideways to the picture | Left or Right from something level with the picture stops at it when nothing of the page lies between | Measured: Right from the column went to the chat |
+| What is "in the way" of a stop at the picture | Only what overlaps the picture's width | Point 6 |
+
+**Measured after, on a live channel:** Down from the search field stopped
+at the picture with the ring round it; OK filled the screen by the site's
+own button and Back came back to the picture; Up brought the controls up
+on the play button, and Right went along them; Down left for the row
+below, and Up from there came back to the picture; Right from the column
+stopped at the picture. On a public watch page of another video site (its
+picture 47% of the window) the player had been skipped entirely; it is now
+a stop the same way. **Not known:** Andrew's TV; a channel that is not
+live (its page lays the picture out elsewhere, paused, and was not looked
+into); signed in.
 
 ## 2026-12-10: under a dark layer over the whole screen, the page off the screen is covered too
 
