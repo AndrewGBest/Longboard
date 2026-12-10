@@ -42,6 +42,63 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-10, evening: TV interfaces served to a browser, a second look (research, nothing built)
+
+Andrew: "look into how we might get tv ui for all our web apps, if its
+accessible through the browser in any way like how youtube was."
+
+Web research by three sub-agents (public sources only, no app package
+opened, nothing signed in to; addresses no source names were guesses,
+tried and reported as such), then the leads rendered in Longboard here,
+signed out, `--automation`, with its usual identity and with its own
+`tv-browser` wording. One agent's quick checks used `curl` with
+identities copying two TV makers' browsers; those were its fetches, not
+Longboard's, and nothing below rests on them alone.
+
+- **Already had:** YouTube's TV app (music and the children's section are
+  inside it; YouTube's blog, 2020-10, "expanding-youtube-music-experience-tvs";
+  `youtube.com/tv/kids` says it has moved into the app). The cloud-gaming
+  site's TV layout.
+- **Serves a TV layout to Longboard, measured:** Emby's hosted TV app
+  (`tv.emby.media`, pointed to by Emby's staff on its forum): with the
+  `tv-browser` wording, its TV layout (a clock, no back arrow, a larger
+  focused button); without, the ordinary one. It needs the person's own
+  Emby server. Jellyfin picks its TV layout by itself when the identity
+  contains "tv" (`jellyfin-web`, `src/scripts/browser.js`), or by its own
+  Display Mode setting; a self-hosted server has no fixed address for a
+  reviewed profile to name, and the setting already does it.
+- **A TV web app exists but is not reachable as a page:** Hulu (a hosted
+  web app that needs the device's own bridge; Hulu's tech blog,
+  "building-the-hulu-experience-in-the-living-room"); Spotify (its TV apps
+  open a web app, no public address; Spotify engineering, 2023-05,
+  "tv-spatial-navigation"); Amazon Music (partners only; Amazon's
+  developer docs, "apps_html5_integration-guide"); Plex (its TV interface
+  ships inside its own apps, per Plex's HTPC announcement); DAZN
+  (`tv.dazn.com` serves a build named "tvweb", found by trying the
+  address; **measured here:** it never gets past "Getting things ready",
+  under all three identities, asking for its catalogue at an address
+  with no host, which the device must supply, a guess).
+- **Checks for a TV but showed nothing different signed out:** GeForce
+  NOW (its public script looks for TV words in the identity; the page was
+  the same with and without `Smart-TV`); Amazon Luna (its page treats
+  three device kinds as TVs, one by an address parameter naming another
+  maker's TV, which rule 3 rules out; the page was the same with and
+  without `Smart-TV`). Whether either differs signed in is not known.
+- **TV apps are native, sources found:** Netflix (its own engine; its
+  terms limit its software to its supported devices), Disney+ (its own
+  kit, compiled), Max (a native engine), Prime Video (Rust and
+  WebAssembly on the device).
+- **No evidence either way:** Apple TV, Paramount+, Peacock, Crave,
+  discovery+, Twitch, Kick, TSN, Sportsnet+, Rogers Xfinity Stream, Pluto
+  TV, Tubi, Crunchyroll (a Cloudflare check stopped the agent), Apple
+  Music, SoundCloud, Tidal, Deezer, Steam, Vimeo (its help says TV
+  browsers are not supported), Dailymotion. The Roku Channel is not
+  served to this machine's region.
+- **Not done:** any profile. Emby's would be the third use of rule 3's
+  exception and needs a reviewed profile for an address that only
+  matters to people with an Emby server; GeForce NOW and Luna need
+  someone signed in to measure.
+
 ## 2026-12-10, later: the player on a streaming site's channel page (not released)
 
 Andrew: "Can't select the media player on twitch".
