@@ -42,6 +42,51 @@ the calendar in places** (the agent's slip; the commit dates are right).
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
 
+## 2026-12-10, night: Spotify's and DAZN's TV web apps (research and a trial, nothing built)
+
+Andrew: "See if you can find the Spotify one, get dazn working without
+breaching tos, but it's okay to bypass rule 9". The permission was not
+needed in the end: nothing was taken from an app package or a device;
+DAZN's script read below is a page served to a browser, which rule 9
+always allowed.
+
+- **The terms, read in full (Canadian versions, 2026-12-10).** Spotify's
+  user guidelines forbid "reverse-engineering, decompiling, disassembling,
+  modifying, or creating derivative works" of "the Services … or any part
+  thereof" (spotify.com/ca-en/legal/user-guidelines). DAZN's conditions
+  (last updated 2022-12-01) say nothing of reverse engineering, but: "at
+  any given time, only view the DAZN Service via a permitted device", and
+  to check the supported-devices list first. That list
+  (dazn.com/en-CA/help/articles/16177408401821) names, for computers,
+  "Mac, Windows or Chromebook laptops or personal computers … login at
+  www.dazn.com with a supported browser". Linux is not on it; DAZN's
+  pages for other regions say it is not officially supported but may work.
+- **Spotify: not found.** Its engineers say the TV apps open a web app
+  (engineering.atspotify.com/2023/5/tv-spatial-navigation) but name no
+  address. Certificate Transparency logs (crt.sh, 201 names under
+  Spotify's domains) show nothing for TVs, and Spotify has a wildcard
+  certificate, so a TV host would not appear by name. Public projects load
+  the ordinary web player. What is left (a TV app's package, or a TV's
+  traffic) is what Spotify's guidelines forbid, so it was not done.
+- **DAZN: it runs, technically.** `tv.dazn.com` serves a build whose
+  target is "tvweb", one of DAZN's own platform names (no maker's). Its
+  script takes its base from the address's path; at `/` the base is
+  empty and it asked for its catalogue at a host-less address, which is
+  why it stalled. At **`https://tv.dazn.com/app/tvweb`** it starts.
+  **Measured here** (signed out, throw-away profile, `--automation`, a
+  person's own trial profile, so Longboard's usual identity, the keys
+  going to the site, drawn at 1280x720): its cookie panel, welcome page,
+  side menu and rows of events, its own focus moving on the arrows, OK
+  choosing, and Back giving its own "close DAZN?" question.
+- **Not done:** playing anything (that is viewing the service on a
+  computer DAZN does not list), signing in (Andrew's), what "Close DAZN"
+  does, and a profile. A reviewed profile would also need a way to give
+  the keys to the site without the TV identity, which no `view.device`
+  value does today (`"tv"` also changes the identity, `"tv-browser"`
+  keeps the highlight). **Waiting for Andrew:** whether watching DAZN on a
+  Linux box is within its terms as he reads them; that applies to DAZN's
+  ordinary website in Longboard as much as to its TV interface.
+
 ## 2026-12-10, evening: TV interfaces served to a browser, a second look (research, nothing built)
 
 Andrew: "look into how we might get tv ui for all our web apps, if its
