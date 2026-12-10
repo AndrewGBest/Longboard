@@ -1,6 +1,6 @@
 // Longboard's repositories are moving to the Crumpet organisation on GitHub
-// (github.com/OnCrumpet): Longboard to OnCrumpet/browser, its profiles to
-// OnCrumpet/browser-profiles. GitHub forwards an old address, but Longboard
+// (github.com/OnCrumpet): Longboard to OnCrumpet/Crumpet-Browser, its profiles to
+// OnCrumpet/Crumpet-Browser-Profiles. GitHub forwards an old address, but Longboard
 // fetches without following a forward (index.ts, fetchBytes), so it asks the
 // new address itself, first, and the old one when the new is not there yet:
 // before the move and after it, a copy from this version on keeps finding its
@@ -8,10 +8,10 @@
 
 /** Old beginning of an address, and the new one it stands for. */
 export const MOVES: readonly (readonly [string, string])[] = [
-  ['https://api.github.com/repos/AndrewGBest/Longboard/', 'https://api.github.com/repos/OnCrumpet/browser/'],
+  ['https://api.github.com/repos/AndrewGBest/Longboard/', 'https://api.github.com/repos/OnCrumpet/Crumpet-Browser/'],
   [
     'https://raw.githubusercontent.com/AndrewGBest/Longboard-Profiles/',
-    'https://raw.githubusercontent.com/OnCrumpet/browser-profiles/',
+    'https://raw.githubusercontent.com/OnCrumpet/Crumpet-Browser-Profiles/',
   ],
 ];
 

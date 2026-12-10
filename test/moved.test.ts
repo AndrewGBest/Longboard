@@ -4,14 +4,14 @@ import { fetchMoved, newHome } from '../src/shared/moved';
 describe('addresses that moved to OnCrumpet', () => {
   it('names the new home of the release feed, the build records and the profiles, and nothing else', () => {
     expect(newHome('https://api.github.com/repos/AndrewGBest/Longboard/releases/latest')).toBe(
-      'https://api.github.com/repos/OnCrumpet/browser/releases/latest',
+      'https://api.github.com/repos/OnCrumpet/Crumpet-Browser/releases/latest',
     );
     expect(newHome('https://api.github.com/repos/AndrewGBest/Longboard/attestations/sha256:ab')).toBe(
-      'https://api.github.com/repos/OnCrumpet/browser/attestations/sha256:ab',
+      'https://api.github.com/repos/OnCrumpet/Crumpet-Browser/attestations/sha256:ab',
     );
     expect(
       newHome('https://raw.githubusercontent.com/AndrewGBest/Longboard-Profiles/main/profiles/a.com/profile.json'),
-    ).toBe('https://raw.githubusercontent.com/OnCrumpet/browser-profiles/main/profiles/a.com/profile.json');
+    ).toBe('https://raw.githubusercontent.com/OnCrumpet/Crumpet-Browser-Profiles/main/profiles/a.com/profile.json');
     for (const other of [
       'https://api.github.com/repos/AndrewGBest/Longboard-Web/releases/latest',
       'https://api.github.com/repos/AndrewGBest/LongboardX/releases',
@@ -32,7 +32,7 @@ describe('addresses that moved to OnCrumpet', () => {
       'old',
     );
     expect(asked).toEqual([
-      'https://api.github.com/repos/OnCrumpet/browser/releases/latest',
+      'https://api.github.com/repos/OnCrumpet/Crumpet-Browser/releases/latest',
       'https://api.github.com/repos/AndrewGBest/Longboard/releases/latest',
     ]);
 

@@ -158,13 +158,13 @@ export const BUILD_RECORD = 'https://slsa.dev/provenance/v1';
 /**
  * The only signer a build record for `version` may have: the release workflow,
  * run for that version's tag, in Longboard's repository where it was or where it
- * moved (OnCrumpet/browser, see shared/moved.ts). No one but the owner of each
+ * moved (OnCrumpet/Crumpet-Browser, see shared/moved.ts). No one but the owner of each
  * can run its workflow.
  */
 export function releaseSigner(version: string): string {
   const v = versionNumbers(version);
   if (!v) throw new Error('not a version');
-  return `^https://github\\.com/(AndrewGBest/Longboard|OnCrumpet/browser)/\\.github/workflows/release\\.yml@refs/tags/v${v.join('\\.')}$`;
+  return `^https://github\\.com/(AndrewGBest/Longboard|OnCrumpet/Crumpet-Browser)/\\.github/workflows/release\\.yml@refs/tags/v${v.join('\\.')}$`;
 }
 
 /**
