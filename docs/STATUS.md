@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.45, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.46, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -41,6 +41,18 @@ the calendar in places** (the agent's slip; the commit dates are right).
   rule 2); a proper trademark search (LEGAL-GUARDRAILS, "The name").
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-12-10, night: Longboard moved to OnCrumpet/Crumpet-Browser; 0.3.46 released
+
+Andrew: "Do longboard now and keep going", before copies had weeks to update
+(DECISIONS 2026-12-10). The repository is `OnCrumpet/Crumpet-Browser`; its website
+`oncrumpet.github.io/Crumpet-Browser/`, and `andrewgbest.github.io/Longboard/` forwards
+there. Checked after the move: the new release feed answers 200, the old one 301
+(which a copy before 0.3.44 refuses: it has to be updated by hand), the profiles
+answer at both addresses. 0.3.46 asks the new addresses directly; tagged `v0.3.46`
+at 9eafb74, CI passed on x64 and arm64, eight files published, and its build record
+names `OnCrumpet/Crumpet-Browser/.github/workflows/release.yml@refs/tags/v0.3.46`,
+which 0.3.45 accepts. Not tested: an installed 0.3.45 updating itself to it.
 
 ## 2026-12-10, evening: 0.3.45 released; the profiles and the website moved
 
