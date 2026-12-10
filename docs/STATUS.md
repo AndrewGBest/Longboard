@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.44, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.45, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -41,6 +41,22 @@ the calendar in places** (the agent's slip; the commit dates are right).
   rule 2); a proper trademark search (LEGAL-GUARDRAILS, "The name").
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-12-10, evening: 0.3.45 released; the profiles and the website moved
+
+Andrew asked for the repositories to be named after the products ("Crumpet Store,
+rather than just store, and the same with all the others"), so 0.3.45 looks for
+Longboard at `OnCrumpet/Crumpet-Browser` and its profiles at
+`OnCrumpet/Crumpet-Browser-Profiles` (DECISIONS 2026-12-10, amended). Tagged
+`v0.3.45` at 4836248; CI passed on x64 and arm64; eight files published.
+
+Andrew: "make sure to bring the longboard web and profiles over to oncrumpet as
+well". Longboard-Profiles is now `OnCrumpet/Crumpet-Browser-Profiles` and
+Longboard-Web `OnCrumpet/Crumpet-Browser-Web`. Checked after the move without
+following redirects: the old raw address of `index.json` still answers 200, as
+does the new one, so every copy, old ones too, keeps its profiles. Longboard
+itself stays at `AndrewGBest/Longboard` for now: its release feed redirects
+after a move (301), which copies before 0.3.44 refuse.
 
 ## 2026-12-10, afternoon: 0.3.44 released, a bridge for the move to OnCrumpet
 
