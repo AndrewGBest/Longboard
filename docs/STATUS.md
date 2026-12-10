@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.43, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.3.44, for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -41,6 +41,26 @@ the calendar in places** (the agent's slip; the commit dates are right).
   rule 2); a proper trademark search (LEGAL-GUARDRAILS, "The name").
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-12-10, afternoon: 0.3.44 released, a bridge for the move to OnCrumpet
+
+Andrew (2026-12-09, in the Crumpet Store session): Longboard, Longboard-Web and
+Longboard-Profiles move to the Crumpet organisation as OnCrumpet/browser,
+browser-web and browser-profiles, and take Crumpet's name later; "Go ahead,
+dont ask for go aheads again until youre done". Longboard follows no redirect,
+so 0.3.44 asks the new addresses first and the old ones after, and accepts an
+update built by either repository's release workflow (DECISIONS 2026-12-10).
+Tagged `v0.3.44` at ba0aa62; it also carries the two fixes of the morning.
+
+- `npm run check`: 796 unit tests, none failing. `npm run e2e` on this
+  machine failed 9 to 24 checks, different ones each run, none touching the
+  change (keyring programs missing, a Wayland session leaking in); on CI,
+  x64 and arm64, none failed. The release's first publish got an HTTP 500
+  from GitHub and left an empty draft; the draft was deleted and the job run
+  again: eight files.
+- **Not done yet: the move itself.** A copy before 0.3.44 loses its updates
+  and profiles once the repositories move, so the move waits until copies
+  have had time to update. Not tested against the moved repositories.
 
 ## 2026-12-10, night: Spotify's and DAZN's TV web apps (research and a trial, nothing built)
 
