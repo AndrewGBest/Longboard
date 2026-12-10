@@ -16,4 +16,4 @@ body:
   - type: markdown
     attributes:
       value: |
-        Some things Longboard will not do, whoever asks: get round DRM, region limits or paywalls, skip adverts inside a video stream, or download streams. The reasons are in [docs/LEGAL-GUARDRAILS.md](https://github.com/AndrewGBest/Longboard/blob/main/docs/LEGAL-GUARDRAILS.md).
+        Some things Longboard will not do, whoever asks: get round DRM, region limits or paywalls, skip adverts inside a video stream, or download streams. The reasons are in [docs/LEGAL-GUARDRAILS.md](https://github.com/OnCrumpet/Crumpet-Browser/blob/main/docs/LEGAL-GUARDRAILS.md).

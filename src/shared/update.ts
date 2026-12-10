@@ -17,7 +17,7 @@
 // date. Neither is sent anything about the person.
 
 /** Where the newest release is described. */
-export const RELEASE_FEED = 'https://api.github.com/repos/AndrewGBest/Longboard/releases/latest';
+export const RELEASE_FEED = 'https://api.github.com/repos/OnCrumpet/Crumpet-Browser/releases/latest';
 /** GitHub is asked no more often than this. */
 export const UPDATE_EVERY_MS = 24 * 60 * 60 * 1000;
 /** A package is never bigger than this. */
@@ -148,7 +148,7 @@ export function updateWords(current: string, state: UpdateState, mode: UpdateMod
 
 /** Where GitHub lists the attestations of a file, by its SHA-256. */
 export function attestationsAddress(sha256: string): string {
-  return `https://api.github.com/repos/AndrewGBest/Longboard/attestations/sha256:${sha256}`;
+  return `https://api.github.com/repos/OnCrumpet/Crumpet-Browser/attestations/sha256:${sha256}`;
 }
 /** Who signs the workflow's build records: GitHub's own sign-in service for workflows. */
 export const WORKFLOW_ISSUER = 'https://token.actions.githubusercontent.com';

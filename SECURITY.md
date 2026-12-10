@@ -6,7 +6,7 @@ risk. Reports are welcome and taken seriously.
 ## Reporting a problem
 
 Please report privately, not in a public issue:
-[open a private advisory](https://github.com/AndrewGBest/Longboard/security/advisories/new)
+[open a private advisory](https://github.com/OnCrumpet/Crumpet-Browser/security/advisories/new)
 on GitHub. Say what you found, how to make it happen, and which version and
 package you used.
 
@@ -29,7 +29,7 @@ Said plainly, so nobody has to find out the hard way:
   before using it. From 0.3.28 a release also carries `SHA256SUMS.txt` and
   a build attestation, which says the files were built by this
   repository's release workflow from the tagged commit:
-  `gh attestation verify <file> -R AndrewGBest/Longboard`. From 0.3.28
+  `gh attestation verify <file> -R OnCrumpet/Crumpet-Browser`. From 0.3.28
   releases are immutable: once published, the tag and the files cannot be
   changed. From 0.3.34 the AppImage checks the attestation before it
   installs a new version of itself.

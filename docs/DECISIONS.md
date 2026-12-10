@@ -104,6 +104,13 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 
 ## 2026-12-10: Longboard's addresses move to OnCrumpet, asked new first
 
+*Done the same evening, at Andrew's word ("Do longboard now and keep going"),
+before copies had weeks to update: Longboard is `OnCrumpet/Crumpet-Browser`, and from
+0.3.46 asks there first. A copy before 0.3.44 refuses the old feed's redirect (301)
+and finds no new versions; it has to be updated by hand. Its profiles keep coming:
+the old raw address still answers directly. The old website forwards from
+`andrewgbest.github.io/Longboard/`.*
+
 *Amended the same day (0.3.45): Andrew asked for the repositories to be named
 after the products, "Crumpet Store, rather than just store, and the same with all
 the others", so Longboard's new home is `OnCrumpet/Crumpet-Browser` and its

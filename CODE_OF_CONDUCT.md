@@ -24,7 +24,7 @@ other in its issues, pull requests and discussions.
 
 Tell the maintainer, [@AndrewGBest](https://github.com/AndrewGBest). If it
 should not be said in public, use GitHub's "Report content" on the comment,
-or the [private report form](https://github.com/AndrewGBest/Longboard/security/advisories/new)
+or the [private report form](https://github.com/OnCrumpet/Crumpet-Browser/security/advisories/new)
 and say it is about conduct.
 
 The maintainer may edit or remove comments, close threads, and block

@@ -258,7 +258,7 @@ describe('the build proof', () => {
       expect(signer.test(other), other).toBe(false);
     expect(() => releaseSigner('0.3.34; rm')).toThrow();
     expect(attestationsAddress('ab'.repeat(32))).toBe(
-      `https://api.github.com/repos/AndrewGBest/Longboard/attestations/sha256:${'ab'.repeat(32)}`,
+      `https://api.github.com/repos/OnCrumpet/Crumpet-Browser/attestations/sha256:${'ab'.repeat(32)}`,
     );
   });
 });

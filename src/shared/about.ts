@@ -10,7 +10,7 @@ export const NOTICE =
 /** What Longboard fetches by itself, said where the person can read it (Hard rule 12). */
 export const BACKGROUND =
   `${PRODUCT.name} sends no usage data. Once a day it downloads the list of reviewed profiles and verified sites from the ` +
-  'Longboard-Profiles repository on GitHub; the whole list is fetched, so nothing is revealed about the sites you visit. ' +
+  'Crumpet-Browser-Profiles repository on GitHub (once Longboard-Profiles); the whole list is fetched, so nothing is revealed about the sites you visit. ' +
   'Settings, under Profiles and apps, can stop it. ' +
   'For ad blocking it downloads a public filter list, EasyList, from its authors at easylist.to every four days, also whole. ' +
   'Settings, under Ad blocking, "Off for every site", stops that download. ' +

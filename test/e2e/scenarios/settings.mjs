@@ -529,7 +529,7 @@ export default async function run() {
       await open('settings-privacy');
       check(
         'Settings says what Longboard downloads by itself',
-        ((t) => ['no usage data', 'Longboard-Profiles repository', 'easylist.to'].map((w) => t.includes(w)))(
+        ((t) => ['no usage data', 'Crumpet-Browser-Profiles repository', 'easylist.to'].map((w) => t.includes(w)))(
           await chrome.evaluate(
             '(document.getElementById("panel")?.ariaLabel ?? document.getElementById("panel")?.textContent)',
           ),

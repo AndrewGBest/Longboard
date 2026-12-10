@@ -111,9 +111,9 @@
   "engines": {
     "node": ">=22"
   },
-  "homepage": "https://andrewgbest.github.io/Longboard/",
+  "homepage": "https://oncrumpet.github.io/Crumpet-Browser/",
   "bugs": {
-    "url": "https://github.com/AndrewGBest/Longboard/issues"
+    "url": "https://github.com/OnCrumpet/Crumpet-Browser/issues"
   },
   "overrides": {
     "adm-zip": "0.6.1"

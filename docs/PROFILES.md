@@ -161,7 +161,7 @@ says where it is on the machine in use.
 
 ## 4. The shared catalogue **[Decision, 2026-11-18]**
 
-A separate GitHub repository: `AndrewGBest/Longboard-Profiles`.
+A separate GitHub repository: `OnCrumpet/Crumpet-Browser-Profiles`.
 
 - One folder per site, named after its main domain: `profile.json`,
   `outline.txt` (the evidence) and `NOTES.md` (what was tested).

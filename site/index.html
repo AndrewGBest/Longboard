@@ -8,7 +8,7 @@
 <meta name="description" content="An open-source web browser for the TV. Drive any website from the couch with a remote, a game controller or a keyboard.">
 <meta property="og:title" content="Longboard: a web browser for the TV">
 <meta property="og:description" content="Drive any website from the couch with a remote, a game controller or a keyboard. Open source, no telemetry.">
-<meta property="og:image" content="https://andrewgbest.github.io/Longboard/images/social.png">
+<meta property="og:image" content="https://oncrumpet.github.io/Crumpet-Browser/images/social.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
     <a href="#works">What works</a>
     <a href="#install">Install</a>
     <a href="#questions">Questions</a>
-    <a href="https://github.com/AndrewGBest/Longboard">GitHub</a>
+    <a href="https://github.com/OnCrumpet/Crumpet-Browser">GitHub</a>
   </nav>
 </header>
 
@@ -33,7 +33,7 @@
   <p class="lede">Drive any website from the couch with a remote, a game controller or a keyboard. Longboard moves a highlight from one thing to the next, so six buttons are enough.</p>
   <p class="actions">
     <a class="button primary" href="#install">Download for Linux</a>
-    <a class="button" href="https://github.com/AndrewGBest/Longboard">See the source</a>
+    <a class="button" href="https://github.com/OnCrumpet/Crumpet-Browser">See the source</a>
   </p>
   <p class="small">Free and open source (GPL-3.0). No telemetry. Early: expect rough edges.</p>
   <figure>
@@ -82,7 +82,7 @@
   <ul class="points">
     <li><strong>Streaming services play.</strong> Protected video goes through the browser's standard component, as in other browsers.</li>
     <li><strong>A pointer when you need one.</strong> One button gives you an on-screen cursor for the rare page the highlight cannot handle.</li>
-    <li><strong>Profiles for the finishing touches.</strong> Small settings files for single sites, such as "this site has an interface made for TVs: open that". They are data, not programs, and <a href="https://github.com/AndrewGBest/Longboard-Profiles">anyone can write one</a>.</li>
+    <li><strong>Profiles for the finishing touches.</strong> Small settings files for single sites, such as "this site has an interface made for TVs: open that". They are data, not programs, and <a href="https://github.com/OnCrumpet/Crumpet-Browser-Profiles">anyone can write one</a>.</li>
     <li><strong>Ad blocking you control</strong>, site by site, from public filter lists.</li>
     <li><strong>Private.</strong> No analytics and no crash upload. What it fetches by itself is listed in Settings and can be switched off.</li>
     <li><strong>A parental lock</strong> with a PIN, and a list of what each site may ask for.</li>
@@ -91,7 +91,7 @@
 
 <section id="works">
   <h2>What works</h2>
-  <p>Any site should be usable. These are the ones somebody has sat through with a remote or a script; the <a href="https://github.com/AndrewGBest/Longboard/blob/main/docs/STATUS.md">status file</a> has the dates, the detail and the rough spots.</p>
+  <p>Any site should be usable. These are the ones somebody has sat through with a remote or a script; the <a href="https://github.com/OnCrumpet/Crumpet-Browser/blob/main/docs/STATUS.md">status file</a> has the dates, the detail and the rough spots.</p>
   <div class="scroll">
   <table>
     <thead><tr><th>Site</th><th>State</th><th>Notes</th></tr></thead>
@@ -104,8 +104,8 @@
       <tr><td>Spotify</td><td class="yes">Works</td><td>With a reviewed profile</td></tr>
       <tr><td>Sportsnet+, TSN</td><td class="yes">Work</td><td>Live channels play</td></tr>
       <tr><td>Players embedded from another site</td><td class="yes">Work</td><td>OK on the player takes it full screen, where the remote drives it</td></tr>
-      <tr><td>Rogers Xfinity Stream</td><td class="no">Does not play</td><td>The service refuses playback on Linux in any browser we tried (<a href="https://github.com/AndrewGBest/Longboard/issues/1">issue 1</a>)</td></tr>
-      <tr><td>The 50 most-visited websites</td><td class="yes">Navigable</td><td>The highlight gets around each, signed out (<a href="https://github.com/AndrewGBest/Longboard/blob/main/docs/SCORECARD.md">scorecard</a>)</td></tr>
+      <tr><td>Rogers Xfinity Stream</td><td class="no">Does not play</td><td>The service refuses playback on Linux in any browser we tried (<a href="https://github.com/OnCrumpet/Crumpet-Browser/issues/1">issue 1</a>)</td></tr>
+      <tr><td>The 50 most-visited websites</td><td class="yes">Navigable</td><td>The highlight gets around each, signed out (<a href="https://github.com/OnCrumpet/Crumpet-Browser/blob/main/docs/SCORECARD.md">scorecard</a>)</td></tr>
     </tbody>
   </table>
   </div>
@@ -118,25 +118,25 @@
   <div class="downloads">
     <div>
       <h3>AppImage <span>updates itself</span></h3>
-      <p><a class="button primary" href="https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-x86_64.AppImage">Intel / AMD</a>
-         <a class="button" href="https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-arm64.AppImage">ARM</a></p>
+      <p><a class="button primary" href="https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x86_64.AppImage">Intel / AMD</a>
+         <a class="button" href="https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-arm64.AppImage">ARM</a></p>
       <pre><code>chmod +x Longboard-x86_64.AppImage
 ./Longboard-x86_64.AppImage</code></pre>
     </div>
     <div>
       <h3>Flatpak file</h3>
-      <p><a class="button" href="https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-x86_64.flatpak">Intel / AMD</a>
-         <a class="button" href="https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-aarch64.flatpak">ARM</a></p>
+      <p><a class="button" href="https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x86_64.flatpak">Intel / AMD</a>
+         <a class="button" href="https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-aarch64.flatpak">ARM</a></p>
       <pre><code>flatpak install --user ./Longboard-x86_64.flatpak</code></pre>
     </div>
     <div>
       <h3>tar.gz</h3>
-      <p><a class="button" href="https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-x64.tar.gz">Intel / AMD</a>
-         <a class="button" href="https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-arm64.tar.gz">ARM</a></p>
+      <p><a class="button" href="https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x64.tar.gz">Intel / AMD</a>
+         <a class="button" href="https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-arm64.tar.gz">ARM</a></p>
       <p class="small">Unpack it anywhere and run <code>longboard</code> inside it.</p>
     </div>
   </div>
-  <p class="small">Releases are not signed with a key of the project's own. From 0.3.28 each carries a build attestation saying it was built by this repository's release workflow (<code>gh attestation verify &lt;file&gt; -R AndrewGBest/Longboard</code>), and GitHub shows a SHA-256 digest beside each file on the <a href="https://github.com/AndrewGBest/Longboard/releases/latest">release page</a>, where the <a href="https://github.com/AndrewGBest/Longboard/blob/main/docs/RELEASE-NOTES.md">release notes</a> are too. The ARM packages are built and tested by script and have not yet been tried on an ARM TV box.</p>
+  <p class="small">Releases are not signed with a key of the project's own. From 0.3.28 each carries a build attestation saying it was built by this repository's release workflow (<code>gh attestation verify &lt;file&gt; -R OnCrumpet/Crumpet-Browser</code>), and GitHub shows a SHA-256 digest beside each file on the <a href="https://github.com/OnCrumpet/Crumpet-Browser/releases/latest">release page</a>, where the <a href="https://github.com/OnCrumpet/Crumpet-Browser/blob/main/docs/RELEASE-NOTES.md">release notes</a> are too. The ARM packages are built and tested by script and have not yet been tried on an ARM TV box.</p>
 
   <h3>Buttons</h3>
   <div class="scroll">
@@ -163,7 +163,7 @@
   </details>
   <details>
     <summary>Does it get round DRM, region limits or adverts in videos?</summary>
-    <p>No, and it will not. Protected video plays through the unmodified standard component. Ad blocking only refuses requests that a public filter list names; it does nothing inside a video stream. The reasons are written down in the <a href="https://github.com/AndrewGBest/Longboard/blob/main/docs/LEGAL-GUARDRAILS.md">guardrails</a>.</p>
+    <p>No, and it will not. Protected video plays through the unmodified standard component. Ad blocking only refuses requests that a public filter list names; it does nothing inside a video stream. The reasons are written down in the <a href="https://github.com/OnCrumpet/Crumpet-Browser/blob/main/docs/LEGAL-GUARDRAILS.md">guardrails</a>.</p>
   </details>
   <details>
     <summary>What does it tell websites it is?</summary>
@@ -171,7 +171,7 @@
   </details>
   <details>
     <summary>What is missing compared with a mainstream browser?</summary>
-    <p>Safe Browsing as the big browsers have it (Longboard warns only about sites on three public lists), sync and translation. Releases carry a build attestation but are not signed with a key of the project's own. The <a href="https://github.com/AndrewGBest/Longboard#what-is-missing">full list</a> is kept honest.</p>
+    <p>Safe Browsing as the big browsers have it (Longboard warns only about sites on three public lists), sync and translation. Releases carry a build attestation but are not signed with a key of the project's own. The <a href="https://github.com/OnCrumpet/Crumpet-Browser#what-is-missing">full list</a> is kept honest.</p>
   </details>
   <details>
     <summary>Which remotes and controllers work?</summary>
@@ -187,14 +187,14 @@
   </details>
   <details>
     <summary>Something does not work. Where do I say so?</summary>
-    <p><a href="https://github.com/AndrewGBest/Longboard/issues/new/choose">Open an issue</a>. For a site, the address and what you pressed are enough to start.</p>
+    <p><a href="https://github.com/OnCrumpet/Crumpet-Browser/issues/new/choose">Open an issue</a>. For a site, the address and what you pressed are enough to start.</p>
   </details>
 </section>
 </main>
 
 <footer>
   <p>Longboard is an independent project. It is not affiliated with any website or streaming service it can display. It does not provide, unlock or bypass access to any content and does not remove or work around DRM. The names of websites and services on this page are used only to say what was tested. They belong to their owners, who have not endorsed Longboard.</p>
-  <p>GPL-3.0. This page uses no cookies, no trackers and nothing fetched from anyone but GitHub, which hosts it. <a href="https://github.com/AndrewGBest/Longboard">Source</a> · <a href="https://github.com/AndrewGBest/Longboard/blob/main/SECURITY.md">Security</a></p>
+  <p>GPL-3.0. This page uses no cookies, no trackers and nothing fetched from anyone but GitHub, which hosts it. <a href="https://github.com/OnCrumpet/Crumpet-Browser">Source</a> · <a href="https://github.com/OnCrumpet/Crumpet-Browser/blob/main/SECURITY.md">Security</a></p>
 </footer>
 </body>
 </html>

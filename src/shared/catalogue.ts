@@ -5,7 +5,7 @@ import { DOMAIN } from './adblock';
 
 export const INDEX_FORMAT = 1;
 /** Where the reviewed catalogue is published (docs/PROFILES.md section 4). */
-export const DEFAULT_INDEX_URL = 'https://raw.githubusercontent.com/AndrewGBest/Longboard-Profiles/main/index.json';
+export const DEFAULT_INDEX_URL = 'https://raw.githubusercontent.com/OnCrumpet/Crumpet-Browser-Profiles/main/index.json';
 /** The catalogue is looked at no more often than this. */
 export const CHECK_EVERY_MS = 24 * 60 * 60 * 1000;
 

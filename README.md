@@ -7,12 +7,12 @@
 **A web browser for the TV.** Drive any website from the couch with a remote,
 a game controller or a keyboard.
 
-[Download](#install) · [Website](https://andrewgbest.github.io/Longboard/) · [What works](#what-works) · [Release notes](docs/RELEASE-NOTES.md) · [Report a problem](https://github.com/AndrewGBest/Longboard/issues/new/choose)
+[Download](#install) · [Website](https://oncrumpet.github.io/Crumpet-Browser/) · [What works](#what-works) · [Release notes](docs/RELEASE-NOTES.md) · [Report a problem](https://github.com/OnCrumpet/Crumpet-Browser/issues/new/choose)
 
-[![Latest release](https://img.shields.io/github/v/release/AndrewGBest/Longboard?label=release)](https://github.com/AndrewGBest/Longboard/releases/latest)
-[![Checks](https://github.com/AndrewGBest/Longboard/actions/workflows/ci.yml/badge.svg)](https://github.com/AndrewGBest/Longboard/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/OnCrumpet/Crumpet-Browser?label=release)](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest)
+[![Checks](https://github.com/OnCrumpet/Crumpet-Browser/actions/workflows/ci.yml/badge.svg)](https://github.com/OnCrumpet/Crumpet-Browser/actions/workflows/ci.yml)
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AndrewGBest/Longboard/badge)](https://scorecard.dev/viewer/?uri=github.com/AndrewGBest/Longboard)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/OnCrumpet/Crumpet-Browser/badge)](https://scorecard.dev/viewer/?uri=github.com/OnCrumpet/Crumpet-Browser)
 
 <img src="site/images/social.png" width="820" alt="Longboard, a web browser for the TV: a made-up streaming page on a television, with a white highlight around one of a row of cards">
 
@@ -41,7 +41,7 @@ up per site.
   file for one website: where the highlight starts, or that the site has an
   interface or a layout made for TVs, which Longboard then asks for. Profiles are
   data, not programs; anyone can
-  [write one](https://github.com/AndrewGBest/Longboard-Profiles).
+  [write one](https://github.com/OnCrumpet/Crumpet-Browser-Profiles).
 - **Ad blocking you control**, per site, and **no telemetry** at all.
 
 **What it is not:** it is not a media centre, it holds no content and it
@@ -51,7 +51,7 @@ shows you.
 **How far along it is:** early, released and in daily use on its owner's TV.
 It is tested by scripts against invented pages and a list of 68 well-known
 sites, and by its owner with a remote. Nobody else has reported on it yet:
-expect rough edges, and please [say what you find](https://github.com/AndrewGBest/Longboard/issues/new/choose).
+expect rough edges, and please [say what you find](https://github.com/OnCrumpet/Crumpet-Browser/issues/new/choose).
 
 <table>
 <tr>
@@ -73,9 +73,9 @@ links always point at the newest release.
 
 | | Intel / AMD | ARM |
 |---|---|---|
-| **AppImage** (updates itself) | [Longboard-x86_64.AppImage](https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-x86_64.AppImage) | [Longboard-arm64.AppImage](https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-arm64.AppImage) |
-| **Flatpak** file | [Longboard-x86_64.flatpak](https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-x86_64.flatpak) | [Longboard-aarch64.flatpak](https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-aarch64.flatpak) |
-| **tar.gz** | [Longboard-x64.tar.gz](https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-x64.tar.gz) | [Longboard-arm64.tar.gz](https://github.com/AndrewGBest/Longboard/releases/latest/download/Longboard-arm64.tar.gz) |
+| **AppImage** (updates itself) | [Longboard-x86_64.AppImage](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x86_64.AppImage) | [Longboard-arm64.AppImage](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-arm64.AppImage) |
+| **Flatpak** file | [Longboard-x86_64.flatpak](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x86_64.flatpak) | [Longboard-aarch64.flatpak](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-aarch64.flatpak) |
+| **tar.gz** | [Longboard-x64.tar.gz](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x64.tar.gz) | [Longboard-arm64.tar.gz](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-arm64.tar.gz) |
 
 **AppImage:** download it, make it runnable, run it.
 
@@ -89,9 +89,9 @@ chmod +x Longboard-x86_64.AppImage
 so it does not update itself.
 
 Each file's SHA-256 digest is on the
-[release page](https://github.com/AndrewGBest/Longboard/releases/latest).
+[release page](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest).
 From 0.3.28 a release also says, verifiably, that it was built by this
-repository's workflow: `gh attestation verify <file> -R AndrewGBest/Longboard`.
+repository's workflow: `gh attestation verify <file> -R OnCrumpet/Crumpet-Browser`.
 The ARM packages are built and tested by script on ARM machines and have not
 yet been tried on an ARM TV box.
 
@@ -130,7 +130,7 @@ Names are used only to say what was tested; see the notice at the foot.
 | Spotify | Works | With a reviewed profile |
 | Sportsnet+, TSN | Work | Live channels play; the player sits in a long page and is reached with the arrows |
 | Players embedded from another site | Work | OK on the player takes it full screen, where the remote drives it |
-| Rogers Xfinity Stream | **Does not play** | The service refuses playback on Linux in any browser we tried ([issue 1](https://github.com/AndrewGBest/Longboard/issues/1)) |
+| Rogers Xfinity Stream | **Does not play** | The service refuses playback on Linux in any browser we tried ([issue 1](https://github.com/OnCrumpet/Crumpet-Browser/issues/1)) |
 | The 50 most-visited websites | Navigable | The highlight gets around each, signed out; see [docs/SCORECARD.md](docs/SCORECARD.md) |
 
 > [!NOTE]
@@ -184,7 +184,7 @@ The reasons are in [docs/LEGAL-GUARDRAILS.md](docs/LEGAL-GUARDRAILS.md).
 Node 22 or newer, on Linux:
 
 ```
-git clone https://github.com/AndrewGBest/Longboard
+git clone https://github.com/OnCrumpet/Crumpet-Browser
 cd Longboard
 npm install
 npm start          # in a window; add an address to open it
@@ -193,7 +193,7 @@ npm run tv         # full screen, as on a TV
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to help: report a site, write a
 profile (no programming needed), or change the code. Questions go to
-[Discussions](https://github.com/AndrewGBest/Longboard/discussions);
+[Discussions](https://github.com/OnCrumpet/Crumpet-Browser/discussions);
 [SUPPORT.md](SUPPORT.md) says what goes where.
 
 ## Documents

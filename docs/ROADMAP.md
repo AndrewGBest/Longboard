@@ -64,7 +64,7 @@ Then, as they are asked for:
   Longboard's manifest and code are written by an agent; a submission would
   need Andrew to read Flathub's current rules himself first.
 - A cable company's streaming site refuses playback on Linux
-  ([issue 1](https://github.com/AndrewGBest/Longboard/issues/1)). Nothing
+  ([issue 1](https://github.com/OnCrumpet/Crumpet-Browser/issues/1)). Nothing
   Longboard may do changes that (Hard rule 2).
 - Several services send a smaller picture to a browser on Linux than to a
   TV app. Not Longboard's to work around.
