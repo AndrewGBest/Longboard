@@ -45,6 +45,54 @@ export interface HandBack {
   at: Addresses;
   /** True when this copy of Crumpet Browser was started for this request and nothing else. */
   alone?: boolean;
+  /** When the request was taken up, on this machine's clock. */
+  askedAt?: number;
+}
+
+/**
+ * How long a request waits for the person. Past it the program that asked is
+ * told no, and the question is not put on screen: a request made on Monday
+ * must not ask "share this?" on the first visit to the site on Thursday,
+ * when nobody remembers what asked or why. Long enough to sign in with a
+ * remote and a code from a phone.
+ */
+export const HAND_BACK_WAIT_MS = 10 * 60 * 1000;
+
+/** Whether a request taken up at `askedAt` has waited too long. A clock that went backwards has not made it younger. */
+export function handBackExpired(askedAt: number | undefined, now: number): boolean {
+  return askedAt === undefined || now < askedAt || now - askedAt >= HAND_BACK_WAIT_MS;
+}
+
+/**
+ * What becomes of a request that arrives while another may be waiting:
+ *
+ * - "take": nothing is waiting, or what was has waited too long (it is told no first).
+ * - "same": the program that is waiting asked again, for the same thing into the same
+ *   file. The one request stands, with the time it had left.
+ * - "refuse": something else is waiting. The NEW request is told no. The other way
+ *   round, the person would be asked "share this?" on behalf of whichever program
+ *   asked last while still signing in for the first, and the answer would go to a
+ *   file they were never shown.
+ */
+export function secondRequest(
+  held: Pick<HandBack, 'what' | 'to' | 'askedAt'> | null,
+  ask: Pick<HandBack, 'what' | 'to'>,
+  now: number,
+): 'take' | 'same' | 'refuse' {
+  if (!held || handBackExpired(held.askedAt, now)) return 'take';
+  return held.what === ask.what && held.to === ask.to ? 'same' : 'refuse';
+}
+
+/**
+ * Whether the "asked" mark may be written in a folder with these permission
+ * bits. It is written before the person has agreed to anything, at a path a
+ * command line chose; in a folder other users can write to (the shared
+ * temporary folder, say) that would be making files where another user can
+ * have put links, on any program's say-so. The answer itself is written
+ * there all the same, after a yes or a no, as a new file.
+ */
+export function markAllowedIn(folderMode: number): boolean {
+  return (folderMode & 0o022) === 0;
 }
 
 /**

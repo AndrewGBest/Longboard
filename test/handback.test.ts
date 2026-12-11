@@ -4,7 +4,11 @@ import {
   askedMark,
   DECLINED,
   GOG,
+  HAND_BACK_WAIT_MS,
+  handBackExpired,
   handBackFrom,
+  markAllowedIn,
+  secondRequest,
   signInAnswer,
   signInCode,
   standInAt,
@@ -54,6 +58,46 @@ describe('getting out of the way once the person has answered', () => {
 describe('saying that a request was taken up', () => {
   it('is an empty mark beside where the answer will go', () => {
     expect(askedMark('/home/me/.cache/x/gog.json')).toBe('/home/me/.cache/x/gog.json.asked');
+  });
+});
+
+describe('a request that waits', () => {
+  const first = { what: 'steam-library', to: '/home/me/.cache/a/steam.json', askedAt: 1_000_000 } as const;
+  it('is over after ten minutes, and not before', () => {
+    expect(HAND_BACK_WAIT_MS).toBe(600_000);
+    expect(handBackExpired(1_000_000, 1_000_000)).toBe(false);
+    expect(handBackExpired(1_000_000, 1_000_000 + HAND_BACK_WAIT_MS - 1)).toBe(false);
+    expect(handBackExpired(1_000_000, 1_000_000 + HAND_BACK_WAIT_MS)).toBe(true);
+    expect(handBackExpired(1_000_000, 1_000_000 + 3 * 24 * 3600 * 1000)).toBe(true);
+  });
+  it('is over when nobody can say when it was asked, or the clock went backwards', () => {
+    expect(handBackExpired(undefined, 5)).toBe(true);
+    expect(handBackExpired(1_000_000, 999_999)).toBe(true);
+  });
+  it('keeps its turn: a different request arriving meanwhile is the one refused', () => {
+    expect(secondRequest(first, { what: 'gog-sign-in', to: '/home/me/.cache/a/gog.json' }, 1_000_500)).toBe('refuse');
+    expect(secondRequest(first, { what: 'steam-library', to: '/home/other/steam.json' }, 1_000_500)).toBe('refuse');
+    expect(secondRequest(first, { what: 'gog-sign-in', to: first.to }, 1_000_500)).toBe('refuse');
+  });
+  it('is the same request when asked again for the same thing into the same file', () => {
+    expect(secondRequest(first, { what: first.what, to: first.to }, 1_000_500)).toBe('same');
+  });
+  it('gives way once nothing is waiting, or what was has waited too long', () => {
+    const late = 1_000_000 + HAND_BACK_WAIT_MS;
+    expect(secondRequest(null, first, 5)).toBe('take');
+    expect(secondRequest(first, { what: 'gog-sign-in', to: '/home/me/.cache/a/gog.json' }, late)).toBe('take');
+    expect(secondRequest(first, { what: first.what, to: first.to }, late)).toBe('take');
+    expect(secondRequest({ what: first.what, to: first.to }, first, 5)).toBe('take');
+  });
+});
+
+describe('the mark that says a request was taken up', () => {
+  it('is made only in a folder nobody but its owner can write to', () => {
+    expect(markAllowedIn(0o40700)).toBe(true);
+    expect(markAllowedIn(0o40755)).toBe(true);
+    expect(markAllowedIn(0o41777)).toBe(false);
+    expect(markAllowedIn(0o40775)).toBe(false);
+    expect(markAllowedIn(0o40757)).toBe(false);
   });
 });
 
