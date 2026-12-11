@@ -95,7 +95,9 @@ update itself into Crumpet Browser: download it once from the table above.
 
 - **Comes with you** (AppImage and tar.gz): the first time it starts,
   Crumpet Browser takes over Longboard's folder, with your settings, history,
-  list of apps and profiles.
+  list of apps and profiles. Close Longboard first: while it is running its
+  folder is left alone, Crumpet Browser starts empty, and the folder is not
+  taken over at a later start.
 - **Does not come with you:** sign-ins and kept passwords, where the system
   keyring is in use. The keyring files the key they are locked with under
   the program's name, which changed. Sites ask you to sign in again.

@@ -3,7 +3,8 @@
 // `createBrowser` (browser.ts), which builds the window from the parts in
 // browser/ (ARCHITECTURE.md section 2.1).
 import { createHash } from 'node:crypto';
-import { createWriteStream, existsSync, renameSync, rmSync } from 'node:fs';
+import { createWriteStream, existsSync, readlinkSync, renameSync, rmSync } from 'node:fs';
+import { hostname } from 'node:os';
 import { join } from 'node:path';
 import * as electron from 'electron';
 import { app, nativeTheme, protocol, safeStorage, session } from 'electron';
@@ -18,6 +19,7 @@ import { listLogins, parseVault } from '../shared/passwords';
 import { listsInUse } from '../shared/privacy';
 import { PRODUCT } from '../shared/product';
 import { changeSetting, resetSettings } from '../shared/settings';
+import { FORMER, mayTakeOver } from '../shared/takeover';
 import {
   attestationsAddress,
   buildRecordsFor,
@@ -47,21 +49,39 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'longboard', privileges: { standard: true, secure: true } },
 ]);
 
+/** What the engine's lock in a settings folder points at: null when there is none, "" when it cannot be read. */
+function lockOf(folder: string): string | null {
+  try {
+    return readlinkSync(join(folder, 'SingletonLock'));
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'ENOENT' ? null : '';
+  }
+}
+/** Whether a program with this number is running. One that may not be asked about is running. */
+function running(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
 // The command line: `--name` is a switch, `--name=value` carries a value.
 const argv = process.argv.slice(1);
 
 // Where everything is kept: a folder of the program's own name in the person's
 // settings folder. It was "Longboard" there before the browser took Crumpet's
-// name; that folder is taken over, once. (A run told where to keep its data, as
-// the tests are, is left to it; a Flatpak has a settings folder to itself.)
+// name; that folder is taken over, once, unless a Longboard is running from
+// it (shared/takeover.ts). (A run told where to keep its data, as the tests
+// are, is left to it; a Flatpak has a settings folder to itself.)
 if (!argv.some((a) => a.startsWith('--user-data-dir'))) {
   const kept = join(app.getPath('appData'), PRODUCT.packageName);
   if (!existsSync(kept)) {
-    const before = ['Longboard', 'longboard']
-      .map((name) => join(app.getPath('appData'), name))
-      .find((p) => existsSync(p));
+    const before = FORMER.folders.map((name) => join(app.getPath('appData'), name)).find((p) => existsSync(p));
     try {
-      if (before) renameSync(before, kept);
+      if (before && mayTakeOver(lockOf(before), hostname(), running)) renameSync(before, kept);
+      else if (before) console.log('[longboard] the folder of settings from before is in use; left where it is');
     } catch {
       // Left where it is: a fresh start is better than none.
     }
