@@ -724,8 +724,8 @@ New in 0.3.0:
   lists (uBlock Origin Lite) start and block nothing: the engine does not
   act on such rules. Longboard's own ad blocking is unaffected.
 
-**Which file:** `Longboard-x86_64.AppImage` for Intel and AMD boxes,
-`Longboard-arm64.AppImage` for ARM ones. Then `chmod +x` it and run it. It
+**Which file:** `Crumpet-Browser-x86_64.AppImage` for Intel and AMD boxes,
+`Crumpet-Browser-arm64.AppImage` for ARM ones. Then `chmod +x` it and run it. It
 needs Linux with a desktop session; it does not run on Android TV or on
 32-bit systems. If it says FUSE is missing, run it with
 `--appimage-extract-and-run`. Menu key, Ctrl+O or a controller's Start opens
@@ -741,11 +741,11 @@ the menu; Ctrl+Q quits.
 0.3.28 each release also carries a build attestation: a signed statement,
 kept by GitHub, that the files were built by this repository's release
 workflow. With GitHub's command-line tool:
-`gh attestation verify Longboard-x86_64.AppImage -R AndrewGBest/Longboard`.
+`gh attestation verify Crumpet-Browser-x86_64.AppImage -R OnCrumpet/Crumpet-Browser`.
 
 What exists and what has been checked is in `docs/STATUS.md`; what is
 missing is in the README.
 
-Longboard is an independent project. It is not affiliated with any website or
+Crumpet Browser is an independent project. It is not affiliated with any website or
 streaming service it can display. It does not provide, unlock or bypass access
 to any content and does not remove or work around DRM.

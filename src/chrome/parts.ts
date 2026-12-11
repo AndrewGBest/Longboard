@@ -69,36 +69,44 @@ export function icon(name: IconName): SVGSVGElement {
   return svg;
 }
 
-/** Crumpet Browser's own mark: a deck seen from above inside the highlight ring, as in assets/icon.svg. */
+/**
+ * Crumpet Browser's own mark, as in assets/icon.svg: a longboard coming out of a
+ * portal on the Sea salt tile, under the portal's left edge and over its right
+ * (the Crumpet icon system; drawn by brand/make.py in OnCrumpet/.github).
+ */
 export function logo(): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('class', 'logo');
-  svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('viewBox', '0 0 64 64');
   svg.setAttribute('aria-hidden', 'true');
   const shape = (tag: string, attrs: Record<string, string>): void => {
     const node = document.createElementNS(SVG, tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
     svg.append(node);
   };
-  shape('rect', { width: '48', height: '48', rx: '11', fill: '#16323a' });
-  shape('rect', {
-    x: '6',
-    y: '14',
-    width: '36',
-    height: '20',
-    rx: '5',
-    fill: 'none',
-    stroke: '#fff',
-    'stroke-width': '2',
+  const tile = '#09848f';
+  const board = 'translate(7.244 7.319) scale(0.7583) rotate(-8 32 32)';
+  shape('rect', { width: '64', height: '64', rx: '14', fill: tile });
+  shape('circle', { cx: '32', cy: '32', r: '20', fill: '#054e54' });
+  shape('circle', { cx: '34.4', cy: '33.8', r: '17.1', fill: '#066870' });
+  shape('path', {
+    d: 'M2 28C2 24.5 5 22 10 21.5C26 20 44 20.5 52 22.5C59 24.5 63 28 63 32C63 36 59 39.5 52 41.5C44 43.5 26 44 10 42.5C5 42 2 39.5 2 36Z',
+    fill: '#fff',
+    transform: board,
   });
-  shape('rect', {
-    x: '7',
-    y: '20',
-    width: '34',
-    height: '8',
-    rx: '4',
-    fill: '#e08a4c',
-    transform: 'rotate(-18 24 24)',
+  shape('path', {
+    d: 'M9 32H55',
+    fill: 'none',
+    stroke: '#066870',
+    'stroke-width': '2.8',
+    'stroke-linecap': 'round',
+    transform: board,
+  });
+  // The tile again over what is left of the portal's centre line and outside it: the board goes behind the rim there.
+  shape('path', {
+    'fill-rule': 'evenodd',
+    d: 'M32 64H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0H32ZM32 51.8A19.8 19.8 0 0 1 32 12.2Z',
+    fill: tile,
   });
   return svg;
 }

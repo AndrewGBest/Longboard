@@ -55,7 +55,7 @@ expect rough edges, and please [say what you find](https://github.com/OnCrumpet/
 
 <table>
 <tr>
-<td><img src="site/images/home.png" alt="Home: a search field and a grid of app tiles"></td>
+<td><img src="site/images/home.png" alt="Home on first start: the search field, and three cards saying how to search, where your sites appear and how to get a pointer"></td>
 <td><img src="site/images/menu.png" alt="The menu panel open over a page: address, Home, Back, Reload, zoom, pointer mode, ad blocking"></td>
 <td><img src="site/images/keyboard.png" alt="The on-screen keyboard over a form"></td>
 </tr>
@@ -185,7 +185,7 @@ Node 22 or newer, on Linux:
 
 ```
 git clone https://github.com/OnCrumpet/Crumpet-Browser
-cd Crumpet Browser
+cd Crumpet-Browser
 npm install
 npm start          # in a window; add an address to open it
 npm run tv         # full screen, as on a TV
