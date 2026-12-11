@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-11: the review's fixes: what the agent chose](#2026-12-11-the-reviews-fixes-what-the-agent-chose)
 - [2026-12-11: the TV identity carries the new name, and has not been measured with it](#2026-12-11-the-tv-identity-carries-the-new-name-and-has-not-been-measured-with-it)
 - [2026-12-10: Longboard is Crumpet Browser](#2026-12-10-longboard-is-crumpet-browser)
 - [2026-12-10: Longboard's addresses move to OnCrumpet, asked new first](#2026-12-10-longboards-addresses-move-to-oncrumpet-asked-new-first)
@@ -103,6 +104,35 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-11: the review's fixes: what the agent chose
+
+Andrew's direction for this work, as passed to the agent: "do whatever makes sense
+for the structure, not the current users; the project is tiny (about 5 users)". Every
+row below is the agent's choice within that, an **assumption** unless it says Andrew.
+None of it was run in the real app (STATUS, 2026-12-11, later).
+
+| Question | Choice | Why |
+|---|---|---|
+| Sign-ins and passwords locked with the old name's keyring key | Not carried over; the documents say so | Andrew's direction: no key migration. Copying a secret between keyring entries is code that could only be tested on a real Longboard install, for about five people |
+| Old app-list entries | Deleted for each app in apps.json at every start, not only once after the takeover; never by a Flatpak; a Flatpak Longboard's entries kept | The few who took 0.4.0 have had their takeover already, so "once after it" would miss them. An app's id is made from its site's name, so a Flatpak (which took nothing over) could otherwise delete a live Longboard's entry for the same site |
+| A Longboard running from the folder | The folder is left, Crumpet Browser starts with its own, and the takeover is not tried again | Trying again later would mean replacing a folder that has since been used. Said in README |
+| A lock that names another machine, or cannot be read | Treated as "in use" | Told to skip when unsure. The cost: a folder with a stale lock from a renamed machine is never taken over |
+| Where the updater's writing lives | `saveStream` in `main/update.ts`, with a file handle and awaited writes, not a write stream | An awaited write cannot fail silently or hang on an event nobody listens for, and it can be unit-tested with a real file |
+| What the updater trusts | The file read back from the disk, and the stream's count as well; both must match the release | The file is what will be run |
+| The copy replaced | Kept as `<name>.old`, by a second name for the same file where the disk allows, else a copy; one generation. If it cannot be kept, the update goes ahead | A way back by hand costs nothing. Rule 14: an old engine is the worse outcome |
+| A second hand-back while one waits | The new one is told no, unless it asks for the same thing into the same file, which is the same request asked again | Told to refuse the new one. Without the exception the asking program's own retry would be refused for ten minutes, and its "no" would land in the file the first is waiting on |
+| How long a hand-back waits | Ten minutes, then the program is told no and the person a line. A browser started only for it is not closed at that moment | Long enough to sign in with a remote and a code from a phone; closing under someone still signing in would be worse than staying open |
+| The "asked" mark | Not written where the folder is writable by group or others; the answer still is, as a new file | Crumpet Store asks into its own cache folder, which is not. A program asking into a shared folder gets its answer but not the early mark |
+| The test-only switches | Count when not packaged, or when `LONGBOARD_APP` is set | Told so. Someone who can set a variable for the program can replace the program; this closes the launcher-entry road only |
+| "Every four days" | Made true by an hourly look while running, for the filter lists and the catalogue too, rather than by changing the words | Preferred by the direction given; the harmful-site lists already had the timer. The catalogue was added by the agent: Settings says "once a day" of it and it had the same gap |
+| White words on the accent | `#066870`, not `#09848f`, under the "added" mark on a highlighted tile | `#09848f` with white is 4.46:1, under the 4.5:1 asked for; `#066870` is 6.5:1 |
+| The website's orange and red | The orange rule beside the list of points takes the accent; the red for "no" in the table stays | The orange was the old mark's; the red means "no" |
+| Where the licence files go | `extraFiles`: beside the program, at the top of the AppImage, the tar.gz and the Flatpak's files. The notices are written into `dist/` at each build and are not committed | They are for someone holding the package. A committed copy would go stale with every dependency change |
+| A library with a stated licence but no licence file (six of 77) | Listed with what its package.json states; the build does not stop | Told to stop only when there is neither. **Open:** MIT asks for its text; for those six the text would have to be fetched from their repositories and committed, which is Andrew's call under rule 1 |
+| No new dependency | `scripts/notices.mjs` reads package-lock.json itself | Rule: small dependencies |
+| castLabs Electron 45.5.0 | Taken, as a change to one reference and its lock entry | Rule 14. **Not run**: the binary was not downloaded here. Whether it carries the fix that lets the AC-3 stopgap go was not looked at; the stopgap stays |
+| History writes | Left at every change | See STATUS: could not be shown safe without the end-to-end run |
 
 ## 2026-12-11: the TV identity carries the new name, and has not been measured with it
 

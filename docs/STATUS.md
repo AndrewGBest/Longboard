@@ -35,12 +35,127 @@ the calendar in places** (the agent's slip; the commit dates are right).
   start; small pictures on two sports services on the test machine; a
   full-screen advertisement laid over a weather site, seen once, that the
   highlight could not get into (pointer mode gets out of it); the review's
-  findings left on purpose (DECISIONS, 2026-12-01).
+  findings left on purpose (DECISIONS, 2026-12-01); the `tv` identity not
+  measured again since the rename (DECISIONS, 2026-12-11).
 - **Waiting on Andrew:** whether hiding Cobalt-only media features for
   YouTube's TV app counts as working round a resolution limit (DECISIONS,
-  rule 2); a proper trademark search (LEGAL-GUARDRAILS, "The name").
+  rule 2); a proper trademark search, now for "Crumpet" and "Crumpet
+  Browser", for which there is not even a first screen on record
+  (LEGAL-GUARDRAILS, "The name"); the branch `review-fixes` (2026-12-11,
+  below), which has not been run in the real app.
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-12-11, later: the review's findings, on the branch `review-fixes` (not released, not pushed)
+
+A review of the renamed browser (2026-12-11, kept outside the repository) found
+what the rename broke or left untrue, and some older weaknesses. Andrew's
+direction for the fixes: structure before the handful of current users, so no
+bridges for old Longboard installs beyond what is cheap, and claims corrected
+rather than made true at great cost. The work is twenty-odd commits on a local
+branch, for Andrew to look at; nothing was pushed, tagged or released, and the
+version is still 0.4.0. The agent's choices are in DECISIONS, 2026-12-11.
+
+**What was run:** `npm run check` before every commit (at the end: 831 unit
+tests in 56 files, none failing; type check, lint, layout, build and rule check
+pass). **What was not: the browser itself.** The machine was short of memory
+with another build running, so Electron was never started: no end-to-end run,
+no packaged build, nothing looked at on a screen. Every line below is "by unit
+test and by reading" unless it says otherwise.
+
+Fixed:
+
+- **Coming from Longboard, said truly.** Sign-ins and kept passwords do not
+  come over where the system keyring is in use (the engine files its key under
+  the program's name, which changed). No key is copied: the 0.4.0 notes are
+  corrected and README has "Coming from Longboard".
+- **Longboard's dead entries in the TV's app list are removed** at start and
+  when an app is removed (`shared/takeover.ts`), except a Flatpak Longboard's,
+  which still has its own files.
+- **Longboard's folder is not taken while Longboard runs from it**: its
+  `SingletonLock` is read first. A takeover that is skipped is not made later:
+  Crumpet Browser's own folder exists from then on.
+- **Texts the rename left wrong**: the guardrails' history of the name, the
+  data folder, the user-agent token and the command in the documents, Crumpet
+  Store's name in two comments, "Crumpet Browser" on the keyring screen.
+- **Tests that had stopped testing**: the user-agent test asserts the
+  package's own token is gone; a new test ties `shared/product.ts` to
+  package.json.
+- **The updater** goes by the file on the disk (read back and hashed after an
+  fsync), fails on a write error where it could hang, keeps the copy it
+  replaces as `<name>.old`, and clears a download that was cut off.
+- **A hand-back** stays with the program that asked first (a different second
+  request is the one told no), is over after ten minutes, is written as a new
+  file that follows no link, and leaves no "asked" mark in a folder others can
+  write to.
+- **The test-only switches** (`--updates=`, `--catalogue=`, `--filters=`,
+  `--harmful=`) are ignored by a packaged copy unless `LONGBOARD_APP` is set,
+  as the end-to-end harness sets it.
+- **The release workflow** refuses a tag whose commit is not on main; it and
+  "Build packages" install the wallet tool for the keyring scenarios.
+- **The lists are looked at every hour while running** (filter lists, the
+  catalogue, as the harmful-site lists already were), so "every four days" and
+  "once a day" are true of a browser left on. Settings names the hosts really
+  asked when `config.json` has lists of its own.
+- **Four notice pages** no longer leave an unhandled rejection when overtaken.
+- **The accent is Crumpet's Sea salt** in the screens, the keyboard, the notice
+  pages, the phone page and the website; a test works out the contrast of the
+  words set on it.
+- **README and the website** say Crumpet Browser is part of Crumpet, describe
+  the picture that is there, agree on the 68 surveyed sites (the 50
+  most-visited and 18 streaming services), and name the licence GPL-3.0-only.
+- **Every package carries LICENSE and THIRD-PARTY-NOTICES.md** (77 libraries,
+  written at each build by `scripts/notices.mjs`).
+- **PRIVACY.md** exists, and says that the name in the user agent goes a long
+  way to singling a person out while so few use it.
+- **castLabs Electron 45.5.0** in place of 45.2.1 (rule 14).
+
+**Not tested, and owed before a release:**
+
+- **The whole end-to-end suite, on the source and on the package.** Three
+  things in particular ride on it: the engine bump (the new engine has never
+  been started by this project); the hand-back scenario in
+  `test/e2e/scenarios/speech.mjs`, edited to expect the first request to keep
+  its turn; and that the packaged run still gets its made-up feeds and lists
+  with `LONGBOARD_APP` set (the harness passes its environment on; read, not
+  run). The user-agent check in `arrows.mjs` was edited too.
+- **A package.** That LICENSE and the notices land at the top of the AppImage,
+  the tar.gz and the Flatpak is read from electron-builder's code.
+- **The release workflow's new first step**: it needs a tag pushed.
+- **Anything about a real Longboard install**: the takeover, the lock check
+  (the link's form, `<host>-<pid>`, is Chromium's as the agent knows it, not
+  read from a real folder), the removal of old entries, and that sign-ins are
+  in fact lost with a keyring (the review's reading; plausible, never seen).
+- **The Sea salt accent on a screen**, and the website in a browser. The
+  website's screenshots still show the old name and the old green.
+- **The hourly look at the lists** over days of running.
+
+**Not measured since the rename (rule 3):** the `tv` identity now says
+`CrumpetBrowser_TV_… (CrumpetBrowser, …)` where the measurement of 2026-11-23
+was made with `Longboard_TV_… (Longboard, …)`. Until it is measured again at the
+site, the rule's condition is not met for the string as it is (DECISIONS,
+2026-12-11). The same goes, more mildly, for `tv-browser`.
+
+**Not done, on purpose or for want of proof:**
+
+- No trademark screening of "Crumpet" or "Crumpet Browser" is on record; rule 6
+  is unverified for the new name (LEGAL-GUARDRAILS, "The name"). Andrew's, or a
+  lawyer's.
+- History is still written at every change (finding 6.5): the end-to-end
+  scenarios read `history.json` straight after a page opens, and a delay could
+  not be shown safe without running them.
+- A protected environment for releases (the other half of finding 2.5) is a
+  repository setting.
+- Left alone as told: the tab bugs (6.2, 6.3), service-worker requests the
+  filter does not see (6.4), the navigator's speed (6.6), the purchase guard's
+  languages, the Dependabot backlog, new screenshots, the Web and Profiles
+  repositories.
+- Not looked at: whether the AppImage's desktop entry carries `--no-sandbox`
+  (2.3) and whether its name matches the window's class (1.5): both need a
+  released AppImage opened up.
+- Seen in passing: `test/lock.test.ts` fails about one run in a hundred (it
+  expects a random hash not to contain "0420"). It failed once here and passed
+  on the next run; not changed.
 
 ## 2026-12-11: Longboard is Crumpet Browser; 0.4.0 released
 
