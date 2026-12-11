@@ -51,9 +51,13 @@ export function createPrivacy(core: Core): PrivacyPart {
       return true;
     }),
   );
-  // What a view says it is: Crumpet Browser's honest identity, and for a site
-  // whose profile asks for its TV interface, that plus "running as a TV"
-  // (main/useragent.ts; Hard rule 3; DECISIONS.md, 2026-11-21 and 2026-11-23).
+  // What a view says it is: Crumpet Browser's honest identity; for a site whose
+  // profile asks for the layout for browsers on TVs, that with the plain
+  // words for a television with a browser at the end; and for a site whose
+  // profile asks for its TV interface, another identity in its place, which
+  // names an engine Crumpet Browser is not (Cobalt, with its Starboard number)
+  // and Crumpet Browser as the device (main/useragent.ts; Hard rule 3's
+  // exception; DECISIONS.md, 2026-11-23).
   const honestAgent = app.userAgentFallback;
   const identity = identityFor(
     honestAgent,
