@@ -31,9 +31,10 @@ New in 0.4.1:
   the libraries in it (`LICENSE`, `THIRD-PARTY-NOTICES.md`), and there is a
   page saying what the browser sends and keeps: `PRIVACY.md`.
 - Built on a newer browser engine (castLabs Electron 45.5.0).
-- Checked by the unit tests only, so far. **Not yet run in the real
-  browser**: this list is written ahead of a release, and the end-to-end
-  checks, on the new engine especially, come before one.
+- Checked by the automated tests on both kinds of processor, on the new
+  engine, and used by hand at a desk with a keyboard (Home, the menu, the
+  on-screen keyboard, YouTube's TV app). **Not tried at a TV with a remote,
+  and not on an install that had Longboard before.**
 
 New in 0.4.0:
 
