@@ -1,6 +1,7 @@
 // What this program is called. Everything a person sees, the name the
-// desktop knows it by and the token kept out of the user agent come from
-// here, so an app built from this source (one site, its own name) changes
+// desktop knows it by, the name a website is told (`agent`, put at the end
+// of the user agent) and the engine's own token that is taken out of it
+// (`packageName`) come from here, so an app built from this source (one site, its own name) changes
 // this one file and nothing else. Hard rule 6 applies to whatever is put
 // here: no trademarks in a name or an app ID.
 export const PRODUCT = {

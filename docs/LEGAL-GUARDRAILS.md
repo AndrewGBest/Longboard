@@ -1,9 +1,10 @@
 # Crumpet Browser: guardrails and why
 
 Not legal advice. These are the lines the project has chosen to stay behind,
-with the reasoning for each. Crumpet Browser began from Tropic Video, a client for
+with the reasoning for each. The project began as Tropic Video, a client for
 streaming sites, and several rules came from there; they were gone over on
-2026-11-18 for what Crumpet Browser now is, a general web browser for a TV, and
+2026-11-18, when it became a general web browser for a TV named Longboard
+(renamed Crumpet Browser on 2026-12-10), and
 Andrew removed one and changed two (DECISIONS.md). The short form is the Hard
 rules list in [CLAUDE.md](../CLAUDE.md); the numbers match.
 
@@ -93,7 +94,12 @@ it is the person's.
 
 ## The name
 
-"Crumpet Browser" was chosen on 2026-11-18 after a first screen only. Third-party
+The project began as Tropic Video. It was named "Longboard" on 2026-11-18,
+and renamed "Crumpet Browser" on 2026-12-10 and 11, when it joined Crumpet
+(DECISIONS.md). What follows down to the note of 2026-12-11 is about the
+name LONGBOARD only.
+
+"Longboard" was chosen on 2026-11-18 after a first screen only. Third-party
 trademark listings show a cancelled LONGBOARD registration for telecom
 software and at least two live LONGBOARD registrations whose goods the agent
 could not read. Before a public release: look both up on the USPTO register,
@@ -108,6 +114,17 @@ LONGBOARD PHARMACEUTICALS (serial 90232106) and LONGBOARD THERAPY
 search itself (USPTO Trademark Search, classes 9 and 42; the Canadian
 Trademarks Database) needs a person at those sites, and is Andrew's, or a
 lawyer's.
+
+**"Crumpet" and "Crumpet Browser": no screening on record (2026-12-11).**
+Nothing in this repository records a trademark search, of any kind, for
+"Crumpet" or "Crumpet Browser": not a first screen, not a register search.
+The paragraphs above were about LONGBOARD and say nothing for the new
+name. Rule 6 (no trademarks in the name, app ID, icon or artwork) is
+therefore **unverified for the name the browser now has**, its app ID
+`io.github.oncrumpet.browser` and its icon. The search is the same one
+that was owed for Longboard (USPTO, classes 9 and 42; the Canadian
+Trademarks Database), and is Andrew's, or a lawyer's. If one was made
+elsewhere for Crumpet as a whole, it should be recorded here.
 
 ## The notice
 

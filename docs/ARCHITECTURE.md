@@ -45,7 +45,7 @@ Carried over from Tropic Video and kept:
   another, on every system, makes it say no to picture sizes and frame
   rates it cannot play (`src/shared/video-truth.ts`);
 - the user agent is Chromium's own, without the toolkit's tokens and with
-  `Longboard/<version>` at the end; for a site
+  `CrumpetBrowser/<version>` at the end; for a site
   whose profile says `view.device: "tv"` Crumpet Browser instead says the engine
   TV apps run on, with itself as the device, and for one whose profile says
   `"tv-browser"` it adds the plain words for a television with a browser
@@ -268,7 +268,7 @@ so it is applied wherever a page view is about to go anywhere.
 ## 7. Web apps
 
 An app entry is a small record: address, name, icon taken from the site,
-whether it has its own session. Launching `longboard --app=<id>` opens that
+whether it has its own session. Launching `crumpet-browser --app=<id>` opens that
 site directly. Launcher entries for the desktop are written by the platform
 layer.
 

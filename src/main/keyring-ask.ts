@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { KEYRING_SKIP_FILE } from '../shared/keyring';
+import { PRODUCT } from '../shared/product';
 import { type BootData, type BridgeMessage, type LayerOptions } from '../shared/actions';
 import { KEYRING_PASSWORD_MAX, keyringName, type KeyringAnswer, type KeyringAsk } from '../shared/keyrings';
 import { typableText } from '../shared/osk';
@@ -52,7 +53,7 @@ export function askForKeyring(deps: AskDeps): Promise<boolean> {
       fullscreen: deps.fullscreen,
       backgroundColor: '#0b0e13',
       autoHideMenuBar: true,
-      title: app.getName(),
+      title: PRODUCT.name,
     });
     win.removeMenu();
     const view = new WebContentsView({
@@ -166,7 +167,7 @@ export function askForKeyring(deps: AskDeps): Promise<boolean> {
           problem:
             result === 'wrong'
               ? `That is not ${name}'s password. Nothing was changed; try again.`
-              : `${name} could not be ${ask.making ? 'made' : 'opened'} from here. Try again, or close ${app.getName()} and open it from the desktop.`,
+              : `${name} could not be ${ask.making ? 'made' : 'opened'} from here. Try again, or close ${PRODUCT.name} and open it from the desktop.`,
         });
       });
     };

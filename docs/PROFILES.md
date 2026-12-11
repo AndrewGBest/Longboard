@@ -155,7 +155,7 @@ Four sources, highest priority first **[Assumption, 2026-11-18]**:
    Applied automatically.
 4. **Built in:** a small set shipped with the app so it works offline.
 
-The data folder is `~/.config/Longboard` for the AppImage and the tar.gz,
+The data folder is `~/.config/crumpet-browser` for the AppImage and the tar.gz,
 and inside the Flatpak's own folder for the Flatpak. Settings' first page
 says where it is on the machine in use.
 
