@@ -2,7 +2,7 @@
 import { app, nativeImage, session } from 'electron';
 import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { launchCommand, removeLauncher, writeLauncher } from '../../platform';
+import { flatpakId, launchCommand, readLauncher, removeLauncher, writeLauncher } from '../../platform';
 import {
   addApp,
   appFor,
@@ -13,6 +13,7 @@ import {
   windowIdentity,
   type WebApp,
 } from '../../shared/apps';
+import { formerLauncherFileName, staleFormerLauncher } from '../../shared/takeover';
 import type { Core } from './core';
 
 /** What this part adds to the browser for the other parts to use. */
@@ -49,6 +50,16 @@ export function createApps(core: Core): AppsPart {
       launcherEntry(item, launchCommand(process.execPath, app.getAppPath(), app.isPackaged), ownIcon),
     );
   };
+  // What Longboard, as this browser was called, wrote for the same app: its
+  // folder is this browser's now, so its entry opens nothing and would sit
+  // beside the new one (shared/takeover.ts). A Flatpak took no folder over
+  // and leaves every such entry alone.
+  const removeFormerLauncher = (id: string): void => {
+    if (flatpakId()) return;
+    const former = formerLauncherFileName(id);
+    if (staleFormerLauncher(readLauncher(former))) removeLauncher(former);
+  };
+  for (const item of core.apps) removeFormerLauncher(item.id);
   // Entries are written again at every start: how this copy is started can
   // change (an AppImage moved, a different kind of package), and an entry
   // an older version wrote where no desktop looked is put right.
@@ -89,6 +100,7 @@ export function createApps(core: Core): AppsPart {
     core.apps = removeApp(core.apps, id);
     core.saveApps();
     removeLauncher(launcherFileName(id));
+    removeFormerLauncher(id);
     rmSync(join(core.iconsDir, `${id}.png`), { force: true });
     core.iconData.delete(id);
     // What the app kept for itself goes with it.
