@@ -370,7 +370,7 @@ export default async function run() {
         await chrome.evaluate(
           '[...document.querySelectorAll("[id^=menu-extension-entry-]")].map((b) => b.textContent)',
         ),
-        ['Made-up entryLongboard fixture extension'],
+        ['Made-up entryCrumpet Browser fixture extension'],
       );
       await reach('menu-extension-entry-0');
       await chrome.press('Enter', 600);

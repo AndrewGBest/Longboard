@@ -167,7 +167,7 @@ export default async function run() {
         false,
       );
       const usual = (ua) =>
-        /^Mozilla\/5\.0 \(X11; Linux [^)]+\) AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) Chrome\/[\d.]+ Safari\/[\d.]+ Crumpet Browser\/[\d.]+$/.test(
+        /^Mozilla\/5\.0 \(X11; Linux [^)]+\) AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) Chrome\/[\d.]+ Safari\/[\d.]+ CrumpetBrowser\/[\d.]+$/.test(
           ua,
         );
       check('what it fetches says the same', await evaluate('fetch("/agent").then((r) => r.json())'), said);
@@ -315,7 +315,7 @@ export default async function run() {
       check(
         'the page is told what every page is told, and at the end that this is a TV',
         [
-          /^Mozilla\/5\.0 \(X11; Linux [^)]+\) AppleWebKit\/\S+ \(KHTML, like Gecko\) Chrome\/\S+ Safari\/\S+ Crumpet Browser\/\S+ Smart-TV$/.test(
+          /^Mozilla\/5\.0 \(X11; Linux [^)]+\) AppleWebKit\/\S+ \(KHTML, like Gecko\) Chrome\/\S+ Safari\/\S+ CrumpetBrowser\/\S+ Smart-TV$/.test(
             said,
           ),
           said.endsWith(` CrumpetBrowser/${version} Smart-TV`),

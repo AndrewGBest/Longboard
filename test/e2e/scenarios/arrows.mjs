@@ -50,7 +50,7 @@ export default async function run() {
     const ua = await evaluate('navigator.userAgent');
     check(
       'the user agent names the real engine and system, and Crumpet Browser once, by its own name',
-      [/Electron/i.test(ua), /Linux/.test(ua) && /Chrome\//.test(ua), ua.match(/longboard\/[\d.]+/gi)],
+      [/Electron/i.test(ua), /Linux/.test(ua) && /Chrome\//.test(ua), ua.match(/crumpetbrowser\/[\d.]+/gi)],
       [false, true, [`CrumpetBrowser/${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`]],
     );
 
