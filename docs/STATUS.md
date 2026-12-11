@@ -35,8 +35,9 @@ the calendar in places** (the agent's slip; the commit dates are right).
   start; small pictures on two sports services on the test machine; a
   full-screen advertisement laid over a weather site, seen once, that the
   highlight could not get into (pointer mode gets out of it); the review's
-  findings left on purpose (DECISIONS, 2026-12-01); the `tv` identity not
-  measured again since the rename (DECISIONS, 2026-12-11).
+  findings left on purpose (DECISIONS, 2026-12-01); the `tv` identity
+  measured again since the rename only as far as the TV app being served
+  (below, 2026-12-11).
 - **Waiting on Andrew:** whether hiding Cobalt-only media features for
   YouTube's TV app counts as working round a resolution limit (DECISIONS,
   rule 2); a proper trademark search, now for "Crumpet" and "Crumpet
@@ -132,9 +133,15 @@ Fixed:
 
 **Not measured since the rename (rule 3):** the `tv` identity now says
 `CrumpetBrowser_TV_… (CrumpetBrowser, …)` where the measurement of 2026-11-23
-was made with `Longboard_TV_… (Longboard, …)`. Until it is measured again at the
-site, the rule's condition is not met for the string as it is (DECISIONS,
-2026-12-11). The same goes, more mildly, for `tv-browser`.
+was made with `Longboard_TV_… (Longboard, …)`. The same goes, more mildly, for `tv-browser`.
+
+**Measured in part, 2026-12-11:** on a desk (a virtual machine, castLabs Electron
+45.5.0, this branch run from source), `youtube.com` typed into the menu's bar came up
+as the TV app: its "Sign in with Google" screen with a code for `yt.be/activate`. So
+the new words are still taken for a TV. Not measured: which of the site's tiers was
+served, and whether previews and page animation are there as on 2026-11-23, which is
+what the rule's condition rests on. That needs a TV, or the measuring run of that date
+done again.
 
 **Not done, on purpose or for want of proof:**
 
