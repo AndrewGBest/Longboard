@@ -96,7 +96,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.10.0",
-    "electron": "github:castlabs/electron-releases#v45.2.1+wvcus",
+    "electron": "github:castlabs/electron-releases#v45.5.0+wvcus",
     "electron-builder": "^26.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
