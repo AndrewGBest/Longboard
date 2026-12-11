@@ -10,7 +10,7 @@ written: "not released" in an old heading may since have been released
 (the tags say: `git tag`). **Headings up to 0.3.27 run up to a day ahead of
 the calendar in places** (the agent's slip; the commit dates are right).
 
-- **Released:** 0.3.46, for Intel/AMD and ARM, as AppImage (updates
+- **Released:** 0.4.0 (as Crumpet Browser; Longboard until 0.3.46), for Intel/AMD and ARM, as AppImage (updates
   itself, and from now on only to a file whose build record holds), a
   Flatpak file and tar.gz, with checksums, a build attestation and the
   build record attached. Releases are made only at Andrew's word.
@@ -41,6 +41,26 @@ the calendar in places** (the agent's slip; the commit dates are right).
   rule 2); a proper trademark search (LEGAL-GUARDRAILS, "The name").
 - **Waiting on others:** castLabs' December release (then the AC-3
   stopgap goes).
+
+## 2026-12-11: Longboard is Crumpet Browser; 0.4.0 released
+
+Andrew, in the Crumpet Store session: finish the list, and structure before the
+handful of current users (DECISIONS 2026-12-10, "Longboard is Crumpet Browser").
+The name, program (`crumpet-browser`), app ID (`io.github.oncrumpet.browser`),
+release files (`Crumpet-Browser-…`), icon and what a site is told
+(`CrumpetBrowser/<version>`) changed; formats and inner names did not. Tagged
+`v0.4.0`; eight files published.
+
+- `npm run check`: 794 unit tests, none failing. End-to-end on CI, x64 and arm64:
+  the first run failed five checks that still expected the old name in the user
+  agent and in a fixture extension's name; mended, then none failed.
+- Crumpet Fetch 0.7.0's command, asked as a Linux TV, picks
+  `Crumpet-Browser-x86_64.AppImage` from the release.
+- **Not tested:** taking over a real Longboard settings folder; the Flatpak under
+  its new ID; that Crumpet Store 0.7.0 starts it for a website (its tests do so
+  against a stand-in).
+- **Known:** a Longboard before 0.4.0 does not update itself into it (the files
+  are renamed). The website's screenshots still show the old name on Home.
 
 ## 2026-12-10, night: Longboard moved to OnCrumpet/Crumpet-Browser; 0.3.46 released
 
