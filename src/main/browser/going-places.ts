@@ -386,7 +386,7 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
         return;
       }
       showPage();
-      void core.page.loadURL(noticePageUrl(reason, url));
+      void core.page.loadURL(noticePageUrl(reason, url)).catch(() => undefined);
       return;
     }
     if (core.edit) core.endEdit(false);
@@ -493,19 +493,22 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
       if (blockReason(url, core.navRules())) return;
       clearTimeout(core.retryTimer);
       if (isCertificateError(code)) {
-        void core.page.loadURL(certificatePageUrl(description));
+        void core.page.loadURL(certificatePageUrl(description)).catch(() => undefined);
         return;
       }
       retryAttempt += 1;
       const more = retryAttempt <= retriesFor(code);
       const wait = retryDelaySeconds(retryAttempt);
       const name = siteName(url);
-      void core.page.loadURL(
-        offlinePageUrl(description, more ? wait : null, {
-          retry: url,
-          ...(code === -105 && name ? { search: searchUrl(name, core.config.search) } : {}),
-        }),
-      );
+      void core.page
+        .loadURL(
+          offlinePageUrl(description, more ? wait : null, {
+            retry: url,
+            ...(code === -105 && name ? { search: searchUrl(name, core.config.search) } : {}),
+          }),
+        )
+        // A notice replaced by the next thing the person opened was not wanted any more.
+        .catch(() => undefined);
       if (!more) return;
       core.retryTimer = setTimeout(() => {
         // Only while the notice is still what is shown: the person may have moved on.
@@ -588,7 +591,8 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
     } else {
       // Deferred so the refused navigation is fully cancelled first.
       setImmediate(() => {
-        if (!core.page.isDestroyed() && !pageShown) void core.page.loadURL(noticePageUrl(reason, url));
+        if (!core.page.isDestroyed() && !pageShown)
+          void core.page.loadURL(noticePageUrl(reason, url)).catch(() => undefined);
       });
     }
     return false;
