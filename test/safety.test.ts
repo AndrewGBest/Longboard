@@ -14,6 +14,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { aboutTitle, NOTICE } from '../src/shared/about';
+import { PRODUCT } from '../src/shared/product';
 
 function html(markup: string): HTMLElement {
   document.body.innerHTML = markup;
@@ -179,8 +180,18 @@ describe('user agent', () => {
     expect(browserUserAgent(ua, 'CrumpetBrowser', '1.2.3')).toBe(
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 CrumpetBrowser/1.2.3',
     );
-    expect(browserUserAgent(ua, 'CrumpetBrowser', '1.2.3')).not.toMatch(/Electron|longboard\/0\.0\.1/);
-    expect(browserUserAgent(ua, 'CrumpetBrowser', '1.2.3').match(/CrumpetBrowser/gi)).toHaveLength(1);
+    // The two tokens the toolkit adds: its own, and the package's name and version.
+    expect(ua).toMatch(/Electron\/\S+/);
+    expect(ua).toContain(`${PRODUCT.packageName}/0.0.1`);
+    const told = browserUserAgent(ua, PRODUCT.agent, '1.2.3');
+    expect(told).not.toMatch(/Electron/i);
+    expect(told).not.toMatch(/crumpet-browser\//i);
+    expect(told.match(/CrumpetBrowser\//g)).toHaveLength(1);
+    expect(told.match(/crumpet-?browser/gi)).toHaveLength(1);
+    // Whatever version the package states, and however the toolkit writes the name.
+    expect(browserUserAgent('A Crumpet-Browser/12.0.1-beta B', PRODUCT.agent, '2.0.0')).toBe(
+      'A B CrumpetBrowser/2.0.0',
+    );
   });
 });
 

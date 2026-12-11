@@ -49,9 +49,15 @@ export default async function run() {
 
     const ua = await evaluate('navigator.userAgent');
     check(
-      'the user agent names the real engine and system, and Crumpet Browser once, by its own name',
-      [/Electron/i.test(ua), /Linux/.test(ua) && /Chrome\//.test(ua), ua.match(/crumpetbrowser\/[\d.]+/gi)],
-      [false, true, [`CrumpetBrowser/${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`]],
+      "the user agent names the real engine and system, without the toolkit's tokens, and Crumpet Browser once, by its own name",
+      [
+        /Electron/i.test(ua),
+        // The package's own token, "crumpet-browser/<version>", which the engine adds and Crumpet Browser takes out.
+        /crumpet-browser\//i.test(ua),
+        /Linux/.test(ua) && /Chrome\//.test(ua),
+        ua.match(/crumpet-?browser\/[\d.]+/gi),
+      ],
+      [false, false, true, [`CrumpetBrowser/${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`]],
     );
 
     // On-screen keyboard: the search key focuses the field and a remote can type into it.
