@@ -146,10 +146,10 @@ export const PHONE_PAGE = `<!doctype html>
   #state { margin: 0; color: #b7bfcb; font-size: 15px; min-height: 21px; }
   #state.bad { color: #f2bd6b; }
   textarea { width: 100%; min-height: 92px; padding: 12px; border: 2px solid #2b3441; border-radius: 12px; background: #141920; color: inherit; font: inherit; resize: vertical; }
-  textarea:focus { outline: none; border-color: #5fd6c4; }
+  textarea:focus { outline: none; border-color: #5fd0d8; }
   button { min-height: 54px; border: 0; border-radius: 12px; background: #1d242e; color: inherit; font: 600 17px system-ui, sans-serif; touch-action: manipulation; }
   button:active { background: #f1f3f6; color: #0b0e13; }
-  button.main { background: #5fd6c4; color: #062521; }
+  button.main { background: #5fd0d8; color: #054e54; }
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .pad button { min-height: 64px; font-size: 22px; }

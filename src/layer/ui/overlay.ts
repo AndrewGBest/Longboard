@@ -55,7 +55,7 @@ const CSS = `
 }
 .loading.show { opacity: 1; transition-delay: .25s; }
 .loading i {
-  position: absolute; top: 0; bottom: 0; left: 0; width: 34%; border-radius: 1vh; background: #5fd6c4;
+  position: absolute; top: 0; bottom: 0; left: 0; width: 34%; border-radius: 1vh; background: #5fd0d8;
   animation: loading 1.15s ease-in-out infinite; animation-play-state: paused;
 }
 .loading.show i { animation-play-state: running; }
@@ -73,7 +73,7 @@ const CSS = `
   font: 500 3.5vh/7.4vh system-ui, sans-serif; text-align: center;
 }
 .osk .key.wide { font-size: 2.6vh; font-weight: 600; background: #1d242e; color: #b7bfcb; }
-.osk .key.wide.go { background: #5fd6c4; color: #062521; }
+.osk .key.wide.go { background: #5fd0d8; color: #054e54; }
 .osk .key.on, .osk .key.wide.on { background: #f1f3f6; color: #0b0e13; box-shadow: 0 0 0 .45vh rgba(255,255,255,.3); transform: scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .ring, .toast, .loading i { animation: none !important; transition: none !important; } }
 `;
