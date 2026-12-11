@@ -11,12 +11,12 @@ a game controller or a keyboard.
 
 [![Latest release](https://img.shields.io/github/v/release/OnCrumpet/Crumpet-Browser?label=release)](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest)
 [![Checks](https://github.com/OnCrumpet/Crumpet-Browser/actions/workflows/ci.yml/badge.svg)](https://github.com/OnCrumpet/Crumpet-Browser/actions/workflows/ci.yml)
-[![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
+[![Licence: GPL-3.0-only](https://img.shields.io/badge/licence-GPL--3.0--only-blue)](LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/OnCrumpet/Crumpet-Browser/badge)](https://scorecard.dev/viewer/?uri=github.com/OnCrumpet/Crumpet-Browser)
 
-<img src="site/images/social.png" width="820" alt="Crumpet Browser, a web browser for the TV: a made-up streaming page on a television, with a white highlight around one of a row of cards">
+<img src="site/images/social.png" width="820" alt="Crumpet Browser. A web browser for the TV, driven by a remote. Its icon, a white longboard coming out of a round portal on a blue-green tile, and Crumpet's name below">
 
-<sub>The page in the pictures is invented for this project. Crumpet Browser shows real websites; their pictures are not ours to print.</sub>
+<sub>Part of [Crumpet](https://github.com/OnCrumpet).</sub>
 
 </div>
 
@@ -50,7 +50,8 @@ shows you.
 
 **How far along it is:** early, released and in daily use on its owner's TV.
 It is tested by scripts against invented pages and a list of 68 well-known
-sites, and by its owner with a remote. Nobody else has reported on it yet:
+sites (the 50 most-visited websites and 18 streaming services), and by its
+owner with a remote. Nobody else has reported on it yet:
 expect rough edges, and please [say what you find](https://github.com/OnCrumpet/Crumpet-Browser/issues/new/choose).
 
 <table>
@@ -65,6 +66,8 @@ expect rough edges, and please [say what you find](https://github.com/OnCrumpet/
 <td align="center"><sub>The on-screen keyboard</sub></td>
 </tr>
 </table>
+
+<sub>The pages in these pictures are invented for this project. Crumpet Browser shows real websites; their pictures are not ours to print.</sub>
 
 ## Install
 
@@ -151,7 +154,7 @@ Names are used only to say what was tested; see the notice at the foot.
 | Sportsnet+, TSN | Work | Live channels play; the player sits in a long page and is reached with the arrows |
 | Players embedded from another site | Work | OK on the player takes it full screen, where the remote drives it |
 | Rogers Xfinity Stream | **Does not play** | The service refuses playback on Linux in any browser we tried ([issue 1](https://github.com/OnCrumpet/Crumpet-Browser/issues/1)) |
-| The 50 most-visited websites | Navigable | The highlight gets around each, signed out; see [docs/SCORECARD.md](docs/SCORECARD.md) |
+| The 68 surveyed sites: the 50 most-visited websites and 18 streaming services | Navigable | The highlight gets around each, signed out, when last surveyed (0.3.27); see [docs/SCORECARD.md](docs/SCORECARD.md) |
 
 > [!NOTE]
 > Picture quality is the service's decision. Several services send a browser
@@ -243,7 +246,7 @@ for one website.
 
 ## Licence
 
-GPL-3.0 for the application. Profiles in the shared catalogue are data and are
+GPL-3.0-only for the application (the text is in [LICENSE](LICENSE)). Profiles in the shared catalogue are data and are
 CC0-1.0, free for anyone to reuse.
 
 Ad blocking uses the request matcher from Ghostery's adblocker library
@@ -259,6 +262,8 @@ CC0, https://gitlab.com/malware-filter/urlhaus-filter), Badware risks
 (uBlock Origin; GPL-3.0, https://github.com/uBlockOrigin/uAssets) and the
 Phishing Army blocklist (Andrea Draghetti, https://phishing.army). None of
 their makers has endorsed Crumpet Browser.
+
+Crumpet Browser is part of [Crumpet](https://github.com/OnCrumpet).
 
 Crumpet Browser is an independent project. It is not affiliated with any website or
 streaming service it can display. It does not provide, unlock or bypass access
