@@ -37,9 +37,10 @@ export default async function run() {
         [
           readFileSync(file).equals(newPackage),
           (statSync(file).mode & 0o111) !== 0,
-          readdirSync(join(app.userData, 'pkg')),
+          // The one before is kept beside it, to go back to by hand if the new one will not start.
+          readdirSync(join(app.userData, 'pkg')).sort(),
         ],
-        [true, true, ['Crumpet Browser.AppImage']],
+        [true, true, ['Crumpet Browser.AppImage', 'Crumpet Browser.AppImage.old']],
       );
       await until(
         () => chrome.focused(),

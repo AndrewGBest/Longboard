@@ -184,12 +184,14 @@ export default async function run() {
       picture,
       [true, false, true, false, true],
     );
-    // The engine's own answer, asked where Crumpet Browser's correction does not reach (a worker): when this
-    // turns false the engine has been put right and shared/audio-truth.ts can go (castLabs issue 221).
+    // The engine's own answer, asked where Crumpet Browser's correction does not reach (a worker). Up to
+    // castLabs Electron 45.2.1 it wrongly said yes (castLabs issue 221); 45.5.0 says no, asked directly on
+    // 2026-12-11. shared/audio-truth.ts is therefore no longer needed and stays only until it is taken out
+    // with care; if this turns true again, the engine has gone back and the correction matters once more.
     const engine = await evaluate(
       `new Promise((done) => { const w = new Worker(URL.createObjectURL(new Blob(['postMessage(typeof MediaSource === "undefined" ? null : MediaSource.isTypeSupported(\\'audio/mp4; codecs="ec-3"\\'))'], { type: 'text/javascript' }))); w.onmessage = (e) => done(e.data); w.onerror = () => done('error'); })`,
     );
-    check('KNOWN WRONG, in the engine itself: it still says it can play E-AC-3', engine, true);
+    check('the engine itself no longer says it can play E-AC-3, which it cannot', engine, false);
 
     // What a page makes up is not a key press, and a web component does not hide a purchase button.
     const before = await focused();
