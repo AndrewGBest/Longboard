@@ -28,6 +28,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The whole history, so the step below can tell whether the tag is on main.
+          fetch-depth: 0
+      # A version tag can be put on any commit by anyone who may push one: a
+      # branch nobody reviewed, or a commit on no branch at all. Every copy
+      # installs what this workflow publishes, so before anything is built
+      # the tagged commit must be one that main already holds.
+      - name: The tagged commit must be on main
+        run: |
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
