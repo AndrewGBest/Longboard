@@ -135,6 +135,9 @@ export function launcherEntry(app: WebApp, command: readonly string[], icon: str
     `Icon=${value(icon)}`,
     'Categories=Network;',
     'Terminal=false',
+    // Every app shows in Crumpet Browser's one window: saying whose window it is
+    // lets the launcher tell that what it started has arrived.
+    `StartupWMClass=${PRODUCT.appId}`,
     '',
   ].join('\n');
 }

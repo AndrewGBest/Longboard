@@ -507,7 +507,12 @@ async function main(): Promise<void> {
   // for nothing, it shows Home, as a fresh start does: Crumpet Browser's own entry
   // means Crumpet Browser, and the site left open is one press away on Home.
   app.on('second-instance', (_event, args) => {
-    if (win.isMinimized()) win.restore();
+    // Asked for in full every time: on Wayland a window does not always know it
+    // is minimised (it was, after handing a sign-in back), and the launcher that
+    // started this again waits until the window it asked for has come up.
+    // [Tried on KDE's desktop; not on a Plasma Bigscreen, where it was reported.]
+    win.restore();
+    win.show();
     win.focus();
     const wantedApp = args.find((a) => a.startsWith('--app='))?.slice(6);
     const given =

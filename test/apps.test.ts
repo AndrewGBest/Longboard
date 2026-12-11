@@ -118,6 +118,7 @@ describe('the entry in the app list', () => {
       'Icon=/home/me/.config/crumpet-browser/icons/example-com.png',
       'Categories=Network;',
       'Terminal=false',
+      'StartupWMClass=io.github.oncrumpet.browser',
       '',
     ]);
     expect(launcherFileName('example-com')).toBe('io.github.oncrumpet.browser.app-example-com.desktop');
