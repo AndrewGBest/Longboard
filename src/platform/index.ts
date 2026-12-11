@@ -1,7 +1,7 @@
 // Everything that differs between operating systems goes through here, so the
 // rest of the app has no Linux-only assumptions (ARCHITECTURE.md section 8).
 // Linux is the only system so far.
-import { mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { userInfo } from 'node:os';
 import { join } from 'node:path';
 
@@ -68,6 +68,17 @@ export function writeLauncher(fileName: string, text: string): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+/** The text of an entry in the app list, or null when there is none by that name. */
+export function readLauncher(fileName: string): string | null {
+  const folder = launcherFolder();
+  if (!folder) return null;
+  try {
+    return readFileSync(join(folder, fileName), 'utf8');
+  } catch {
+    return null;
   }
 }
 
