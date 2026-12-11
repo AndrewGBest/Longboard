@@ -118,8 +118,8 @@ export interface ChromeState {
     pageSize: number;
     adBlocking: {
       mode: BlockingMode;
-      /** When the filter list was last downloaded, in words. */
-      listUpdated: string;
+      /** The whole line about the lists: which, when fetched, and from where (shared/privacy.ts). */
+      listsNote: string;
       startsOff: StartsOffEntry[];
     };
     /** Whether the reviewed catalogue is downloaded daily, and how many profiles there are. */

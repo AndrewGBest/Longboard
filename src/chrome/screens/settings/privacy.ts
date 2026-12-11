@@ -30,9 +30,7 @@ export function adsPage(st: Settings): Node[] {
       chevron: true,
       say: `Sites where it starts off (${off})`,
     }),
-    note(
-      `Filter list: EasyList${st.blockTrackers ? ' and EasyPrivacy' : ''}, ${st.adBlocking.listUpdated}. Downloaded from easylist.to every four days.`,
-    ),
+    note(st.adBlocking.listsNote),
     once('set-ads-update', 'Download the filter list now', 'updateFilters', 'download'),
     back(),
   ];

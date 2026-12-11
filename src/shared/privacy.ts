@@ -26,6 +26,29 @@ export function withSignals(headers: Readonly<Record<string, string>>): Record<s
 /** The public list of trackers used when the person asks for trackers to be refused as well as ads. */
 export const TRACKER_LIST = 'https://easylist.to/easylist/easyprivacy.txt';
 
+/**
+ * The line Settings shows under Ad blocking about where the filter lists
+ * come from. With `"filterLists"` in config.json the usual list is not
+ * fetched at all, so the line must not say it is: it names the hosts that
+ * are asked instead. `updated` is when they were last fetched, in words.
+ */
+export function filterListsNote(own: readonly string[] | undefined, trackers: boolean, updated: string): string {
+  if (!own) {
+    return `Filter list: EasyList${trackers ? ' and EasyPrivacy' : ''}, ${updated}. Downloaded from easylist.to every four days.`;
+  }
+  const hosts: string[] = [];
+  for (const url of listsInUse([], own, trackers)) {
+    let host = 'an address that cannot be read';
+    try {
+      host = new URL(url).host;
+    } catch {
+      // said as it is
+    }
+    if (!hosts.includes(host)) hosts.push(host);
+  }
+  return `Filter lists: your own, from "filterLists" in config.json${trackers && !own.includes(TRACKER_LIST) ? ', and EasyPrivacy' : ''}, ${updated}. Downloaded from ${hosts.join(', ')} every four days. EasyList is not used.`;
+}
+
 /** The filter lists in use: the person's own or the usual one, with the tracker list when asked for. */
 export function listsInUse(usual: readonly string[], own: readonly string[] | undefined, trackers: boolean): string[] {
   const out = [...(own ?? usual)];

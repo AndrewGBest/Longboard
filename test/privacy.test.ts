@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listsInUse, SIGNAL_HEADERS, TRACKER_LIST, withSignals } from '../src/shared/privacy';
+import { filterListsNote, listsInUse, SIGNAL_HEADERS, TRACKER_LIST, withSignals } from '../src/shared/privacy';
 import { parseConfig } from '../src/shared/config';
 import { changeSetting } from '../src/shared/settings';
 import { desktopZoom, tvZoom } from '../src/main/zoom';
@@ -67,5 +67,29 @@ describe('desktop site', () => {
         'c.example': { desktop: 'yes' },
       }),
     ).toEqual({ 'news.example': { desktop: true } });
+  });
+});
+
+describe('what Settings says about where the filter lists come from', () => {
+  it('names EasyList and its home when the usual list is in use', () => {
+    expect(filterListsNote(undefined, false, 'not downloaded yet')).toBe(
+      'Filter list: EasyList, not downloaded yet. Downloaded from easylist.to every four days.',
+    );
+    expect(filterListsNote(undefined, true, 'downloaded 2026-12-01')).toBe(
+      'Filter list: EasyList and EasyPrivacy, downloaded 2026-12-01. Downloaded from easylist.to every four days.',
+    );
+  });
+  it("names the person's own lists' hosts, and not EasyList, when config.json replaces it", () => {
+    const own = ['https://mine.example/a.txt', 'https://mine.example/b.txt', 'https://other.example/c.txt'];
+    const said = filterListsNote(own, false, 'downloaded 2026-12-01');
+    expect(said).toContain('Downloaded from mine.example, other.example every four days.');
+    expect(said).toContain('EasyList is not used');
+    expect(said).not.toContain('easylist.to');
+    expect(said).not.toContain('EasyPrivacy');
+  });
+  it('says so when the tracker list is fetched beside them', () => {
+    const said = filterListsNote(['https://mine.example/a.txt'], true, 'downloaded 2026-12-01');
+    expect(said).toContain('and EasyPrivacy');
+    expect(said).toContain('Downloaded from mine.example, easylist.to every four days.');
   });
 });
