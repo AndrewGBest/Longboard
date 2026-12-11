@@ -5,9 +5,8 @@
   --line: #262d3a;
   --text: #eef1f6;
   --soft: #aab3c2;
-  --accent: #5ed6c5;
-  --accent-ink: #062a26;
-  --warm: #e2a15a;
+  --accent: #5fd0d8;
+  --accent-ink: #054e54;
   --yes: #7fd69a;
   --no: #f09a8c;
 }
@@ -18,9 +17,8 @@
     --line: #d9dee6;
     --text: #141821;
     --soft: #4d5869;
-    --accent: #0f766e;
+    --accent: #066870;
     --accent-ink: #ffffff;
-    --warm: #9a5b12;
     --yes: #17713a;
     --no: #a8321f;
   }
@@ -206,7 +204,7 @@ figcaption {
 }
 .points li {
   padding-left: 16px;
-  border-left: 3px solid var(--warm);
+  border-left: 3px solid var(--accent);
   color: var(--soft);
 }
 .points strong {

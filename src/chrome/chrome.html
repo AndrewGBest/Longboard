@@ -24,8 +24,8 @@
     --text: #f1f3f6;
     --text-2: #b7bfcb;
     --text-3: #8d97a6;
-    --accent: #5fd6c4;
-    --accent-ink: #062521;
+    --accent: #5fd0d8;
+    --accent-ink: #054e54;
     --warn: #f2bd6b;
     --danger: #ff8d85;
     --focus: #f1f3f6;
@@ -57,7 +57,7 @@
   #panel button[data-longboard-focus] .sub, #panel button[data-longboard-focus] .value, button[data-longboard-focus] .sub { color: var(--focus-ink-2); }
   /* Off on the highlighted (light) row: a dark track, so the white knob shows (was 1.9:1). */
   button[data-longboard-focus] .switch { background: #3b4452; box-shadow: none; }
-  button[data-longboard-focus] .switch.on { background: #0f8f7e; }
+  button[data-longboard-focus] .switch.on { background: #09848f; }
   input[data-longboard-focus]::placeholder { color: var(--focus-ink-2); }
 
   /* ---- Home. 5% is kept clear at every edge for TVs that cut the picture off. ---- */
@@ -109,9 +109,9 @@
   .tile .sub { font: var(--t-small); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 3.1vh; }
   .tile { position: relative; }
   /* Never over the icon: the width left beside it (padding 2vh each side, the icon 7.6vh, a 2vh gap). */
-  .tile .mark { position: absolute; top: 2vh; right: 2vh; padding: .4vh 1.1vh; border-radius: 10vh; background: rgba(95, 214, 196, .16); color: var(--accent); font: var(--t-label); max-width: calc(100% - 13.6vh); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .mark { position: absolute; top: 2vh; right: 2vh; padding: .4vh 1.1vh; border-radius: 10vh; background: rgba(95, 208, 216, .16); color: var(--accent); font: var(--t-label); max-width: calc(100% - 13.6vh); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tile .mark:empty { display: none; }
-  .tile[data-longboard-focus] .mark { background: #0f8f7e; color: #fff; }
+  .tile[data-longboard-focus] .mark { background: #066870; color: #fff; }
 
   #welcome { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4vh; }
   #welcome div { padding: 3vh; border-radius: var(--r-l); background: var(--surface); }
