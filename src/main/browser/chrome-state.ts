@@ -24,6 +24,7 @@ import { canSuggest, parseSearchSuggestions, suggestAddress } from '../../shared
 import { visitLine } from '../../shared/history';
 import { NEVER_ASKABLE } from '../../shared/config';
 import { HARMFUL_LISTS, warnsOfHarm } from '../../shared/harmful';
+import { filterListsNote } from '../../shared/privacy';
 import type { Core } from './core';
 import { isNotice } from './core';
 
@@ -194,9 +195,13 @@ export function createChromeState(core: Core): Omit<ChromeStatePart, 'offeredSea
             pageSize: core.config.pageSize ?? 1,
             adBlocking: {
               mode: core.deps.adBlock.mode(),
-              listUpdated: ((at) =>
-                at === null ? 'not downloaded yet' : `downloaded ${new Date(at).toISOString().slice(0, 10)}`)(
-                core.deps.adBlock.fetchedAt(),
+              listsNote: filterListsNote(
+                core.config.filterLists,
+                core.config.blockTrackers === true,
+                ((at) =>
+                  at === null ? 'not downloaded yet' : `downloaded ${new Date(at).toISOString().slice(0, 10)}`)(
+                  core.deps.adBlock.fetchedAt(),
+                ),
               ),
               startsOff: startsOffEntries(
                 core.deps.adBlock.reviewed(),

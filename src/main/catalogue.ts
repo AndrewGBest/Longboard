@@ -2,7 +2,8 @@
 // profile it lists, each checked against the checksum the index gives. A
 // failure of any kind leaves the copy already on disk untouched.
 //
-// This is one of the two background requests Crumpet Browser makes (Hard rule 12).
+// This is one of the background requests Crumpet Browser makes by itself (Hard
+// rule 12; the whole list of them is the text Settings shows, shared/about.ts).
 // It fetches the whole catalogue from one public address, at most once a day,
 // with no cookies and nothing about the sites visited; `"catalogue": false`
 // in config.json switches it off.

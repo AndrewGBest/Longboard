@@ -12,7 +12,7 @@ export const BACKGROUND =
   `${PRODUCT.name} sends no usage data. Once a day it downloads the list of reviewed profiles and verified sites from the ` +
   'Crumpet-Browser-Profiles repository on GitHub; the whole list is fetched, so nothing is revealed about the sites you visit. ' +
   'Settings, under Profiles and apps, can stop it. ' +
-  'For ad blocking it downloads a public filter list, EasyList, from its authors at easylist.to every four days, also whole. ' +
+  'For ad blocking it downloads a public filter list, EasyList, from its authors at easylist.to every four days, also whole (or, if config.json names filter lists of your own, those from their addresses instead). ' +
   'Settings, under Ad blocking, "Off for every site", stops that download. ' +
   "For the tiles on Home it fetches each site's icon from the site itself when you open it, and again after a week; Settings, under Privacy, can stop that. " +
   'To warn before sites that may be harmful it downloads three public lists of such sites twice a day, each whole and from its own publisher (malware-filter.gitlab.io, ublockorigin.github.io, phishing.army); no address you open is sent anywhere. Settings, under Privacy, can stop that. ' +

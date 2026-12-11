@@ -485,9 +485,19 @@ async function main(): Promise<void> {
   });
   void readyFilters(value('filters') !== undefined);
   void readyHarmful(value('harmful') !== undefined);
-  // Looked at every hour; fetched only when the copy on disk is old.
-  setInterval(() => void readyHarmful(), 60 * 60 * 1000).unref();
   if (config.catalogue !== false) void fetchCatalogue(value('catalogue') !== undefined);
+  // Looked at every hour; each is fetched only when the copy on disk is old
+  // (twice a day, every four days, once a day). A browser on a TV is left
+  // running for weeks: looked at only at start, its lists would be as old as
+  // its last start, whatever Settings says about how often they are fetched.
+  setInterval(
+    () => {
+      void readyHarmful();
+      void readyFilters();
+      if (config.catalogue !== false) void fetchCatalogue(false);
+    },
+    60 * 60 * 1000,
+  ).unref();
 
   const { win } = browser;
   // (Started for this alone: it closes again once the person has answered.)
