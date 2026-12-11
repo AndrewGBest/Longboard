@@ -18,6 +18,7 @@ import { listLogins, parseVault } from '../shared/passwords';
 import { listsInUse } from '../shared/privacy';
 import { PRODUCT } from '../shared/product';
 import { changeSetting, resetSettings } from '../shared/settings';
+import { TEST_ONLY_SWITCHES, testSwitchesCount } from '../shared/switches';
 import { FORMER, mayTakeOver } from '../shared/takeover';
 import {
   attestationsAddress,
@@ -93,15 +94,18 @@ const options = {
   automation: flag('automation'),
 };
 
-/**
- * Switches that point Crumpet Browser at a made-up feed or list, for tests. They
- * work only in a scripted run: in a person's copy, an edited launcher entry
- * must not be able to point the updater, the profile catalogue or the
- * block lists elsewhere.
- */
-const TEST_ONLY = new Set(['updates', 'catalogue', 'filters', 'harmful']);
+// Switches that point Crumpet Browser at a made-up feed or list work only where
+// shared/switches.ts says: a scripted run from source, or of a package the
+// end-to-end harness started. In a person's copy, an edited launcher entry
+// that adds `--automation` cannot point the updater, the profile catalogue
+// or the block lists elsewhere.
+const testSwitches = testSwitchesCount({
+  automation: options.automation,
+  packaged: app.isPackaged,
+  underTest: Boolean(process.env['LONGBOARD_APP']),
+});
 const value = (name: string): string | undefined =>
-  TEST_ONLY.has(name) && !options.automation
+  TEST_ONLY_SWITCHES.has(name) && !testSwitches
     ? undefined
     : argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 
