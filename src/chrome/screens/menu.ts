@@ -272,22 +272,21 @@ export function menuPanel(s: ChromeState): Node[] {
   }
   items.push(
     row('menu-settings', 'Settings', act('settings'), { icon: 'settings', chevron: true }),
-    el('div', { cls: 'pair' }, [
-      button('menu-about', 'About and help', act('about'), false, 'info'),
-      button(
-        'menu-quit',
-        ui.confirming === 'menu-quit' ? 'Press again to quit' : `Quit ${PRODUCT.name}`,
-        () => {
-          if (ui.confirming === 'menu-quit') act('quit')();
-          else {
-            ui.confirming = 'menu-quit';
-            render();
-          }
-        },
-        false,
-        ui.confirming === 'menu-quit' ? 'warn' : 'power',
-      ),
-    ]),
+    // Each on a line of its own: side by side, "Quit Crumpet Browser" was wider than
+    // half the panel (it fitted when the name was shorter), and both were cut short.
+    row('menu-about', 'About and help', act('about'), { icon: 'info' }),
+    row(
+      'menu-quit',
+      ui.confirming === 'menu-quit' ? 'Press again to quit' : `Quit ${PRODUCT.name}`,
+      () => {
+        if (ui.confirming === 'menu-quit') act('quit')();
+        else {
+          ui.confirming = 'menu-quit';
+          render();
+        }
+      },
+      { icon: ui.confirming === 'menu-quit' ? 'warn' : 'power' },
+    ),
   );
   return items;
 }

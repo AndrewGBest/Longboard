@@ -3,6 +3,13 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.4.2:
+
+- **The menu's last two buttons can be read again.** "Quit Crumpet Browser" is
+  longer than "Quit Longboard" was, and side by side with "About and help" both
+  were cut short. Each now has a line of its own. Seen and fixed by using the
+  released 0.4.1 at a desk.
+
 New in 0.4.1:
 
 - **Coming from Longboard:** the entries Longboard left in the TV's app list,
