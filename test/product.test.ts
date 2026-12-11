@@ -24,3 +24,23 @@ describe('what the program is called', () => {
     expect(PRODUCT.agent).toBe(PRODUCT.name.replace(/\s+/g, ''));
   });
 });
+
+// GPL-3.0 and the libraries' own licences ask that their texts travel with
+// every copy. The packager only puts beside the program what package.json
+// tells it to.
+describe('what a package carries beside the program', () => {
+  const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as {
+    scripts: { build: string };
+    build: { extraFiles: { from: string; to: string }[] };
+  };
+  it("is Crumpet Browser's own licence and the notices for the libraries in it, at the top", () => {
+    expect(pkg.build.extraFiles).toContainEqual({ from: 'LICENSE', to: 'LICENSE' });
+    expect(pkg.build.extraFiles).toContainEqual({
+      from: 'dist/THIRD-PARTY-NOTICES.md',
+      to: 'THIRD-PARTY-NOTICES.md',
+    });
+  });
+  it('has the notices written by every build, so they are never those of an older one', () => {
+    expect(pkg.scripts.build).toMatch(/scripts\/build\.mjs && node scripts\/notices\.mjs$/);
+  });
+});

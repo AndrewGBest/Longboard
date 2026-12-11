@@ -6,7 +6,7 @@
   "license": "GPL-3.0-only",
   "main": "dist/main.js",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node scripts/notices.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -31,10 +31,21 @@
     "files": [
       "dist/**",
       "!dist/**/*.map",
+      "!dist/THIRD-PARTY-NOTICES.md",
       "!**/node_modules/**/*.map",
       "profiles/**",
       "assets/**",
       "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "dist/THIRD-PARTY-NOTICES.md",
+        "to": "THIRD-PARTY-NOTICES.md"
+      }
     ],
     "linux": {
       "category": "Network",
