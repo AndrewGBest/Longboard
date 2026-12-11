@@ -445,7 +445,7 @@ export function phonePanel(s: ChromeState): Node[] {
       cls: 'quiet',
     }),
     note(
-      `While it is on, ${PRODUCT.name} answers on your home network at that address. What a phone sends is sealed, so others on the network cannot read it; someone able to change traffic on your network could still interfere. It goes off when ${PRODUCT.name} closes.`,
+      `While it is on, ${PRODUCT.name} answers on your home network at that address. What a phone sends is sealed, so someone only listening on the network cannot read it; someone able to change traffic on your network could read it and interfere. It goes off when ${PRODUCT.name} closes.`,
     ),
   );
   return items;
