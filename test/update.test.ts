@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -18,7 +18,7 @@ import {
   BUILD_RECORD,
   releaseSigner,
 } from '../src/shared/update';
-import { Updater } from '../src/main/update';
+import { fileDigest, keepOld, oldOf, partOf, saveStream, Updater } from '../src/main/update';
 import { parseConfig } from '../src/shared/config';
 
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
@@ -123,7 +123,7 @@ describe('installing a new version', () => {
   const make = (
     release: unknown,
     arrives: string,
-    opts: { target?: boolean; current?: string; proof?: Error } = {},
+    opts: { target?: boolean; current?: string; proof?: Error; onDisk?: string } = {},
   ) => {
     const folder = mkdtempSync(join(tmpdir(), 'longboard-update-'));
     const target = join(folder, 'Crumpet Browser.AppImage');
@@ -144,7 +144,7 @@ describe('installing a new version', () => {
         return release;
       },
       download: async (_url, to) => {
-        writeFileSync(to, arrives);
+        writeFileSync(to, opts.onDisk ?? arrives);
         return { size: arrives.length, sha256: sha(arrives) };
       },
       prove: async (file, version) => {
@@ -156,15 +156,38 @@ describe('installing a new version', () => {
     });
     return { updater, folder, target, notes, proved, asked: () => asked };
   };
-  it('puts a newer package that matches its checksum in place, leaving nothing else behind', async () => {
+  it('puts a newer package that matches its checksum in place, and keeps the one it replaced as .old', async () => {
     const t = make(feed('1.1.0', 'the new one'), 'the new one');
     expect(await t.updater.check(true)).toEqual({ checkedAt: 1_000_000, installed: '1.1.0' });
     expect(readFileSync(t.target, 'utf8')).toBe('the new one');
-    expect(readdirSync(t.folder).sort()).toEqual(['Crumpet Browser.AppImage', 'data']);
+    expect(statSync(t.target).mode & 0o111).toBe(0o111);
+    expect(readdirSync(t.folder).sort()).toEqual(['Crumpet Browser.AppImage', 'Crumpet Browser.AppImage.old', 'data']);
+    expect(readFileSync(oldOf(t.target), 'utf8')).toBe('old');
     // Not asked again until tomorrow, and not fetched twice.
     await t.updater.check(true);
     expect(t.asked()).toBe(1);
     expect((await t.updater.check(true, true)).installed).toBe('1.1.0');
+  });
+  it('goes by the file as it is on the disk, not by what was counted on its way there', async () => {
+    // The stream had the right bytes; what reached the disk is short.
+    const t = make(feed('1.1.0', 'the new one'), 'the new one', { onDisk: 'the new' });
+    expect(await t.updater.check(true)).toEqual({ checkedAt: 1_000_000, available: '1.1.0' });
+    expect(readFileSync(t.target, 'utf8')).toBe('old');
+    expect(readdirSync(t.folder).sort()).toEqual(['Crumpet Browser.AppImage', 'data']);
+    expect(t.proved).toHaveLength(0);
+    expect(t.notes.join()).toMatch(/is not the one the release describes/);
+  });
+  it('clears away a download that was cut off, whenever it looks', async () => {
+    const t = make(feed('1.0.0', 'n'), 'n');
+    writeFileSync(partOf(t.target), 'half of som');
+    await t.updater.check(true);
+    expect(readdirSync(t.folder).sort()).toEqual(['Crumpet Browser.AppImage', 'data']);
+  });
+  it('replaces an older .old, and one kept twice is still the copy before the last', async () => {
+    const t = make(feed('1.1.0', 'the new one'), 'the new one');
+    writeFileSync(oldOf(t.target), 'older still');
+    await t.updater.check(true);
+    expect(readFileSync(oldOf(t.target), 'utf8')).toBe('old');
   });
   it('asks for the build proof of the file that arrived, and leaves the copy in use alone when it fails', async () => {
     const good = make(feed('1.1.0', 'the new one'), 'the new one');
@@ -205,6 +228,54 @@ describe('installing a new version', () => {
       expect(await t.updater.check(true)).toEqual({ checkedAt: 1_000_000 });
       expect(readFileSync(t.target, 'utf8')).toBe('old');
     }
+  });
+});
+
+describe('writing a package to the disk', () => {
+  const stream = (parts: (string | Error)[]): ReadableStream<Uint8Array> =>
+    new ReadableStream<Uint8Array>({
+      pull(controller) {
+        const part = parts.shift();
+        if (part === undefined) controller.close();
+        else if (part instanceof Error) controller.error(part);
+        else controller.enqueue(new TextEncoder().encode(part));
+      },
+    });
+  const folder = (): string => mkdtempSync(join(tmpdir(), 'longboard-save-'));
+  it("writes what arrives and says its size and checksum, which are the file's", async () => {
+    const to = join(folder(), 'package');
+    expect(await saveStream(stream(['one ', 'two ', 'three']), to, 100)).toEqual({
+      size: 13,
+      sha256: sha('one two three'),
+    });
+    expect(readFileSync(to, 'utf8')).toBe('one two three');
+    expect(await fileDigest(to)).toEqual({ size: 13, sha256: sha('one two three') });
+    expect(statSync(to).mode & 0o777).toBe(0o600);
+  });
+  it('gives up, with an error and not a wait, past the size stated or when the connection fails', async () => {
+    await expect(saveStream(stream(['one ', 'two ', 'three']), join(folder(), 'a'), 6)).rejects.toThrow(/larger/);
+    await expect(saveStream(stream(['one ', new Error('cut off')]), join(folder(), 'b'), 100)).rejects.toThrow(
+      /cut off/,
+    );
+  });
+  it('never writes into a file or a link that is already there', async () => {
+    const dir = folder();
+    writeFileSync(join(dir, 'theirs'), 'theirs');
+    symlinkSync(join(dir, 'theirs'), join(dir, 'link'));
+    for (const name of ['theirs', 'link'])
+      await expect(saveStream(stream(['mine']), join(dir, name), 100)).rejects.toThrow(/EEXIST/);
+    expect(readFileSync(join(dir, 'theirs'), 'utf8')).toBe('theirs');
+  });
+  it('says so when the file cannot be read back', async () => {
+    await expect(fileDigest(join(folder(), 'not there'))).rejects.toThrow(/ENOENT/);
+  });
+  it('keeps the copy in use under a second name, and says when it cannot', () => {
+    const dir = folder();
+    writeFileSync(join(dir, 'app'), 'in use');
+    expect(keepOld(join(dir, 'app'))).toBe(true);
+    expect(readFileSync(join(dir, 'app.old'), 'utf8')).toBe('in use');
+    expect(keepOld(join(dir, 'missing'))).toBe(false);
+    expect(existsSync(join(dir, 'missing.old'))).toBe(false);
   });
 });
 

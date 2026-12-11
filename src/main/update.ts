@@ -1,8 +1,26 @@
 // Fetching and installing a new version (shared/update.ts). The package is
 // taken only when the release feed states its SHA-256, the file that
 // arrives has it, and its build proof holds. It then takes the place of the AppImage this copy was
-// started from, in one step, and is used from the next start.
-import { accessSync, chmodSync, constants, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
+// started from, in one step, and is used from the next start. The copy it
+// replaces is kept beside it as `<name>.old`, so a new version that will not
+// start can be undone by hand.
+import { createHash } from 'node:crypto';
+import {
+  accessSync,
+  chmodSync,
+  closeSync,
+  constants,
+  copyFileSync,
+  createReadStream,
+  fsyncSync,
+  linkSync,
+  mkdirSync,
+  openSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
+import { open } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { isNewer, packageFor, parseRelease, parseUpdateState, updateDue, type UpdateState } from '../shared/update';
 import { readJson, writeJson } from './store';
@@ -29,6 +47,104 @@ export interface UpdaterDeps {
   prove: (file: { name: string; sha256: string }, version: string) => Promise<void>;
   now: () => number;
   note: (line: string) => void;
+}
+
+/** Where a package is written while it arrives: beside the file it will replace, so that taking its place is one step. */
+export function partOf(target: string): string {
+  return join(dirname(target), `.${basename(target)}.new`);
+}
+/** Where the copy a new version replaced is kept. */
+export function oldOf(target: string): string {
+  return `${target}.old`;
+}
+
+/**
+ * Writes what arrives to a new file at `to`, giving up past `maxBytes`, and
+ * returns its size and SHA-256 as they went by. The file must not exist: one
+ * that appears meanwhile (a file or link another user left) is not written
+ * into. Every write is waited for, so a full disk or a failing one is an
+ * error here and not a hang or a short file taken for a whole one; and the
+ * file is on the disk, not only on its way there, before this returns.
+ */
+export async function saveStream(
+  body: ReadableStream<Uint8Array>,
+  to: string,
+  maxBytes: number,
+): Promise<{ size: number; sha256: string }> {
+  const hash = createHash('sha256');
+  const out = await open(to, 'wx', 0o600);
+  const reader = body.getReader();
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value: chunk } = await reader.read();
+      if (done) break;
+      size += chunk.byteLength;
+      if (size > maxBytes) throw new Error('the package is larger than the release says');
+      hash.update(chunk);
+      await out.writeFile(chunk);
+    }
+    await out.sync();
+  } catch (err) {
+    // The rest is not wanted. (Cancelling a stream that already failed fails too, and says nothing new.)
+    await reader.cancel().catch(() => undefined);
+    throw err;
+  } finally {
+    await out.close();
+  }
+  return { size, sha256: hash.digest('hex') };
+}
+
+/** The size and SHA-256 of a file as it is on the disk, read back from it. */
+export function fileDigest(path: string): Promise<{ size: number; sha256: string }> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash('sha256');
+    let size = 0;
+    createReadStream(path)
+      .on('data', (chunk) => {
+        size += chunk.length;
+        hash.update(chunk);
+      })
+      .on('error', reject)
+      .on('end', () => resolve({ size, sha256: hash.digest('hex') }));
+  });
+}
+
+/**
+ * Keeps the copy in use as `<name>.old` before a new one takes its name: as
+ * a second name for the same file where the disk allows, which costs no
+ * space and no time, and as a copy otherwise. False when neither could be
+ * done; the new version is still put in place then, because a browser left
+ * on an old engine is the worse outcome (Hard rule 14).
+ */
+export function keepOld(target: string): boolean {
+  const old = oldOf(target);
+  try {
+    rmSync(old, { force: true });
+    try {
+      linkSync(target, old);
+    } catch {
+      copyFileSync(target, old);
+    }
+    return true;
+  } catch {
+    rmSync(old, { force: true });
+    return false;
+  }
+}
+
+/** Has the folder's own record of its names written to the disk, so a rename outlasts a power cut. Not every disk can; then nothing is done. */
+function syncFolder(folder: string): void {
+  try {
+    const fd = openSync(folder, 'r');
+    try {
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    // The rename stands all the same.
+  }
 }
 
 /** Looks for new versions and installs them. One check runs at a time. */
@@ -68,6 +184,8 @@ export class Updater {
     if (this.busy || (!force && !updateDue(before.checkedAt, deps.now()))) return before;
     this.busy = true;
     const next: UpdateState = { ...before, checkedAt: deps.now() };
+    // Left by a download that was cut off, when Crumpet Browser was closed or the power went: never part of anything.
+    if (deps.target) rmSync(partOf(deps.target), { force: true });
     try {
       const release = parseRelease(await deps.fetchJson(deps.feed), deps.hosts);
       if (!release || !isNewer(release.version, deps.current)) {
@@ -88,19 +206,23 @@ export class Updater {
         return next;
       }
       const target = deps.target as string;
-      // Beside the file it will replace, so that taking its place is one step.
-      const part = join(dirname(target), `.${basename(target)}.new`);
+      const part = partOf(target);
       try {
         mkdirSync(deps.folder, { recursive: true });
         // Whatever is there by that name goes first: the download makes a new file of its own, and
         // fails rather than write into one that appears meanwhile (a file or link another user left).
         rmSync(part, { force: true });
         const got = await deps.download(asset.url, part, asset.size);
-        if (got.size !== asset.size || got.sha256 !== asset.sha256)
-          throw new Error('the package that arrived is not the one the release describes');
-        await deps.prove({ name: asset.name, sha256: got.sha256 }, release.version);
+        // What counts is the file, not what went past on its way to it: it is read back from the disk.
+        const kept = await fileDigest(part);
+        for (const seen of [got, kept])
+          if (seen.size !== asset.size || seen.sha256 !== asset.sha256)
+            throw new Error('the package that arrived is not the one the release describes');
+        await deps.prove({ name: asset.name, sha256: kept.sha256 }, release.version);
         chmodSync(part, 0o755);
+        if (!keepOld(target)) deps.note('update: the copy in use could not be kept as .old; replacing it all the same');
         renameSync(part, target);
+        syncFolder(dirname(target));
         next.installed = release.version;
         delete next.available;
         deps.note(`update: version ${release.version} is in place for the next start`);

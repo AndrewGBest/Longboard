@@ -2,8 +2,7 @@
 // profile store, ad blocking, the catalogue and updates, and hands them to
 // `createBrowser` (browser.ts), which builds the window from the parts in
 // browser/ (ARCHITECTURE.md section 2.1).
-import { createHash } from 'node:crypto';
-import { createWriteStream, existsSync, readlinkSync, renameSync, rmSync } from 'node:fs';
+import { existsSync, readlinkSync, renameSync, rmSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 import * as electron from 'electron';
@@ -38,7 +37,7 @@ import { refreshCatalogue } from './catalogue';
 import { handBackFrom } from './handback';
 import { ProfileStore } from './profiles';
 import { readJson, writeJson } from './store';
-import { Updater } from './update';
+import { saveStream, Updater } from './update';
 import { browserUserAgent } from './useragent';
 
 // Addresses of Crumpet Browser's own: the listening page (main/voice.ts) and its
@@ -399,23 +398,7 @@ async function main(): Promise<void> {
     download: async (url, to, maxBytes) => {
       const response = await fetcher.fetch(url, { credentials: 'omit', cache: 'no-store' });
       if (!response.ok || !response.body) throw new Error(`${response.status} for the package`);
-      const hash = createHash('sha256');
-      const out = createWriteStream(to, { mode: 0o600, flags: 'wx' });
-      let size = 0;
-      try {
-        const reader = response.body.getReader();
-        for (;;) {
-          const { done, value: chunk } = await reader.read();
-          if (done) break;
-          size += chunk.byteLength;
-          if (size > maxBytes) throw new Error('the package is larger than the release says');
-          hash.update(chunk);
-          if (!out.write(chunk)) await new Promise<void>((resolve) => out.once('drain', () => resolve()));
-        }
-      } finally {
-        await new Promise<void>((resolve) => out.end(() => resolve()));
-      }
-      return { size, sha256: hash.digest('hex') };
+      return saveStream(response.body, to, maxBytes);
     },
     prove: async (file, version) => {
       // A scripted run pointed at a release feed of its own has made-up packages, which nothing signed.
