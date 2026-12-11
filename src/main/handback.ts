@@ -1,6 +1,6 @@
 // Handing something back to the program that started Crumpet Browser.
 //
-// Another program on this machine (the Bilby app store is the first) cannot
+// Another program on this machine (Crumpet Store is the first) cannot
 // show a website's sign-in page on a TV, and Crumpet Browser can. So such a program
 // may start Crumpet Browser asking for one named thing and a file to put it in.
 // Crumpet Browser opens the site's own sign-in page; when the person has signed
@@ -82,7 +82,7 @@ export const STEAM: Addresses = {
  * GOG's own addresses for signing a launcher in: the page GOG gives other
  * launchers to sign in on (with the id of GOG's own launcher, which is what
  * GOG publishes for that), and where it sends the browser afterwards with the
- * one-time code. [The same two the Bilby app store uses in its own sign-in
+ * one-time code. [The same two Crumpet Store uses in its own sign-in
  * window, with which a real account was signed in on 2026-12-04. Not tried
  * from Crumpet Browser against GOG itself.]
  */

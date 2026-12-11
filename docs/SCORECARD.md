@@ -180,8 +180,8 @@ script is attached to, and the survey then opens the same data folder
 (DECISIONS.md, 2026-11-20). The folder must be outside the repository.
 
 ```
-node test/scorecard/sign-in.mjs --data=$HOME/.local/share/longboard-survey-signed-in
-xvfb-run -a -s "-screen 0 1920x1080x24" node test/scorecard/survey.mjs --data=$HOME/.local/share/longboard-survey-signed-in --out=signed-in.jsonl
+node test/scorecard/sign-in.mjs --data=$HOME/.local/share/crumpet-browser-survey-signed-in
+xvfb-run -a -s "-screen 0 1920x1080x24" node test/scorecard/survey.mjs --data=$HOME/.local/share/crumpet-browser-survey-signed-in --out=signed-in.jsonl
 ```
 
 `--answer-gate` is for sites that open with an age question. On other
