@@ -43,7 +43,7 @@ export default async function run() {
         await chrome.evaluate('document.querySelector("#panel h1")?.textContent'),
         await chrome.evaluate('document.getElementById("app-name").value'),
       ],
-      ['Add as an app', 'Longboard fixture: generic streaming home'],
+      ['Add as an app', 'Crumpet Browser fixture: generic streaming home'],
     );
     check(
       'with the highlight on the first choice, sign-ins shared',
@@ -53,7 +53,7 @@ export default async function run() {
           '(document.getElementById("app-session")?.ariaLabel ?? document.getElementById("app-session")?.textContent)',
         ),
       ],
-      ['app-session', 'Sign-ins: shared with the rest of Longboard'],
+      ['app-session', 'Sign-ins: shared with the rest of Crumpet Browser'],
     );
     await chrome.press('Enter', 300);
     check(
@@ -79,24 +79,24 @@ export default async function run() {
     check(
       'Add says what it did',
       await page.toastText(),
-      'Added "Longboard fixture: generic streaming home" to Home and to the TV\'s app list. Open it from Home to use its own sign-ins',
+      'Added "Crumpet Browser fixture: generic streaming home" to Home and to the TV\'s app list. Open it from Home to use its own sign-ins',
     );
     const saved = JSON.parse(readFileSync(join(app.userData, 'apps.json'), 'utf8')).apps;
     check('the app is saved', saved, [
       {
         id: '127-0-0-1',
         url: `${site.origin}/home.html`,
-        name: 'Longboard fixture: generic streaming home',
+        name: 'Crumpet Browser fixture: generic streaming home',
         ownSession: true,
         launcher: true,
       },
     ]);
-    const entryFile = join(app.userData, 'xdg/applications/io.github.andrewgbest.Longboard.app-127-0-0-1.desktop');
+    const entryFile = join(app.userData, 'xdg/applications/io.github.oncrumpet.browser.app-127-0-0-1.desktop');
     const entry = existsSync(entryFile) ? readFileSync(entryFile, 'utf8') : '';
     check(
-      'an entry for the app list is written, starting Longboard with the app',
+      'an entry for the app list is written, starting Crumpet Browser with the app',
       [
-        /^Name=Longboard fixture: generic streaming home$/m.test(entry),
+        /^Name=Crumpet Browser fixture: generic streaming home$/m.test(entry),
         /^Exec=.+ --app=127-0-0-1$/m.test(entry),
         /^Type=Application$/m.test(entry),
       ],
@@ -108,7 +108,7 @@ export default async function run() {
       [existsSync(iconFile), entry.includes(`Icon=${iconFile}`)],
       [true, true],
     );
-    const named = windowNamed('Longboard fixture: generic streaming home');
+    const named = windowNamed('Crumpet Browser fixture: generic streaming home');
     if (named === null) console.log("(no xdotool here: the window's name is not checked)");
     else check("while the app's site is in front, the window is called by the app's name", named, true);
 
@@ -184,7 +184,7 @@ export default async function run() {
       ],
       ['visible', true, null],
     );
-    if (named !== null) check("and the window is Longboard's again", windowNamed('Longboard'), true);
+    if (named !== null) check("and the window is Crumpet Browser's again", windowNamed('Crumpet Browser'), true);
     const shared = await app.page(site.origin);
     check('the shared session still has what it stored', await shared?.evaluate('document.cookie'), 'who=shared');
   });
@@ -295,12 +295,12 @@ export default async function run() {
     },
   );
 
-  // Run as a Flatpak, Longboard has a data folder of its own that no desktop
+  // Run as a Flatpak, Crumpet Browser has a data folder of its own that no desktop
   // reads. An app's entry goes to the desktop's folder all the same, started
   // the way a Flatpak is started; and one added by a version that got this
   // wrong is written there at the next start.
   await scenario(
-    'an app in the app list when Longboard is a Flatpak',
+    'an app in the app list when Crumpet Browser is a Flatpak',
     {
       url: `${site.origin}/home.html`,
       env: (data) => ({ FLATPAK_ID: 'io.example.Boxed', HOST_XDG_DATA_HOME: join(data, 'host-share') }),
@@ -316,7 +316,7 @@ export default async function run() {
     },
     async (app) => {
       await app.page(`${site.origin}/home.html`);
-      const file = join(app.userData, 'host-share/applications/io.github.andrewgbest.Longboard.app-made-up.desktop');
+      const file = join(app.userData, 'host-share/applications/io.github.oncrumpet.browser.app-made-up.desktop');
       await until(
         () => existsSync(file),
         (there) => there,
@@ -328,12 +328,12 @@ export default async function run() {
         "at start the entry is written where the desktop looks, not in the box's own folder",
         [
           existsSync(file),
-          existsSync(join(app.userData, 'xdg/applications/io.github.andrewgbest.Longboard.app-made-up.desktop')),
+          existsSync(join(app.userData, 'xdg/applications/io.github.oncrumpet.browser.app-made-up.desktop')),
         ],
         [true, false],
       );
       check(
-        'it starts Longboard the way a Flatpak is started',
+        'it starts Crumpet Browser the way a Flatpak is started',
         /^Exec=flatpak run io\.example\.Boxed --app=made-up$/m.test(entry),
         true,
       );

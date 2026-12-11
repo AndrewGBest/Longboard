@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Longboard's own screens. Nothing here loads from anywhere: no scripts, no
+<!-- Crumpet Browser's own screens. Nothing here loads from anywhere: no scripts, no
      fonts, and no pictures except ones the shell hands over inside the page's
      state (a site's icon). The screens are drawn by the preload in its isolated world. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
-<title>Longboard</title>
+<title>Crumpet Browser</title>
 <style>
   /*
    * The design system, in one place (DESIGN.md section 11).
@@ -49,7 +49,7 @@
   svg.ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* The highlight. The layer draws its ring round whatever has it; on
-     Longboard's own screens the thing itself also turns light, so where the
+     Crumpet Browser's own screens the thing itself also turns light, so where the
      highlight is can be seen from across a room. */
   [data-longboard-focus] { outline: none; }
   button { transition: background-color .12s ease-out, color .12s ease-out, transform .12s ease-out; }

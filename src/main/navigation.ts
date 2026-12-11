@@ -10,7 +10,7 @@ import { extensionOfPage } from '../shared/extensions';
 export type BlockReason = 'not-web' | 'credentials' | 'automation-spend' | 'not-secure' | 'locked' | 'harmful';
 
 /**
- * Longboard opens web addresses: http and https. Files on this machine,
+ * Crumpet Browser opens web addresses: http and https. Files on this machine,
  * script and data addresses and the browser's own internal pages are never
  * opened in the page view (ARCHITECTURE.md section 2). An address carrying a
  * user name or password is refused too: it is a common disguise for a

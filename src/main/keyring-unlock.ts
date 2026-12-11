@@ -1,5 +1,5 @@
 // Opening the desktop's keyring with a password the person typed on
-// Longboard's own screen (main/keyring-ask.ts), so that the keyring's own
+// Crumpet Browser's own screen (main/keyring-ask.ts), so that the keyring's own
 // window, which a remote cannot type into, never has to appear.
 //
 // The password goes from that screen to the keyring over the session's
@@ -22,7 +22,7 @@ import {
 import { type BusValue } from '../shared/dbus-wire';
 import { BusError, openBus, type Bus } from './dbus';
 
-/** A keyring Longboard knows how to talk to. */
+/** A keyring Crumpet Browser knows how to talk to. */
 export interface DesktopKeyring {
   status: KeyringStatus;
   /** Opens the keyring, or makes it when there is none, with this password. `quick`: do not wait long to learn it was wrong. */
@@ -38,8 +38,8 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 
 // A pause before that first request: sent in the same instant as the wallet was made, it once hung the old name for good (seen once in some thirty tries; never with a pause).
 const KWALLET_SETTLE_MS = 700;
-/** The name Longboard gives when it asks the wallet for something in its own right. */
-const APP_ID = 'Longboard';
+/** The name Crumpet Browser gives when it asks the wallet for something in its own right. */
+const APP_ID = 'Crumpet Browser';
 
 // KDE Wallet opens without an answer: it is asked whether it is open until
 // it is, or this long has passed, which is then a wrong password. Opening
@@ -89,7 +89,7 @@ async function kwallet(bus: Bus, env: NodeJS.ProcessEnv): Promise<DesktopKeyring
           : 'unsupported';
     // Newer KDE Wallet (6.24, measured): once a wallet has just been made, the
     // old name refuses the first request for it and takes the second. The
-    // engine's request would be that first one, so Longboard makes it, and
+    // engine's request would be that first one, so Crumpet Browser makes it, and
     // gives back what it is handed if it is handed anything.
     const firstAsk = async (): Promise<void> => {
       if (holder === service) return;
@@ -260,8 +260,8 @@ async function secretsAreKwallet(bus: Bus, env: NodeJS.ProcessEnv): Promise<bool
 }
 
 /**
- * The keyring the engine is about to ask, when it is one Longboard can talk
- * to. Null when there is no bus, no keyring, or one Longboard does not know:
+ * The keyring the engine is about to ask, when it is one Crumpet Browser can talk
+ * to. Null when there is no bus, no keyring, or one Crumpet Browser does not know:
  * then nothing changes and the keyring speaks for itself.
  *
  * On a KDE desktop that is KDE Wallet. Anywhere else it is whatever answers

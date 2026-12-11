@@ -1,6 +1,6 @@
 // Rules an extension hands the browser to block by (Chrome's
-// declarativeNetRequest). The engine Longboard is built on keeps such rules
-// and never acts on them (measured 2026-11-19), so Longboard reads them
+// declarativeNetRequest). The engine Crumpet Browser is built on keeps such rules
+// and never acts on them (measured 2026-11-19), so Crumpet Browser reads them
 // itself and refuses what they say to block.
 //
 // A rule can say "block", "allow", "allowAllRequests" (allow everything a

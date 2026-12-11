@@ -312,7 +312,7 @@ export function createMoving(
         return;
       }
     }
-    // Longboard's own lists go round at their ends.
+    // Crumpet Browser's own lists go round at their ends.
     if (core.hooks?.edge?.(dir)) return;
     // Left or right with nowhere to go: press the strip's own arrow, if the
     // profile names it. A carousel that swaps slides leaves focus on something
@@ -366,7 +366,7 @@ export function createMoving(
         return;
       }
       // Up at the very top of a website: pressed again, it opens the menu,
-      // which a remote may have no key for. Not on Longboard's own screens.
+      // which a remote may have no key for. Not on Crumpet Browser's own screens.
       if (dir === 'up' && !core.hooks) {
         if (upAtTop(Date.now()) === 'menu') return;
       }

@@ -97,7 +97,7 @@ export interface UserConfig {
   adBlockingStartsOff?: string[];
   /** Reviewed sites the person took off that list. */
   adBlockingStartsOn?: string[];
-  /** What Longboard opens with: "home" (the usual) or "last", the site opened most recently. */
+  /** What Crumpet Browser opens with: "home" (the usual) or "last", the site opened most recently. */
   startWith?: 'home' | 'last';
   /** Everything bigger or smaller, on top of the TV scale: 1 is unchanged. */
   pageSize?: number;
@@ -117,12 +117,12 @@ export interface UserConfig {
   hideLocalAddress?: boolean;
   /** Set to false to stop asking the Chrome Web Store daily for newer versions of installed extensions. */
   extensionUpdates?: boolean;
-  /** False stops Longboard offering to keep passwords, and offering saved ones back. */
+  /** False stops Crumpet Browser offering to keep passwords, and offering saved ones back. */
   passwords?: boolean;
   /**
    * Whether the desktop's keyring (KWallet, GNOME Keyring) holds the key for
    * cookies and kept passwords. Unset: only when passwords are kept
-   * (shared/keyring.ts). Read when Longboard starts.
+   * (shared/keyring.ts). Read when Crumpet Browser starts.
    */
   keyring?: boolean;
   /** True sends what is typed in the address field to the search site for suggestions; an address with %s asks there instead. Off as shipped. */

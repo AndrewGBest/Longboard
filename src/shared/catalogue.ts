@@ -1,4 +1,4 @@
-// The catalogue index: the one file Longboard downloads to learn which
+// The catalogue index: the one file Crumpet Browser downloads to learn which
 // reviewed profiles exist and which sites are verified. Pure checks only; the
 // downloading is in main/catalogue.ts.
 import { DOMAIN } from './adblock';

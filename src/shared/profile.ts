@@ -222,7 +222,7 @@ export function validateProfile(raw: unknown): { profile: Profile | null; proble
       else profile.view.canvas = view['canvas'];
     }
     if (view['device'] !== undefined) {
-      // One of two words and nothing else: a profile cannot say what Longboard calls itself (Hard rule 3).
+      // One of two words and nothing else: a profile cannot say what Crumpet Browser calls itself (Hard rule 3).
       if (view['device'] !== 'tv' && view['device'] !== 'tv-browser')
         bad('"view.device" can only be "tv" or "tv-browser"');
       else profile.view.device = view['device'];
@@ -461,7 +461,7 @@ export function canvasOf(profile: Profile | null): { width: number; height: numb
 
 /**
  * True when a profile says its site has an interface made for TVs, which the
- * site gives to devices that say they are one. Longboard then says so to
+ * site gives to devices that say they are one. Crumpet Browser then says so to
  * that site (main/useragent.ts) and leaves the remote's keys to it.
  */
 export function wantsTv(profile: Profile | null): boolean {
@@ -469,9 +469,9 @@ export function wantsTv(profile: Profile | null): boolean {
 }
 
 /**
- * Which of the two things a profile can ask Longboard to say it is, or
+ * Which of the two things a profile can ask Crumpet Browser to say it is, or
  * null for neither. "tv" is the one above. "tv-browser" is for a site that
- * gives browsers on TVs a larger layout of its ordinary pages: Longboard
+ * gives browsers on TVs a larger layout of its ordinary pages: Crumpet Browser
  * says what it always says and adds that it is on a TV, and goes on
  * driving the page itself.
  */
@@ -482,7 +482,7 @@ export function deviceOf(profile: Profile | null): 'tv' | 'tv-browser' | null {
 /**
  * The identity a profile may choose (Hard rule 3): only a reviewed one, from
  * the catalogue or built in. A profile the person wrote or was given can ask
- * for a site's TV layout and its keys, but cannot change what Longboard says
+ * for a site's TV layout and its keys, but cannot change what Crumpet Browser says
  * it is: rule 3 lets a site be told otherwise only where that was measured
  * and recorded, and "nor can the person" choose it.
  */

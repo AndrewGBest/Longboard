@@ -86,7 +86,7 @@ export function createDispatch(core: LayerCore): DispatchPart {
         // Back out of a search box with nothing typed is "not searching
         // after all". The site is told so with its own Escape key, while the
         // cursor is still in the box: a search box that has spread over the
-        // page's menu closes on that, and on nothing Longboard does
+        // page's menu closes on that, and on nothing Crumpet Browser does
         // otherwise. (Seen on a film service: left open, the box covered
         // half the menu for good; moving the highlight away did not close
         // it, Escape with the cursor in it did.) Not inside a pop-up, where

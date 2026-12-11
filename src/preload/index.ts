@@ -169,7 +169,7 @@ function frameLayer(sayField: (el: Element) => void): void {
 // On Linux the engine says it can play two kinds of sound it cannot decode.
 // The answer is put right in the page's own world before the page's scripts
 // run, in every frame (shared/audio-truth.ts). Nothing is exposed to the
-// page by this: one function is run there once and nothing of Longboard's
+// page by this: one function is run there once and nothing of Crumpet Browser's
 // stays reachable.
 // On every system it says yes to any picture size or frame rate a page
 // names, the impossible included (shared/video-truth.ts).
@@ -350,7 +350,7 @@ const start = (): void => {
   );
   // A menu entry that stands for a key.
   ipcRenderer.on('longboard:action', (_event, name: unknown) => {
-    // Reader view: the article's words are read here and shown on a screen of Longboard's own.
+    // Reader view: the article's words are read here and shown on a screen of Crumpet Browser's own.
     if (name === 'reader') {
       let article: ReturnType<typeof readArticle> = null;
       try {

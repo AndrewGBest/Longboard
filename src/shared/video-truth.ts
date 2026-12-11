@@ -1,7 +1,7 @@
 // Some sites ask a browser what it can play in more detail than the web's
 // standard question allows: they add the picture's width, height, frame
 // rate, bit rate and the like to the media type, and expect a browser to
-// say no to what it cannot do. The engine Longboard is built on ignores
+// say no to what it cannot do. The engine Crumpet Browser is built on ignores
 // those additions and says yes to all of them, the impossible included
 // ("a picture 99,999 pixels wide? yes").
 //
@@ -20,7 +20,7 @@
 // scripts, as the correction for sound does (shared/audio-truth.ts). It
 // changes this one answer and nothing else, and nothing of protected
 // playback (the key-system interface is not touched; Hard rule 2). It is
-// not a way round any limit a site sets: it stops Longboard saying it can
+// not a way round any limit a site sets: it stops Crumpet Browser saying it can
 // do things it cannot.
 //
 // The function must stand alone: it is handed to the page's world as text.

@@ -25,7 +25,7 @@ import type { Download } from './types';
 export interface StatePart {
   /** What fills the window: Home, or a website. */
   surface: 'home' | 'page';
-  /** Which of Longboard's own screens is open over that (the menu, Settings, a question), or null. */
+  /** Which of Crumpet Browser's own screens is open over that (the menu, Settings, a question), or null. */
   panel: Panel | null;
   /** The panel one of the lists or About was opened from (the menu or Settings): Back goes back to it. */
   panelBack: 'menu' | 'settings' | null;
@@ -49,7 +49,7 @@ export interface StatePart {
         code?: string;
       }
     | null;
-  /** What the program that started Longboard asked to be handed back, until it is answered. */
+  /** What the program that started Crumpet Browser asked to be handed back, until it is answered. */
   wanted: HandBack | null;
   /** True while hand-back.ts is asking the site who is signed in, so it is not asked twice at once. */
   lookingForAccount: boolean;
@@ -116,7 +116,7 @@ export function createState(
   core.pointerOn = false;
   /** The question waiting for an answer, or null. One at a time. */
   core.pending = null;
-  /** What the program that started Longboard asked to be handed back, until it is answered. */
+  /** What the program that started Crumpet Browser asked to be handed back, until it is answered. */
   core.wanted = null;
   core.lookingForAccount = false;
   /** The downloads the person agreed to in this run, newest first. */
@@ -160,7 +160,7 @@ export function createState(
   const pageLoaded = (): boolean => core.page.navigationHistory.getAllEntries().some((e) => !isNotice(e.url));
   const pageArea = (): { x: number; y: number; width: number; height: number } => {
     const [width = 0, height = 0] = core.win.getContentSize();
-    // An extension's panel is a strip down the right of the window, as Longboard's own menu is.
+    // An extension's panel is a strip down the right of the window, as Crumpet Browser's own menu is.
     if (core.isPanel(core.partition)) {
       const strip = Math.round(width * PANEL_WIDTH);
       return { x: width - strip, y: 0, width: strip, height };

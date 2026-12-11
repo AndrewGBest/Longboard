@@ -1,5 +1,5 @@
 // What the menu's entries and the Settings screen's buttons do. Also
-// clearSiteData, which the shell calls for "clear when Longboard closes".
+// clearSiteData, which the shell calls for "clear when Crumpet Browser closes".
 import { app, session, type WebContents } from 'electron';
 import { join } from 'node:path';
 import { type MenuAction, type SettingsAction } from '../../shared/chrome';
@@ -344,7 +344,7 @@ export function createMenu(core: Core): MenuPart {
         );
         break;
       case 'clearAll':
-        // Everything Longboard and sites have kept about what was opened. Saved pages, apps and settings stay.
+        // Everything Crumpet Browser and sites have kept about what was opened. Saved pages, apps and settings stay.
         core.visits = [];
         core.saveHistory();
         core.recents = [];
@@ -412,7 +412,7 @@ export function createMenu(core: Core): MenuPart {
     }
   };
   // The store's own button says to switch browsers and cannot be pressed
-  // here; the way to add an extension is on Longboard's menu. Said once on
+  // here; the way to add an extension is on Crumpet Browser's menu. Said once on
   // arriving at an extension's page, and not again for the same one in a row.
   let toldAbout: string | null = null;
   const sayHowToAdd = (wc: WebContents, url: string): void => {

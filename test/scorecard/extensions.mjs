@@ -1,5 +1,5 @@
 // The extension survey: adds each extension on a list from the Chrome Web
-// Store through Longboard's own screens, as a person would, then looks at
+// Store through Crumpet Browser's own screens, as a person would, then looks at
 // what works. Always with --automation, each in a data folder of its own
 // that is deleted after. Nothing is signed in to and nothing is bought.
 //

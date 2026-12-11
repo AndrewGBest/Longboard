@@ -66,7 +66,7 @@ export function keyToAction(
     }
   }
 
-  // While typing, only the keys that leave the field are Longboard's; letters belong to the field.
+  // While typing, only the keys that leave the field are Crumpet Browser's; letters belong to the field.
   if (mode === 'text') {
     switch (e.key) {
       case 'Escape':
@@ -178,7 +178,7 @@ const OWN_REMOTE_KEYS = new Set([
  * (a profile's `view.device: "tv"`) and is left untouched. For Back that is
  * only the keys such apps know as Back; any other Back is pressed for the
  * site as its own (parts/back.ts). The menu, the pointer and the rest stay
- * Longboard's.
+ * Crumpet Browser's.
  */
 export function ownRemoteKey(action: string, key: string): boolean {
   if (action === 'back') return key === 'Escape' || key === 'Backspace';

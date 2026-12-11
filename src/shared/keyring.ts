@@ -1,4 +1,4 @@
-// Whether Longboard asks the desktop's keyring (KWallet, GNOME Keyring) for
+// Whether Crumpet Browser asks the desktop's keyring (KWallet, GNOME Keyring) for
 // the key that cookies and kept passwords are encrypted with. Pure, so the
 // rule is unit-tested.
 //
@@ -18,7 +18,7 @@ export function usesKeyring(setting: boolean | undefined, keptPasswords: number)
 }
 
 /**
- * The engine's `--password-store` value Longboard sets at start, or null to
+ * The engine's `--password-store` value Crumpet Browser sets at start, or null to
  * leave the engine's own choice (by desktop) alone. Only Linux has the
  * switch, and one given on the command line is never overridden.
  */
@@ -33,13 +33,13 @@ export function passwordStoreSwitch(q: {
 }
 
 /**
- * How long Longboard holds its window back at start for the keyring to hand
+ * How long Crumpet Browser holds its window back at start for the keyring to hand
  * over its key. A locked keyring asks for its password in a window of the
- * desktop's own; with Longboard's full-screen window opening at the same
+ * desktop's own; with Crumpet Browser's full-screen window opening at the same
  * moment the two fought for the front, and the desktop's window ended up
  * underneath with the page waiting on it (measured 2026-12-04 with KWallet,
  * docs/DECISIONS.md). An open keyring answers in milliseconds. After this
- * long Longboard puts up a screen of its own that says what is being waited
+ * long Crumpet Browser puts up a screen of its own that says what is being waited
  * for and offers the ways on (main/keyring-ask.ts): a keyring that never
  * answers must not look like an app that did not start, and with no key no
  * website loads.
@@ -59,7 +59,7 @@ export function answeredWithin(answer: Promise<unknown>, ms: number): Promise<bo
 }
 
 /**
- * A file with this name in Longboard's folder means: start once without the
+ * A file with this name in Crumpet Browser's folder means: start once without the
  * desktop's keyring. The waiting screen leaves it when the person chooses
  * to go on without a keyring that has not answered; the next start takes it
  * away and keeps the engine from the keyring for that run.

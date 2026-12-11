@@ -1,6 +1,6 @@
 {
-  "name": "longboard",
-  "version": "0.3.46",
+  "name": "crumpet-browser",
+  "version": "0.4.0",
   "description": "A web browser for the TV, driven by a remote or game controller.",
   "private": true,
   "license": "GPL-3.0-only",
@@ -19,12 +19,12 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "e2e:package": "npm run build && electron-builder --linux dir --publish never && LONGBOARD_APP=\"$(ls -d release/linux*-unpacked)/longboard\" node test/e2e/run.mjs"
+    "e2e:package": "npm run build && electron-builder --linux dir --publish never && LONGBOARD_APP=\"$(ls -d release/linux*-unpacked)/crumpet-browser\" node test/e2e/run.mjs"
   },
   "build": {
-    "appId": "io.github.andrewgbest.Longboard",
-    "productName": "Longboard",
-    "artifactName": "Longboard-${arch}.${ext}",
+    "appId": "io.github.oncrumpet.browser",
+    "productName": "Crumpet Browser",
+    "artifactName": "Crumpet-Browser-${arch}.${ext}",
     "electronDownload": {
       "mirror": "https://github.com/castlabs/electron-releases/releases/download/"
     },
@@ -96,8 +96,8 @@
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.1"
   },
-  "author": "Longboard contributors",
-  "desktopName": "io.github.andrewgbest.Longboard.desktop",
+  "author": "Crumpet Browser contributors",
+  "desktopName": "io.github.oncrumpet.browser.desktop",
   "dependencies": {
     "@ghostery/adblocker": "^2.20.3",
     "@moonshine-ai/moonshine-wasm": "0.1.6",

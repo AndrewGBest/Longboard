@@ -1,4 +1,4 @@
-# Longboard: architecture
+# Crumpet Browser: architecture
 
 Labels as in DESIGN.md. The sections describe what is built (ad blocking in
 section 6 and app entries in section 7 included, since 0.2). `docs/STATUS.md`
@@ -46,7 +46,7 @@ Carried over from Tropic Video and kept:
   rates it cannot play (`src/shared/video-truth.ts`);
 - the user agent is Chromium's own, without the toolkit's tokens and with
   `Longboard/<version>` at the end; for a site
-  whose profile says `view.device: "tv"` Longboard instead says the engine
+  whose profile says `view.device: "tv"` Crumpet Browser instead says the engine
   TV apps run on, with itself as the device, and for one whose profile says
   `"tv-browser"` it adds the plain words for a television with a browser
   (`src/main/useragent.ts`, Hard rule 3). Only a reviewed profile (catalogue
@@ -55,7 +55,7 @@ Carried over from Tropic Video and kept:
 These match Electron's own security checklist [Sourced: Electron].
 
 **What changes for a general browser.** Tropic Video only loads one service's
-domains. Longboard loads anything, so the allowlist is replaced by:
+domains. Crumpet Browser loads anything, so the allowlist is replaced by:
 
 - a permission policy: nothing given by default. Full screen is allowed;
   camera, microphone, location, notifications, clipboard reading, MIDI and
@@ -63,7 +63,7 @@ domains. Longboard loads anything, so the allowlist is replaced by:
   answer kept; everything else is refused. The decision is a pure function;
 - downloads asked about one at a time and saved to the Downloads folder.
   While the question is up the file goes on arriving under a random name in
-  `downloads-waiting/` in Longboard's data folder; agreed to, it is moved to
+  `downloads-waiting/` in Crumpet Browser's data folder; agreed to, it is moved to
   the Downloads folder when whole, and refused, it is deleted;
 - `file:` and other local schemes blocked in the page view;
 - pop-ups open in the same view;
@@ -72,7 +72,7 @@ domains. Longboard loads anything, so the allowlist is replaced by:
   for one automatically (Dependabot leaves the engine out); it is looked for
   by hand. This is the main ongoing cost of being a browser.
 
-Longboard has no Safe Browsing service, and may not use Google's (its
+Crumpet Browser has no Safe Browsing service, and may not use Google's (its
 terms forbid a key in open-source code). In its place, from 0.3.29: three
 public lists of harmful sites are fetched whole from their publishers
 twice a day (`src/shared/harmful.ts` names them), read by the same engine
@@ -100,7 +100,7 @@ its table of contents. `core.ts` puts the interfaces together as one type.
 | `state.ts` | What is on screen and what is waiting for an answer |
 | `lock.ts` | The parental lock and its PIN |
 | `text-entry.ts` | Saved sign-ins, typing from a phone, speech |
-| `chrome-state.ts` | What Longboard's own screens are told to show |
+| `chrome-state.ts` | What Crumpet Browser's own screens are told to show |
 | `hand-back.ts` | The question on screen; handing an account back to another program |
 | `layout.ts` | Where the views sit, the loading cover, notices, zoom |
 | `going-places.ts` | Home, tabs, Back, and pages arriving, failing or trying to leave |
@@ -117,7 +117,7 @@ its table of contents. `core.ts` puts the interfaces together as one type.
 | `icons.ts` | Site icons for Home |
 | `apps.ts` | Sites added as apps |
 | `menu.ts` | What the menu's and Settings' entries do |
-| `chrome-messages.ts` | Messages from Longboard's own screens |
+| `chrome-messages.ts` | Messages from Crumpet Browser's own screens |
 
 Two things to know before changing a part:
 
@@ -188,10 +188,10 @@ keyboard as drawn).
 
 ## 4. Chrome views
 
-Home, the menu, Settings and the profile editor's panels are Longboard's
-own page (the on-screen keyboard is drawn by the layer, inside each page), served from an address of Longboard's own (`longboard://screens/`,
+Home, the menu, Settings and the profile editor's panels are Crumpet Browser's
+own page (the on-screen keyboard is drawn by the layer, inside each page), served from an address of Crumpet Browser's own (`longboard://screens/`,
 answered only in that view's session) in a separate view from the website.
-They use the same navigation engine, so Longboard's own interface is the first
+They use the same navigation engine, so Crumpet Browser's own interface is the first
 and best-tested user of it.
 
 The code is `src/chrome/`: `index.ts` listens to the shell and starts the
@@ -236,7 +236,7 @@ module that redirects, rewrites or injects.
   choice for the site if there is one, otherwise off for verified sites and
   on for the rest (DESIGN.md section 5). It is asked for every request.
 - **The verified sites** come from the catalogue index once it has been
-  fetched. Until then a copy that ships with Longboard
+  fetched. Until then a copy that ships with Crumpet Browser
   (`profiles/verified-sites.json`) is used, so a verified site never starts
   with blocking on.
 - **The lists** are fetched in the background from their publishers, whole,
@@ -258,7 +258,7 @@ it to those two. Nothing reads or changes a reply anywhere.
 
 Reader view: the page's layer reads the article's text (`src/layer/reader.ts`)
 and sends it to the shell, which checks it (`src/shared/reader.ts`) and has
-Longboard's own screen draw it. The page is only read.
+Crumpet Browser's own screen draw it. The page is only read.
 
 The parental lock: `lock.json` holds a salted hash of the PIN
 (`src/main/lock.ts`). The rules are pure (`src/shared/lock.ts`); "only the
@@ -295,7 +295,7 @@ Whether protected video actually plays on each is unverified.
 | `src/main/browser/` | The window and everything in it, in parts (section 2.1) |
 | `src/preload/` | Boots the layer in the isolated world |
 | `src/layer/` | Navigation engine, profile interpreter, generic mode, pointer, player, on-screen keyboard |
-| `src/chrome/` | Longboard's own screens: Home, menu, Settings, the profile editor's panels |
+| `src/chrome/` | Crumpet Browser's own screens: Home, menu, Settings, the profile editor's panels |
 | `src/phone/` | The page a phone opens for typing from a phone |
 | `src/voice/` | The page that hears speech, in a view of its own |
 | `src/extension/` | What extensions' own pages and workers are given |
@@ -333,7 +333,7 @@ front page from the main process with the page's session (nothing is put
 into the page), asks the person, and only on a yes fetches the one thing
 named and writes it to the file. The names are a list in that module; a
 program cannot name an address, a page or a cookie. Once the person has
-answered, Longboard gets out of the way so that the program that asked is in
+answered, Crumpet Browser gets out of the way so that the program that asked is in
 front again: one started only to ask closes, one that was already running is
 minimised (`afterAnswer`). A name on the list is of one of two kinds: a "list",
 read from the site, or a "signIn", the site's own one-time sign-in code taken

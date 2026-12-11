@@ -34,7 +34,7 @@ export type PermissionDecision = { kind: 'grant' } | { kind: 'deny' } | { kind: 
 /**
  * What the browser's name for a request comes to in the person's terms.
  * "media" is the camera, the microphone or both, by what was asked for.
- * Null for anything Longboard never gives.
+ * Null for anything Crumpet Browser never gives.
  */
 export function askablesFor(permission: string, mediaTypes: readonly string[] = []): Askable[] | null {
   switch (permission) {
@@ -72,7 +72,7 @@ export function askablesFor(permission: string, mediaTypes: readonly string[] = 
  *   both are, refused when either was refused, and otherwise asks about the
  *   ones not yet answered.
  * - Everything else is refused without asking: USB, serial and HID devices
- *   and screen capture (each needs a chooser Longboard does not have),
+ *   and screen capture (each needs a chooser Crumpet Browser does not have),
  *   opening other programs, and anything not known here.
  */
 export function permissionDecision(

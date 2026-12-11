@@ -1,4 +1,4 @@
-// What Longboard's own screens are built from: icons, rows, switches. The
+// What Crumpet Browser's own screens are built from: icons, rows, switches. The
 // icons are drawn here, as line drawings of this project's own making (Hard
 // rule 1): nothing is loaded and nothing is copied from an icon set.
 
@@ -69,7 +69,7 @@ export function icon(name: IconName): SVGSVGElement {
   return svg;
 }
 
-/** Longboard's own mark: a deck seen from above inside the highlight ring, as in assets/icon.svg. */
+/** Crumpet Browser's own mark: a deck seen from above inside the highlight ring, as in assets/icon.svg. */
 export function logo(): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('class', 'logo');

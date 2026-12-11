@@ -1,4 +1,4 @@
-// The engine Longboard is built on tells pages on Linux that it can play
+// The engine Crumpet Browser is built on tells pages on Linux that it can play
 // AC-3 and E-AC-3 sound (Dolby Digital and Digital Plus). It cannot: there
 // is no decoder for them there. A site that trusts the answer sends that
 // sound and its player fails. (Measured 2026-11-22 on a large streaming

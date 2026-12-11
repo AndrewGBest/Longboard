@@ -46,7 +46,7 @@ export interface GoingPlacesPart {
   tabPlaces: () => string[];
   /** A tab kept from the last run that has not been opened yet: what it will show. Undefined for any other tab. */
   keptTab: (place: string) => KeptTab | undefined;
-  /** Offers the tabs kept from the last run again, behind the tab Longboard starts in. Called once, at the start. */
+  /** Offers the tabs kept from the last run again, behind the tab Crumpet Browser starts in. Called once, at the start. */
   restoreTabs: () => void;
   /**
    * Opens an app that lives in the session everything shares: in the tab
@@ -74,7 +74,7 @@ export interface GoingPlacesPart {
   closeExtensionPanel: () => void;
   /**
    * Where Back leads in the view's history, or -1 when it leads Home.
-   * - Longboard's own notices are never gone back to.
+   * - Crumpet Browser's own notices are never gone back to.
    * - From a notice, the page it is about is passed over too: stepping onto
    *   it would only bring the notice back.
    * - Entries with the address being left are passed over. Some pages add a
@@ -279,7 +279,7 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
   core.eachPage((wc) =>
     // 'close' is what the engine says when the page asked to be closed; the view is gone a moment after.
     (wc as NodeJS.EventEmitter).once('close', () => {
-      // A view Longboard closes is taken off the list first, so one still on it closed itself.
+      // A view Crumpet Browser closes is taken off the list first, so one still on it closed itself.
       const place = [...core.views].find(([, view]) => view.webContents === wc)?.[0];
       if (place === undefined) return;
       const gone = core.views.get(place);
@@ -371,7 +371,7 @@ export function createGoingPlaces(core: Core): Omit<GoingPlacesPart, 'retryTimer
     const url = entryAt(asked) ?? asked;
     const reason = blockReason(url, core.navRules());
     if (reason === 'locked') {
-      // Asked for by the person: the PIN opens it, and every other site until Longboard is locked again.
+      // Asked for by the person: the PIN opens it, and every other site until Crumpet Browser is locked again.
       core.withPin(`${siteName(url)} is not on Home. Enter the PIN to unlock every site`, () => {
         core.unlocked = true;
         open(url, remember, inSession);

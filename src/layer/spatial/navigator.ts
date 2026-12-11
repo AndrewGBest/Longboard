@@ -1171,7 +1171,7 @@ export class SpatialNavigator {
       const reach = this.rapid ? 0 : view.innerHeight * READING_REACH;
       const far = dir === 'down' ? r.top > view.innerHeight + reach : r.bottom < -reach;
       // Whatever holds the target is what scrolls (the page, or a pane of a
-      // web app, or Longboard's own menu). If nothing can scroll that way the
+      // web app, or Crumpet Browser's own menu). If nothing can scroll that way the
       // target is jumped to after all: scrolling the window when it is a pane
       // that holds the target would leave a held key going nowhere.
       if (far && scrollBy(this.doc, target, dir, this.rapid) !== null) return true;

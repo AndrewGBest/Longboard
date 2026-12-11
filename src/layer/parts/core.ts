@@ -23,7 +23,7 @@ export interface LayerDeps {
   rules: SiteRules;
   /** Says something to the shell. */
   send: (msg: BridgeMessage) => void;
-  /** Longboard's own screens answer some keys themselves. */
+  /** Crumpet Browser's own screens answer some keys themselves. */
   hooks?: {
     /** Back, when nothing on the page claimed it. Return true when handled. */
     back?: () => boolean;
@@ -69,7 +69,7 @@ export function isTextEntry(el: Element | null): boolean {
   return (el as HTMLElement).isContentEditable === true;
 }
 
-/** What a running layer answers to: the preload and Longboard's own screens call these. */
+/** What a running layer answers to: the preload and Crumpet Browser's own screens call these. */
 export interface Layer {
   /** Carries out one action, as if its key had been pressed. */
   dispatch: (a: Action) => void;

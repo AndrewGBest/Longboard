@@ -116,7 +116,7 @@ interface RuleBook {
 }
 const NO_RULES = new RuleList([]);
 
-/** How long after the installed extensions are loaded Longboard still counts as starting. */
+/** How long after the installed extensions are loaded Crumpet Browser still counts as starting. */
 const STARTING_MS = 20_000;
 /** The most an extension may weigh as it comes from the store. */
 const MAX_EXTENSION_BYTES = 120_000_000;
@@ -148,7 +148,7 @@ export class Extensions {
   }
 
   /**
-   * Puts Longboard's own rules on the interfaces the library gives every
+   * Puts Crumpet Browser's own rules on the interfaces the library gives every
    * extension (shared/extensions.ts): cookies only for an extension that
    * asked for them; which pages are open only for one that asked to see
    * them; addresses only where the person could open them; and none of it
@@ -195,10 +195,10 @@ export class Extensions {
         if (needs && !mayUse(event.extension?.manifest, needs))
           throw new Error(`${name} needs the "${needs}" permission`);
         // An address an extension sends a tab to is checked as one the person typed would be.
-        // The engine tells every extension it has "just been installed" each time Longboard starts,
+        // The engine tells every extension it has "just been installed" each time Crumpet Browser starts,
         // and many answer by opening their welcome page: every start, in front of what the person
         // asked for (seen 2026-12-03 with three of twelve). A page an extension opens by itself
-        // while Longboard is starting is refused; one the person has just added may open its own.
+        // while Crumpet Browser is starting is refused; one the person has just added may open its own.
         if (
           (name === 'tabs.create' || name === 'windows.create') &&
           Date.now() < this.startingUntil &&
@@ -217,7 +217,7 @@ export class Extensions {
       };
     }
     // A notice an extension puts up. The library hands it to the desktop's notices, which a TV box
-    // mostly does not have; so its title and words are also said in Longboard's own notice.
+    // mostly does not have; so its title and words are also said in Crumpet Browser's own notice.
     const notices = (handlers as Map<string, Handler>).get('notifications.create');
     if (notices) {
       const original = notices.callback;
@@ -442,7 +442,7 @@ export class Extensions {
     return (this.books.get(id)?.inForce ?? []).reduce((n, l) => n + l.size, 0);
   }
 
-  /** Until when Longboard counts as starting, for the pages extensions open by themselves (guard). */
+  /** Until when Crumpet Browser counts as starting, for the pages extensions open by themselves (guard). */
   private startingUntil = 0;
   /** Extensions the person added in this run: these may open their welcome page. */
   private readonly justAdded = new Set<string>();
@@ -539,7 +539,7 @@ export class Extensions {
 
   /**
    * The toolbar buttons of the installed extensions, for the tab in front:
-   * what a desk browser shows beside its address bar. Longboard lists them
+   * what a desk browser shows beside its address bar. Crumpet Browser lists them
    * in its menu. `badge` is the few characters an extension puts on its
    * button (a count, "on").
    */
@@ -597,7 +597,7 @@ export class Extensions {
 
   /**
    * What extensions add to a page's right-click menu, for the page as a
-   * whole: Longboard has no such menu, so they are rows of its own menu's
+   * whole: Crumpet Browser has no such menu, so they are rows of its own menu's
    * page about the site. Entries for a link, a picture or chosen text are
    * left out: nothing here says which link or which words.
    */

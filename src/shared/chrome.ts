@@ -1,6 +1,6 @@
-// What passes between the shell and Longboard's own screens (Home, the menu
+// What passes between the shell and Crumpet Browser's own screens (Home, the menu
 // panel, prompts). Those screens are drawn by a preload in the isolated
-// world of a view that only ever loads Longboard's own file; no website can
+// world of a view that only ever loads Crumpet Browser's own file; no website can
 // send or receive any of this.
 import type { RecentSite } from './home';
 import type { BlockingMode, StartsOffEntry } from './adblock';
@@ -21,7 +21,7 @@ export type Panel =
   | 'pin'
   | 'phone';
 
-/** Everything Longboard's own screens are told to draw. The shell sends it whole after each change. */
+/** Everything Crumpet Browser's own screens are told to draw. The shell sends it whole after each change. */
 export interface ChromeState {
   /** What fills the window behind any panel. */
   surface: 'home' | 'page';
@@ -34,7 +34,7 @@ export interface ChromeState {
     apps: Array<{ id: string; name: string; site: string; icon: string | null; ownSession: boolean }>;
     /**
      * `icon` is the site's own icon, fetched from the site while it was open, as a data: address.
-     * `profile` says what Longboard has for the site: a reviewed profile, the person's own, or nothing.
+     * `profile` says what Crumpet Browser has for the site: a reviewed profile, the person's own, or nothing.
      */
     recents: Array<RecentSite & { profile: 'reviewed' | 'own' | null; icon: string | null }>;
     /** Pages the person asked to keep on Home. */
@@ -50,7 +50,7 @@ export interface ChromeState {
     canGoForward: boolean;
     /** True while the page is still arriving: the menu offers Stop in place of Reload. */
     loading: boolean;
-    /** The site's own icon when Longboard has it (the site is on Home), as a data: address. */
+    /** The site's own icon when Crumpet Browser has it (the site is on Home), as a data: address. */
     icon: string | null;
     /** Zoom relative to the automatic TV scale, in percent. */
     zoomPercent: number;
@@ -155,7 +155,7 @@ export interface ChromeState {
     };
     /**
      * The desktop's keyring (shared/keyring.ts): whether it is used from the
-     * next start (`on`) and in this one (`now`). Null where Longboard cannot choose.
+     * next start (`on`) and in this one (`now`). Null where Crumpet Browser cannot choose.
      */
     keyring: { on: boolean; now: boolean } | null;
     /** New versions: where things stand, the setting, and whether this copy can replace itself. */
@@ -319,7 +319,7 @@ export const MENU_ACTIONS: readonly MenuAction[] = [
   'close',
 ];
 
-/** What Longboard's own screens may send the shell. */
+/** What Crumpet Browser's own screens may send the shell. */
 export type ChromeMessage =
   /** Open what was typed: an address, or words to search for. */
   | { kind: 'open'; input: string }

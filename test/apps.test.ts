@@ -94,33 +94,33 @@ describe('what the window is called', () => {
   it("is the app's name, with its id for the icon, while one of its pages is in front", () => {
     expect(windowIdentity(apps, 'https://tvone.example/watch/5')).toEqual({ title: 'TV One', appId: 'tv-one' });
   });
-  it("is Longboard's on any other site, on Home and on its own screens", () => {
-    expect(windowIdentity(apps, 'https://elsewhere.example/')).toEqual({ title: 'Longboard', appId: null });
-    expect(windowIdentity(apps, null)).toEqual({ title: 'Longboard', appId: null });
-    expect(windowIdentity([], 'https://tvone.example/')).toEqual({ title: 'Longboard', appId: null });
+  it("is Crumpet Browser's on any other site, on Home and on its own screens", () => {
+    expect(windowIdentity(apps, 'https://elsewhere.example/')).toEqual({ title: 'Crumpet Browser', appId: null });
+    expect(windowIdentity(apps, null)).toEqual({ title: 'Crumpet Browser', appId: null });
+    expect(windowIdentity([], 'https://tvone.example/')).toEqual({ title: 'Crumpet Browser', appId: null });
   });
 });
 
 describe('the entry in the app list', () => {
-  it('is a desktop entry that starts this copy of Longboard with the app', () => {
+  it('is a desktop entry that starts this copy of Crumpet Browser with the app', () => {
     const text = launcherEntry(
       app({ name: 'Example TV' }),
-      ['/opt/Longboard/longboard'],
-      '/home/me/.config/Longboard/icons/example-com.png',
+      ['/opt/crumpet-browser/crumpet-browser'],
+      '/home/me/.config/crumpet-browser/icons/example-com.png',
     );
     expect(text.split('\n')).toEqual([
       '[Desktop Entry]',
       'Type=Application',
       'Version=1.0',
       'Name=Example TV',
-      'Comment=Opens example.com in Longboard',
-      'Exec=/opt/Longboard/longboard --app=example-com',
-      'Icon=/home/me/.config/Longboard/icons/example-com.png',
+      'Comment=Opens example.com in Crumpet Browser',
+      'Exec=/opt/crumpet-browser/crumpet-browser --app=example-com',
+      'Icon=/home/me/.config/crumpet-browser/icons/example-com.png',
       'Categories=Network;',
       'Terminal=false',
       '',
     ]);
-    expect(launcherFileName('example-com')).toBe('io.github.andrewgbest.Longboard.app-example-com.desktop');
+    expect(launcherFileName('example-com')).toBe('io.github.oncrumpet.browser.app-example-com.desktop');
   });
 
   it('quotes the command so that nothing in a path or a name can become a second command', () => {
@@ -137,7 +137,7 @@ describe('the entry in the app list', () => {
   });
 });
 
-describe("where an app's entry goes, and how it starts Longboard", () => {
+describe("where an app's entry goes, and how it starts Crumpet Browser", () => {
   it("is the desktop's own folder", () => {
     expect(launcherFolder({ HOME: '/home/me' }, 'linux')).toBe('/home/me/.local/share/applications');
     expect(launcherFolder({ HOME: '/home/me', XDG_DATA_HOME: '/data' }, 'linux')).toBe('/data/applications');
@@ -166,9 +166,9 @@ describe("where an app's entry goes, and how it starts Longboard", () => {
     ]);
     expect(
       launchCommand('/tmp/.mount_abc/longboard', '/tmp/.mount_abc/resources/app.asar', true, {
-        APPIMAGE: '/home/me/Apps/Longboard.AppImage',
+        APPIMAGE: '/home/me/Apps/Crumpet-Browser.AppImage',
       }),
-    ).toEqual(['/home/me/Apps/Longboard.AppImage']);
+    ).toEqual(['/home/me/Apps/Crumpet-Browser.AppImage']);
     expect(
       launchCommand('/app/lib/longboard/longboard', '/app/lib/longboard/resources/app.asar', true, {
         FLATPAK_ID: 'io.example.Browser',

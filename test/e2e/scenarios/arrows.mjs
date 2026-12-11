@@ -49,9 +49,9 @@ export default async function run() {
 
     const ua = await evaluate('navigator.userAgent');
     check(
-      'the user agent names the real engine and system, and Longboard once, by its own name',
+      'the user agent names the real engine and system, and Crumpet Browser once, by its own name',
       [/Electron/i.test(ua), /Linux/.test(ua) && /Chrome\//.test(ua), ua.match(/longboard\/[\d.]+/gi)],
-      [false, true, [`Longboard/${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`]],
+      [false, true, [`CrumpetBrowser/${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`]],
     );
 
     // On-screen keyboard: the search key focuses the field and a remote can type into it.
@@ -178,7 +178,7 @@ export default async function run() {
       picture,
       [true, false, true, false, true],
     );
-    // The engine's own answer, asked where Longboard's correction does not reach (a worker): when this
+    // The engine's own answer, asked where Crumpet Browser's correction does not reach (a worker): when this
     // turns false the engine has been put right and shared/audio-truth.ts can go (castLabs issue 221).
     const engine = await evaluate(
       `new Promise((done) => { const w = new Worker(URL.createObjectURL(new Blob(['postMessage(typeof MediaSource === "undefined" ? null : MediaSource.isTypeSupported(\\'audio/mp4; codecs="ec-3"\\'))'], { type: 'text/javascript' }))); w.onmessage = (e) => done(e.data); w.onerror = () => done('error'); })`,
@@ -222,7 +222,7 @@ export default async function run() {
       [`${site.origin}/home.html`, null],
     );
     check(
-      'a kind of access Longboard never gives is refused without a question',
+      'a kind of access Crumpet Browser never gives is refused without a question',
       await evaluate(
         'navigator.permissions.query({ name: "idle-detection" }).then((p) => p.state, () => "refused")',
       ).then((v) => v !== 'granted'),

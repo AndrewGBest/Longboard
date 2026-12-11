@@ -53,7 +53,7 @@ export default async function run() {
     check('the menu has Tabs, which starts with the one page that is open', await names(), [
       'tab-new=New tab',
       'tab-private=New private tab',
-      'tab-0=Longboard fixture: generic streaming home (127.0.0.1): in front now',
+      'tab-0=Crumpet Browser fixture: generic streaming home (127.0.0.1): in front now',
     ]);
     for (let i = 0; i < 4 && (await chrome.focused()) !== 'tab-new'; i++) await chrome.press('ArrowUp');
     await chrome.press('Enter', 600);
@@ -118,7 +118,7 @@ export default async function run() {
         [
           'tab-new=New tab',
           'tab-private=New private tab',
-          'tab-0=Longboard fixture: generic streaming home (127.0.0.1): in front now',
+          'tab-0=Crumpet Browser fixture: generic streaming home (127.0.0.1): in front now',
           'tab-reopen=Open the tab closed last',
         ],
         '/home.html',
@@ -159,11 +159,11 @@ export default async function run() {
     await first.press('ContextMenu', 500);
     for (let i = 0; i < 24 && (await chrome.focused()) !== 'menu-tabs'; i++) await chrome.press('ArrowDown');
     await chrome.press('Enter', 500);
-    check('the tabs open last time are offered again, behind the page Longboard started with', await names(), [
+    check('the tabs open last time are offered again, behind the page Crumpet Browser started with', await names(), [
       'tab-new=New tab',
       'tab-private=New private tab',
-      'tab-0=Longboard fixture: generic streaming home (127.0.0.1): in front now',
-      'tab-close-0=Close: Longboard fixture: generic streaming home (127.0.0.1)',
+      'tab-0=Crumpet Browser fixture: generic streaming home (127.0.0.1): in front now',
+      'tab-close-0=Close: Crumpet Browser fixture: generic streaming home (127.0.0.1)',
       'tab-1=Kept one (127.0.0.1)',
       'tab-close-1=Close: Kept one (127.0.0.1)',
       'tab-2=Kept two (127.0.0.1)',
@@ -209,7 +209,7 @@ export default async function run() {
       for (let i = 0; i < 24 && (await chrome.focused()) !== 'menu-tabs'; i++) await chrome.press('ArrowDown');
       await chrome.press('Enter', 500);
       check(
-        'only the page Longboard started with is there, and the file from last time is gone',
+        'only the page Crumpet Browser started with is there, and the file from last time is gone',
         [
           await chrome.evaluate('document.querySelectorAll("#panel button[id^=tab-]").length'),
           existsSync(join(app.userData, 'tabs.json')),
@@ -257,7 +257,7 @@ export default async function run() {
     check(
       'the menu has History, which lists them with their titles and when',
       [lines.length, /\(127\.0\.0\.1\), today$/.test(lines[0] ?? ''), lines[1]],
-      [2, true, 'Longboard fixture: generic streaming home (127.0.0.1), today'],
+      [2, true, 'Crumpet Browser fixture: generic streaming home (127.0.0.1), today'],
     );
     await chrome.press('ArrowDown');
     await chrome.press('Enter', 600);
@@ -513,7 +513,7 @@ export default async function run() {
       check(
         'the keyring can be turned on from there, for the next start',
         [file().keyring, await chrome.evaluate('document.querySelector("#panel p.where")?.textContent ?? null')],
-        [true, 'It is turned on, and is used from the next time Longboard starts.'],
+        [true, 'It is turned on, and is used from the next time Crumpet Browser starts.'],
       );
       await chrome.press('Escape', 400);
 
@@ -528,7 +528,7 @@ export default async function run() {
 
       await open('settings-privacy');
       check(
-        'Settings says what Longboard downloads by itself',
+        'Settings says what Crumpet Browser downloads by itself',
         ((t) => ['no usage data', 'Crumpet-Browser-Profiles repository', 'easylist.to'].map((w) => t.includes(w)))(
           await chrome.evaluate(
             '(document.getElementById("panel")?.ariaLabel ?? document.getElementById("panel")?.textContent)',

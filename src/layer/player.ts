@@ -18,7 +18,7 @@ function shownArea(el: Element): number {
  * of its own. Half, from a sports service's page (2026-12-02), was too much
  * for a streaming site's channel page: its player is beside the chat, and
  * covered 35% of the window in one run and 27% in another a few minutes
- * later (measured 2026-12-10, at the size Longboard draws every page on a
+ * later (measured 2026-12-10, at the size Crumpet Browser draws every page on a
  * TV). A muted video never counts. **The agent's choice (assumption).**
  */
 export const PAGE_PLAYER_SHARE = 0.2;

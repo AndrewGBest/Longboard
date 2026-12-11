@@ -2,7 +2,7 @@
 
 <img src="assets/icon.png" width="96" height="96" alt="">
 
-# Longboard
+# Crumpet Browser
 
 **A web browser for the TV.** Drive any website from the couch with a remote,
 a game controller or a keyboard.
@@ -14,15 +14,15 @@ a game controller or a keyboard.
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/OnCrumpet/Crumpet-Browser/badge)](https://scorecard.dev/viewer/?uri=github.com/OnCrumpet/Crumpet-Browser)
 
-<img src="site/images/social.png" width="820" alt="Longboard, a web browser for the TV: a made-up streaming page on a television, with a white highlight around one of a row of cards">
+<img src="site/images/social.png" width="820" alt="Crumpet Browser, a web browser for the TV: a made-up streaming page on a television, with a white highlight around one of a row of cards">
 
-<sub>The page in the pictures is invented for this project. Longboard shows real websites; their pictures are not ours to print.</sub>
+<sub>The page in the pictures is invented for this project. Crumpet Browser shows real websites; their pictures are not ours to print.</sub>
 
 </div>
 
 ## What it is
 
-Websites are built for a mouse or a finger. Longboard makes them work with
+Websites are built for a mouse or a finger. Crumpet Browser makes them work with
 six buttons: up, down, left, right, OK and Back. It finds the things you can
 press on a page and moves a highlight between them. There is nothing to set
 up per site.
@@ -39,7 +39,7 @@ up per site.
   for the rare page the highlight cannot handle.
 - **Profiles for the finishing touches.** A profile is a small settings
   file for one website: where the highlight starts, or that the site has an
-  interface or a layout made for TVs, which Longboard then asks for. Profiles are
+  interface or a layout made for TVs, which Crumpet Browser then asks for. Profiles are
   data, not programs; anyone can
   [write one](https://github.com/OnCrumpet/Crumpet-Browser-Profiles).
 - **Ad blocking you control**, per site, and **no telemetry** at all.
@@ -73,18 +73,18 @@ links always point at the newest release.
 
 | | Intel / AMD | ARM |
 |---|---|---|
-| **AppImage** (updates itself) | [Longboard-x86_64.AppImage](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x86_64.AppImage) | [Longboard-arm64.AppImage](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-arm64.AppImage) |
-| **Flatpak** file | [Longboard-x86_64.flatpak](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x86_64.flatpak) | [Longboard-aarch64.flatpak](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-aarch64.flatpak) |
-| **tar.gz** | [Longboard-x64.tar.gz](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-x64.tar.gz) | [Longboard-arm64.tar.gz](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Longboard-arm64.tar.gz) |
+| **AppImage** (updates itself) | [Crumpet-Browser-x86_64.AppImage](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Crumpet-Browser-x86_64.AppImage) | [Crumpet-Browser-arm64.AppImage](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Crumpet-Browser-arm64.AppImage) |
+| **Flatpak** file | [Crumpet-Browser-x86_64.flatpak](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Crumpet-Browser-x86_64.flatpak) | [Crumpet-Browser-aarch64.flatpak](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Crumpet-Browser-aarch64.flatpak) |
+| **tar.gz** | [Crumpet-Browser-x64.tar.gz](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Crumpet-Browser-x64.tar.gz) | [Crumpet-Browser-arm64.tar.gz](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest/download/Crumpet-Browser-arm64.tar.gz) |
 
 **AppImage:** download it, make it runnable, run it.
 
 ```
-chmod +x Longboard-x86_64.AppImage
-./Longboard-x86_64.AppImage
+chmod +x Crumpet-Browser-x86_64.AppImage
+./Crumpet-Browser-x86_64.AppImage
 ```
 
-**Flatpak:** `flatpak install --user ./Longboard-x86_64.flatpak`, then
+**Flatpak:** `flatpak install --user ./Crumpet-Browser-x86_64.flatpak`, then
 `flatpak run` it or pick it from your app list. It is a file, not on Flathub,
 so it does not update itself.
 
@@ -122,7 +122,7 @@ Names are used only to say what was tested; see the notice at the foot.
 
 | Site | State | Notes |
 |---|---|---|
-| YouTube | Works, in its TV interface | Longboard opens the interface the site makes for TVs, with previews |
+| YouTube | Works, in its TV interface | Crumpet Browser opens the interface the site makes for TVs, with previews |
 | Netflix | Works | Browsing, search, playback and the progress bar |
 | Prime Video | Works | With a reviewed profile |
 | Disney+ | Works | |
@@ -138,14 +138,14 @@ Names are used only to say what was tested; see the notice at the foot.
 > on Linux a smaller picture than they send a TV app, because of how
 > protected playback works there (Netflix, for one, lists browsers on Linux
 > as "up to HD (720p)":
-> [its help page](https://help.netflix.com/en/node/23742)). Longboard does not, and will not, work
+> [its help page](https://help.netflix.com/en/node/23742)). Crumpet Browser does not, and will not, work
 > around that.
 
 ## What is missing
 
 Compared with a mainstream browser, today:
 
-- **No Safe Browsing as the big browsers have it.** From 0.3.29 Longboard
+- **No Safe Browsing as the big browsers have it.** From 0.3.29 Crumpet Browser
   asks before opening a site that is on one of three public lists of
   harmful sites. That catches what the lists know about; a service that
   is asked about every address, as Google's is, catches more and sooner.
@@ -168,12 +168,12 @@ Compared with a mainstream browser, today:
 - **Send telemetry.** No analytics, no crash upload. What it fetches by
   itself in the background is listed in Settings and can be turned off.
 - **Pretend to be something it is not, except where that is measured to
-  help.** Longboard tells sites what it is: the engine it is built on, and
+  help.** Crumpet Browser tells sites what it is: the engine it is built on, and
   its own name. The two exceptions today: a site with an interface made
-  for TVs is told the engine TV apps run on, with Longboard as the device,
+  for TVs is told the engine TV apps run on, with Crumpet Browser as the device,
   because that is what makes the site serve its TV interface; and a site
   with a larger layout for browsers on TVs is told, after everything
-  Longboard always says, that it is on one. It never
+  Crumpet Browser always says, that it is on one. It never
   claims to be another maker's device, and never does this to get past DRM,
   a paywall or a region limit.
 
@@ -185,7 +185,7 @@ Node 22 or newer, on Linux:
 
 ```
 git clone https://github.com/OnCrumpet/Crumpet-Browser
-cd Longboard
+cd Crumpet Browser
 npm install
 npm start          # in a window; add an address to open it
 npm run tv         # full screen, as on a TV
@@ -200,7 +200,7 @@ profile (no programming needed), or change the code. Questions go to
 
 | Document | What it covers |
 |---|---|
-| [docs/DESIGN.md](docs/DESIGN.md) | What Longboard is, who it is for, how it behaves |
+| [docs/DESIGN.md](docs/DESIGN.md) | What Crumpet Browser is, who it is for, how it behaves |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built |
 | [docs/PROFILES.md](docs/PROFILES.md) | The profile format, the catalogue, import and export |
 | [docs/LEGAL-GUARDRAILS.md](docs/LEGAL-GUARDRAILS.md) | The rules and why they exist |
@@ -229,20 +229,20 @@ CC0-1.0, free for anyone to reuse.
 Ad blocking uses the request matcher from Ghostery's adblocker library
 (MPL-2.0, https://github.com/ghostery/adblocker), which is built into the
 program, and the EasyList filter list (https://easylist.to, by the EasyList
-authors, GPL-3.0 or CC BY-SA 3.0), which is not part of Longboard: each
-copy of Longboard downloads it from its authors.
+authors, GPL-3.0 or CC BY-SA 3.0), which is not part of Crumpet Browser: each
+copy of Crumpet Browser downloads it from its authors.
 
 The warning before sites that may be harmful goes by three lists, none of
-them part of Longboard, each downloaded by each copy from its publisher:
+them part of Crumpet Browser, each downloaded by each copy from its publisher:
 the Online Malicious URL Blocklist (malware-filter, from abuse.ch URLhaus;
 CC0, https://gitlab.com/malware-filter/urlhaus-filter), Badware risks
 (uBlock Origin; GPL-3.0, https://github.com/uBlockOrigin/uAssets) and the
 Phishing Army blocklist (Andrea Draghetti, https://phishing.army). None of
-their makers has endorsed Longboard.
+their makers has endorsed Crumpet Browser.
 
-Longboard is an independent project. It is not affiliated with any website or
+Crumpet Browser is an independent project. It is not affiliated with any website or
 streaming service it can display. It does not provide, unlock or bypass access
 to any content and does not remove or work around DRM.
 
 The names of websites and services above are used only to say what was
-tested. They belong to their owners, who have not endorsed Longboard.
+tested. They belong to their owners, who have not endorsed Crumpet Browser.

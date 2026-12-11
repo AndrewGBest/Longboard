@@ -23,7 +23,7 @@ describe('keyboard shortcuts', () => {
     expect(shortcutFor({ key: '-', control: true })).toBe('zoomOut');
     expect(shortcutFor({ key: '0', control: true })).toBe('zoomReset');
   });
-  it('leaves plain keys, the arrows and what Longboard already uses alone', () => {
+  it('leaves plain keys, the arrows and what Crumpet Browser already uses alone', () => {
     for (const key of ['l', 't', 'ArrowLeft', 'Enter', 'Tab', 'Backspace', ' '])
       expect(shortcutFor({ key })).toBeNull();
     // Ctrl+O is the menu, Ctrl+Q quits, Ctrl+Shift+D saves an outline: none is a shortcut here.

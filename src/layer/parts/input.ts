@@ -1,5 +1,5 @@
 // Listening to the page: keys, focus and the mouse. Every key pressed comes
-// to onKey first, which decides whether it is Longboard's or the site's.
+// to onKey first, which decides whether it is Crumpet Browser's or the site's.
 import { isNativePlayerKey } from '../../shared/player-keys';
 import { keyToAction, ownRemoteKey } from '../input/keys';
 import { deepActiveElement } from '../spatial/deep';
@@ -76,7 +76,7 @@ export function createInput(core: LayerCore): InputPart {
     // In the player, a key that is already the site's own key for the action
     // goes straight to the site, untouched.
     if (isNativePlayerKey(e.key, action, core.rules.playerKeys) && core.inPlayer()) return;
-    // An app made for TVs answers the remote itself. With Longboard's own
+    // An app made for TVs answers the remote itself. With Crumpet Browser's own
     // things out of the way (keyboard, menu, pointer), the arrows and OK are
     // the site's, and so is Back when it is a key such an app knows as Back.
     if (core.rules.ownRemote && !core.oskOpen && !core.pointerOn && ownRemoteKey(action.type, e.key)) {

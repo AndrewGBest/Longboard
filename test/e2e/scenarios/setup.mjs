@@ -55,7 +55,7 @@ function pngSquare(size, [r, g, b]) {
 const siteIcon = pngSquare(32, [40, 120, 200]);
 
 /** The package a release has for this machine's kind of processor. */
-const packageName = `Longboard-${process.arch === 'arm64' ? 'arm64' : 'x86_64'}.AppImage`;
+const packageName = `Crumpet-Browser-${process.arch === 'arm64' ? 'arm64' : 'x86_64'}.AppImage`;
 /** What stands for a newer package in the update checks. */
 export const newPackage = Buffer.from('#!/bin/sh\n# a made-up newer package\n'.repeat(200));
 /** What the made-up site was asked for, for the download checks. */

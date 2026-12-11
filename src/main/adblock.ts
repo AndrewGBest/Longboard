@@ -6,7 +6,7 @@
 //
 // The filter lists are public ones, fetched at run time and never part of
 // the repository or a package (Hard rule 1). Fetching them is the second of
-// Longboard's two background requests (Hard rule 12): the whole list, from
+// Crumpet Browser's two background requests (Hard rule 12): the whole list, from
 // its publisher, with no cookies and nothing about the sites visited.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -183,7 +183,7 @@ export class FilterStore {
 /**
  * Puts the filter on a session. `refuse` is asked about every web request
  * and answers true to refuse it. This is the one place a request handler is
- * installed. For Longboard's own blocking "refuse" is the only thing it can
+ * installed. For Crumpet Browser's own blocking "refuse" is the only thing it can
  * say. An extension the person added may also have a request sent to
  * another address by its own rules (Andrew, 2026-12-03; shared/dnr.ts):
  * then `refuse` answers with that address.

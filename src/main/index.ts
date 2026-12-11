@@ -3,14 +3,13 @@
 // `createBrowser` (browser.ts), which builds the window from the parts in
 // browser/ (ARCHITECTURE.md section 2.1).
 import { createHash } from 'node:crypto';
-import { createWriteStream, existsSync, rmSync } from 'node:fs';
+import { createWriteStream, existsSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import * as electron from 'electron';
 import { app, nativeTheme, protocol, safeStorage, session } from 'electron';
 import { blockingMode, DEFAULT_FILTER_LISTS, effectiveVerified, parseVerified } from '../shared/adblock';
 import { resolveAddress } from '../shared/address';
 import { DEFAULT_INDEX_URL } from '../shared/catalogue';
-import { fetchMoved } from '../shared/moved';
 import { parseConfig, type UserConfig } from '../shared/config';
 import { askForKeyring } from './keyring-ask';
 import { desktopKeyring } from './keyring-unlock';
@@ -40,7 +39,7 @@ import { readJson, writeJson } from './store';
 import { Updater } from './update';
 import { browserUserAgent } from './useragent';
 
-// Addresses of Longboard's own: the listening page (main/voice.ts) and its
+// Addresses of Crumpet Browser's own: the listening page (main/voice.ts) and its
 // own screens (main/browser/shell.ts). They have to be declared before the
 // app is ready. Each is answered in one session only, never in a website's.
 protocol.registerSchemesAsPrivileged([
@@ -50,6 +49,25 @@ protocol.registerSchemesAsPrivileged([
 
 // The command line: `--name` is a switch, `--name=value` carries a value.
 const argv = process.argv.slice(1);
+
+// Where everything is kept: a folder of the program's own name in the person's
+// settings folder. It was "Longboard" there before the browser took Crumpet's
+// name; that folder is taken over, once. (A run told where to keep its data, as
+// the tests are, is left to it; a Flatpak has a settings folder to itself.)
+if (!argv.some((a) => a.startsWith('--user-data-dir'))) {
+  const kept = join(app.getPath('appData'), PRODUCT.packageName);
+  if (!existsSync(kept)) {
+    const before = ['Longboard', 'longboard']
+      .map((name) => join(app.getPath('appData'), name))
+      .find((p) => existsSync(p));
+    try {
+      if (before) renameSync(before, kept);
+    } catch {
+      // Left where it is: a fresh start is better than none.
+    }
+  }
+  app.setPath('userData', kept);
+}
 const flag = (name: string): boolean => argv.includes(`--${name}`);
 const options = {
   dev: flag('dev'),
@@ -57,7 +75,7 @@ const options = {
 };
 
 /**
- * Switches that point Longboard at a made-up feed or list, for tests. They
+ * Switches that point Crumpet Browser at a made-up feed or list, for tests. They
  * work only in a scripted run: in a person's copy, an edited launcher entry
  * must not be able to point the updater, the profile catalogue or the
  * block lists elsewhere.
@@ -149,17 +167,17 @@ async function main(): Promise<void> {
 
   // No spell-checking: on Linux the engine would download dictionaries from
   // Google by itself (Electron's documentation, spellchecker), a background
-  // request Longboard does not disclose. Typing on a TV is short: an address,
+  // request Crumpet Browser does not disclose. Typing on a TV is short: an address,
   // a search, a sign-in.
   app.on('session-created', (s) => s.setSpellCheckerEnabled(false));
   await app.whenReady();
   session.defaultSession.setSpellCheckerEnabled(false);
   // With the desktop's keyring in use, it is opened before there is a browser.
   // A locked keyring answers the engine with a window of its own, which a
-  // remote cannot type into; so when it is one Longboard can open itself,
-  // the password is asked for on a screen of Longboard's own first
+  // remote cannot type into; so when it is one Crumpet Browser can open itself,
+  // the password is asked for on a screen of Crumpet Browser's own first
   // (main/keyring-ask.ts). Then the engine's key is waited for, so that a
-  // keyring Longboard could not open has the screen and the keys to itself
+  // keyring Crumpet Browser could not open has the screen and the keys to itself
   // (shared/keyring.ts).
   if (process.platform === 'linux' && app.commandLine.getSwitchValue('password-store') === 'basic')
     console.log('[longboard] keyring: not in use (Settings, Privacy: off, and no passwords kept)');
@@ -172,7 +190,7 @@ async function main(): Promise<void> {
     const kind = keyring?.status.kind ?? null;
     // One line at every start saying what was found, so a start that asks nothing can be told from one that could not ask.
     console.log(
-      `[longboard] keyring: ${keyring ? `${keyring.status.kind}, ${keyring.status.state}` : 'none Longboard can open'}`,
+      `[longboard] keyring: ${keyring ? `${keyring.status.kind}, ${keyring.status.state}` : 'none Crumpet Browser can open'}`,
     );
     if (keyring) {
       let { state } = keyring.status;
@@ -185,9 +203,9 @@ async function main(): Promise<void> {
       }
       keyring.close();
     }
-    // A keyring Longboard could not open asks in a window of its own: it has
+    // A keyring Crumpet Browser could not open asks in a window of its own: it has
     // the screen and the keys to itself for a while. Still unanswered, no
-    // website could load (each waits for the key), so Longboard says so on
+    // website could load (each waits for the key), so Crumpet Browser says so on
     // its own screen and offers the ways on, until the key comes.
     const key = safeStorage.isAsyncEncryptionAvailable();
     if (!(await answeredWithin(key, KEYRING_WAIT_MS))) {
@@ -206,7 +224,7 @@ async function main(): Promise<void> {
       );
     })
     .catch(() => undefined);
-  app.userAgentFallback = browserUserAgent(app.userAgentFallback, PRODUCT.name, app.getVersion());
+  app.userAgentFallback = browserUserAgent(app.userAgentFallback, PRODUCT.agent, app.getVersion());
 
   // Only the shell makes views: a page cannot embed another browser inside itself.
   app.on('web-contents-created', (_e, contents) => {
@@ -249,7 +267,7 @@ async function main(): Promise<void> {
 
   // Ad blocking (DESIGN.md section 5). The reviewed list of sites where it
   // starts off comes from the catalogue once that has been fetched, and until
-  // then from the copy that ships with Longboard, so such a site never starts
+  // then from the copy that ships with Crumpet Browser, so such a site never starts
   // with blocking on. The person's own changes to the list are in config.json.
   const readReviewed = (): string[] => {
     const fetched = readJson(join(data, 'catalogue', 'verified-sites.json'));
@@ -259,16 +277,13 @@ async function main(): Promise<void> {
   let startsOff = effectiveVerified(reviewed, config.adBlockingStartsOff, config.adBlockingStartsOn);
   // Its own session, kept in memory: no cookies go out and none are kept.
   const fetcher = session.fromPartition('longboard-catalogue');
-  const fetchOnce = async (url: string, maxBytes: number): Promise<Buffer> => {
+  const fetchBytes = async (url: string, maxBytes: number): Promise<Buffer> => {
     const response = await fetcher.fetch(url, { credentials: 'omit', cache: 'no-store', redirect: 'error' });
     if (!response.ok) throw new Error(`${response.status} for ${new URL(url).pathname}`);
     const bytes = Buffer.from(await response.arrayBuffer());
     if (bytes.length > maxBytes) throw new Error(`${new URL(url).pathname} is larger than expected`);
     return bytes;
   };
-  // Longboard's own addresses are asked at their new home first (shared/moved.ts).
-  const fetchBytes = (url: string, maxBytes: number): Promise<Buffer> =>
-    fetchMoved(url, (at) => fetchOnce(at, maxBytes));
   const note = (line: string): void => console.log(`[longboard] ${line}`);
   // A scripted run uses the lists it is pointed at with --filters=, and fetches none otherwise.
   const filterStore = new FilterStore({
@@ -472,8 +487,8 @@ async function main(): Promise<void> {
   if (startAsk) void componentsReady.then(() => browser.handBack({ ...startAsk, alone: true }));
   // Started again while already running (an entry in the TV's app list was
   // chosen): the window comes forward and opens what was asked for. Asked
-  // for nothing, it shows Home, as a fresh start does: Longboard's own entry
-  // means Longboard, and the site left open is one press away on Home.
+  // for nothing, it shows Home, as a fresh start does: Crumpet Browser's own entry
+  // means Crumpet Browser, and the site left open is one press away on Home.
   app.on('second-instance', (_event, args) => {
     if (win.isMinimized()) win.restore();
     win.focus();
@@ -499,7 +514,7 @@ async function main(): Promise<void> {
   void lookForUpdate(value('updates') !== undefined);
   setInterval(() => void lookForUpdate(), 60 * 60 * 1000).unref();
 
-  // "Clear what sites stored when Longboard closes": done before the program goes, once.
+  // "Clear what sites stored when Crumpet Browser closes": done before the program goes, once.
   let cleared = false;
   app.on('before-quit', (event) => {
     if (cleared || config.clearOnExit !== true) return;

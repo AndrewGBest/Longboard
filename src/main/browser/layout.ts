@@ -15,7 +15,7 @@ export interface LayoutPart {
   covering: string | null;
   /** Takes the cover down if nothing else has by then. */
   coverTimer: NodeJS.Timeout | undefined;
-  /** Covers the window with Longboard's own screen, naming the site at this address, until its first page is there. */
+  /** Covers the window with Crumpet Browser's own screen, naming the site at this address, until its first page is there. */
   coverFor: (url: string) => void;
   /** Takes the cover down now, if it is up. */
   uncover: () => void;
@@ -43,7 +43,7 @@ export function createLayout(core: Core): Omit<LayoutPart, 'covering' | 'coverTi
   // While one site is opened in place of another (an app started, a tile
   // chosen on Home, an address typed), the site being left would stay on
   // screen until the new one's first page came. The whole window is covered
-  // by Longboard's own screen meanwhile, saying which site is coming (see
+  // by Crumpet Browser's own screen meanwhile, saying which site is coming (see
   // DECISIONS.md, 2026-11-23). The keys stay with the page: Back still works.
   core.covering = null;
   core.coverTimer = undefined;

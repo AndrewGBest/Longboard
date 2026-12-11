@@ -1,4 +1,4 @@
-// Asking for the desktop keyring's password on a screen of Longboard's own,
+// Asking for the desktop keyring's password on a screen of Crumpet Browser's own,
 // before the main window exists and before the engine has asked the keyring
 // for anything. A locked keyring otherwise answers with a window of the
 // desktop's, which a remote cannot type into (docs/DECISIONS.md, 2026-12-04).
@@ -35,10 +35,10 @@ export interface AskDeps {
 /**
  * Shows the screen until the keyring is open. Resolves true when it is,
  * false when the screen could not do its work and the keyring is left to ask
- * for itself. "Close Longboard" on the screen quits and never resolves.
+ * for itself. "Close Crumpet Browser" on the screen quits and never resolves.
  *
  * With no keyring to open (`keyring: null`) it is the waiting screen: a
- * keyring Longboard cannot open has not answered the engine, and no website
+ * keyring Crumpet Browser cannot open has not answered the engine, and no website
  * can load until it does. It says so, goes when `until` settles, and offers
  * to close and have the next start go without the keyring, which also never resolves.
  */

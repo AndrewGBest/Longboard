@@ -1,4 +1,4 @@
-// Speaking to Longboard: the rules that need no microphone. Pure, so they
+// Speaking to Crumpet Browser: the rules that need no microphone. Pure, so they
 // are unit-tested. The recognising is done on this machine by the Moonshine
 // engine (a dependency) with a model fetched once from its makers; nothing
 // said is sent anywhere. main/voice.ts fetches the model and runs the

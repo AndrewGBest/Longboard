@@ -1,4 +1,4 @@
-// The pages of Settings about what is added to Longboard and how it is kept
+// The pages of Settings about what is added to Crumpet Browser and how it is kept
 // current: profiles and apps, extensions, and new versions.
 import { type ChromeState } from '../../../shared/chrome';
 import { PRODUCT } from '../../../shared/product';

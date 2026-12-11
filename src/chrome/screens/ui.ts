@@ -1,5 +1,5 @@
 // What every screen shares: the link to the shell, the state it sends, and
-// where the person is in Longboard's own screens.
+// where the person is in Crumpet Browser's own screens.
 import { ipcRenderer } from 'electron';
 
 import { type Layer } from '../../layer/index';
@@ -30,7 +30,7 @@ export type SettingsPage =
   | 'updates'
   | 'extensions';
 
-/** What the screens share and change: the state from the shell, and where the person is in Longboard's own screens. */
+/** What the screens share and change: the state from the shell, and where the person is in Crumpet Browser's own screens. */
 export const ui: {
   /** The last state the shell sent; undefined until the first arrives. */
   state: ChromeState | undefined;

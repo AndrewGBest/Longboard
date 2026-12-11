@@ -46,7 +46,7 @@ describe('changing a setting', () => {
       expect(changeSetting(file, name, {}), String(name)).toBeNull();
     }
   });
-  it('what it writes is a file Longboard reads without complaint', () => {
+  it('what it writes is a file Crumpet Browser reads without complaint', () => {
     const next = changeSetting(changeSetting({}, 'neverAsk', ['camera', 'location']), 'adBlockingStartsOff', [
       'example.com',
     ]);
@@ -84,7 +84,7 @@ describe('ad blocking over all sites', () => {
   it("but not a site's own switch that the person turned off", () => {
     expect(blockingOn('video.example', false, verified, 'everywhere')).toBe(false);
   });
-  it('"sites" is each site\'s own switch, and is what Longboard ships with', () => {
+  it('"sites" is each site\'s own switch, and is what Crumpet Browser ships with', () => {
     expect(blockingOn('video.example', undefined, verified, 'sites')).toBe(false);
     expect(blockingOn('video.example', undefined, verified)).toBe(false);
     expect(blockingMode(undefined)).toBe('sites');

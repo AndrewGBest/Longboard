@@ -18,9 +18,9 @@ export default async function run() {
     },
     async (app) => {
       const page = await app.page(`${site.origin}/article.html`);
-      // (Covered by Longboard's own screen for the moment it takes to come.)
+      // (Covered by Crumpet Browser's own screen for the moment it takes to come.)
       check(
-        'Longboard starts on the site opened most recently',
+        'Crumpet Browser starts on the site opened most recently',
         [
           !!page,
           await until(
@@ -96,7 +96,7 @@ export default async function run() {
       };
       await sleep(900);
       check(
-        'sound a page starts by itself plays, as Longboard ships',
+        'sound a page starts by itself plays, as Crumpet Browser ships',
         await page.evaluate('new Audio("/quiet.wav").play().then(() => "played", (e) => e.name)'),
         'played',
       );
@@ -114,7 +114,7 @@ export default async function run() {
         '"Keep this page on Home" keeps it, and says so',
         [home().saved, await chrome.toastText()],
         [
-          [{ url: `${site.origin}/article.html`, title: 'Longboard fixture: long article' }],
+          [{ url: `${site.origin}/article.html`, title: 'Crumpet Browser fixture: long article' }],
           'This page is kept on Home',
         ],
       );
@@ -176,7 +176,7 @@ export default async function run() {
       check(
         'Home has a Saved pages section with the page in it',
         [await chrome.evaluate('document.querySelector("#saved .site")?.textContent'), await chrome.focused()],
-        ['Longboard fixture: long article', 'saved-0'],
+        ['Crumpet Browser fixture: long article', 'saved-0'],
       );
       await reach('go', 'ArrowUp');
       await chrome.press('Enter', 400);
@@ -191,7 +191,7 @@ export default async function run() {
         40,
       );
       check('typing in the address field offers places already known that match', offered, [
-        'Longboard fixture: long article (127.0.0.1)',
+        'Crumpet Browser fixture: long article (127.0.0.1)',
       ]);
       await chrome.press('ArrowDown');
       check(
@@ -351,7 +351,10 @@ export default async function run() {
       };
       await sleep(900);
       const usual = { width: await page.evaluate('innerWidth'), agent: await page.evaluate('navigator.userAgent') };
-      check('nothing is added to what a site is sent, as Longboard ships', (await sent()).slice(0, 2), [null, null]);
+      check('nothing is added to what a site is sent, as Crumpet Browser ships', (await sent()).slice(0, 2), [
+        null,
+        null,
+      ]);
 
       // Desktop site.
       await page.press('ContextMenu', 500);
@@ -384,7 +387,7 @@ export default async function run() {
         [true, true, 'Desktop site: on'],
       );
       check(
-        'and Longboard says it is who it said it was',
+        'and Crumpet Browser says it is who it said it was',
         [
           await page.evaluate('navigator.userAgent'),
           JSON.parse(readFileSync(join(app.userData, 'sites.json'), 'utf8'))['127.0.0.1'],
@@ -481,7 +484,7 @@ export default async function run() {
         ['Ask sites not to track you or sell your data: yes', true],
       );
       const signalled = await sent();
-      check('then every request carries the two signals, and Longboard still says who it is', signalled, [
+      check('then every request carries the two signals, and Crumpet Browser still says who it is', signalled, [
         '1',
         '1',
         usual.agent,
@@ -572,8 +575,8 @@ export default async function run() {
     const locked = () => page.evaluate('document.title + "|" + document.querySelector("h1")?.textContent');
     check(
       'then a page that is not on Home gives way to a notice saying so',
-      await until(locked, (t) => t.startsWith('Longboard: page blocked'), 30),
-      'Longboard: page blocked|This page was blocked',
+      await until(locked, (t) => t.startsWith('Crumpet Browser: page blocked'), 30),
+      'Crumpet Browser: page blocked|This page was blocked',
     );
     await page.press('ContextMenu', 500);
     await reach('menu-address', 'ArrowUp');
@@ -587,7 +590,7 @@ export default async function run() {
       ['PIN', true],
     );
     await chrome.press('Escape', 500);
-    check('and without it the site is not opened', (await locked()).startsWith('Longboard: page blocked'), true);
+    check('and without it the site is not opened', (await locked()).startsWith('Crumpet Browser: page blocked'), true);
 
     // Settings now asks.
     await page.press('ContextMenu', 500);
@@ -638,8 +641,11 @@ export default async function run() {
     await chrome.press('Enter', 700);
     check(
       'after which the page gives way again, and Back leads nowhere',
-      [await until(locked, (t) => t.startsWith('Longboard: page blocked'), 30), await page.evaluate('history.length')],
-      ['Longboard: page blocked|This page was blocked', 1],
+      [
+        await until(locked, (t) => t.startsWith('Crumpet Browser: page blocked'), 30),
+        await page.evaluate('history.length'),
+      ],
+      ['Crumpet Browser: page blocked|This page was blocked', 1],
     );
     await page.press('ContextMenu', 500);
     await reach('menu-settings');
@@ -791,7 +797,7 @@ export default async function run() {
   );
 
   await scenario(
-    "Longboard's own entry, chosen while a site is open",
+    "Crumpet Browser's own entry, chosen while a site is open",
     { url: `${site.origin}/home.html` },
     async (app) => {
       const page = await app.page(`${site.origin}/home.html`);

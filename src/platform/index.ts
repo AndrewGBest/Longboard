@@ -83,7 +83,7 @@ export function removeLauncher(fileName: string): void {
 }
 
 /**
- * How this copy of Longboard is started, as a command line. A Flatpak is
+ * How this copy of Crumpet Browser is started, as a command line. A Flatpak is
  * started by Flatpak, by name; an AppImage by its own file, not by the
  * program unpacked from it; a copy run from source needs the folder it is
  * run from.

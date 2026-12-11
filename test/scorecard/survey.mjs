@@ -101,7 +101,7 @@ async function survey(site) {
       return state();
     };
     // A site may ask for something (where the device is, notices), as it
-    // opens or later. Longboard then puts its question in front and the
+    // opens or later. Crumpet Browser then puts its question in front and the
     // arrows go to it, which from the page looks like a highlight that never
     // moves. The answer given is "Do not allow", which is where the question
     // starts and is remembered, so a site that asks again is not asked about again.
@@ -188,7 +188,7 @@ async function survey(site) {
       await sleep(800);
     }
 
-    // The top: one press to land, then Up until Longboard says it has nowhere to go.
+    // The top: one press to land, then Up until Crumpet Browser says it has nowhere to go.
     s = await press('ArrowDown');
     row.first = s.focus ?? 'nothing';
     const seenUp = new Set([`${s.at}/${s.scroll}`]);

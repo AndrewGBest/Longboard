@@ -26,7 +26,7 @@ The run now also presses Tab through each page, up to 150 times, and
 compares where the engine's own Tab order stopped with what the highlight
 can reach (`src/layer/diagnostics/referee.ts`). The engine decides what a
 page declares as a control, so a Tab stop the highlight cannot reach is a
-fault in Longboard. It is a check on *what can be selected*, not on whether
+fault in Crumpet Browser. It is a check on *what can be selected*, not on whether
 the arrows get there in a sensible order.
 
 - **Tab stops reached**: of the stops a person could see when the count was
@@ -69,7 +69,7 @@ What the three sets of misses were:
   194 of 194 (with 200 presses) and 35 of 35.
 - **duckduckgo.com: the referee's mistake, corrected.** The eleven were
   slides of a carousel several thousand pixels off to one side, which
-  nobody could see when the count was made and which Longboard leaves out
+  nobody could see when the count was made and which Crumpet Browser leaves out
   on purpose until they come near. The referee now leaves them out too.
   Run again: 127 of 127.
 

@@ -34,7 +34,7 @@ export interface IconsPart {
    * Called when the page says what its icons are, and when something is put on Home.
    */
   refreshIcons: (wc: WebContents) => void;
-  /** Icons handed to Longboard's own screen to be drawn, waiting to come back as a PNG. */
+  /** Icons handed to Crumpet Browser's own screen to be drawn, waiting to come back as a PNG. */
   drawing: Map<number, (png: Buffer | null) => void>;
   /** Saves the first of the candidates that can be read as a picture, under `id`. False when none can. */
   saveIcon: (id: string, candidates: readonly string[], from: Electron.Session) => Promise<boolean>;
@@ -119,7 +119,7 @@ export function createIcons(core: Core): IconsPart {
   let lastDrawing = 0;
   /**
    * Turns what a site sent into a small PNG without the shell ever decoding
-   * it: the sandboxed process that draws Longboard's own screens does, as it
+   * it: the sandboxed process that draws Crumpet Browser's own screens does, as it
    * would for any picture on a page, and sends back a PNG of its own making.
    */
   const drawIcon = (dataUrl: string): Promise<Buffer | null> =>

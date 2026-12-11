@@ -41,7 +41,7 @@ describe('pngFromDataUrl', () => {
     expect(pngFromDataUrl('data:image/png;base64,')).toBeNull();
     for (const bad of [null, undefined, 5, {}, 'file:///x.png']) expect(pngFromDataUrl(bad)).toBeNull();
   });
-  it('refuses one that is far bigger than an icon Longboard draws', () => {
+  it('refuses one that is far bigger than an icon Crumpet Browser draws', () => {
     const big = Buffer.concat([png, Buffer.alloc(500_000, 1)]);
     expect(pngFromDataUrl(`data:image/png;base64,${big.toString('base64')}`)).toBeNull();
   });

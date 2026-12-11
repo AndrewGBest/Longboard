@@ -1,5 +1,5 @@
 // The preload of the listening page (src/voice/page.ts). The page is
-// Longboard's own, served from this machine, and sees no website. It has no
+// Crumpet Browser's own, served from this machine, and sees no website. It has no
 // API from the shell: it and this preload pass plain messages across the
 // window, and this passes them on.
 import { ipcRenderer } from 'electron';

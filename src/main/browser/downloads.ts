@@ -24,10 +24,10 @@ export function createDownloads(core: Core): DownloadsPart {
   // A file a site sends, or that the person chose to download, is asked about
   // first: what it is called, how big, where from. While the question is up
   // the file goes on arriving, under a meaningless name in a folder of
-  // Longboard's own (a download cannot be made to wait, and one that came
+  // Crumpet Browser's own (a download cannot be made to wait, and one that came
   // from sending a form cannot be asked for twice). Agreed to, it is moved
   // to the downloads folder under a name that writes over nothing. Refused,
-  // what arrived is deleted. Longboard never opens or runs what it downloads.
+  // what arrived is deleted. Crumpet Browser never opens or runs what it downloads.
   const taken = (n: string): boolean => existsSync(join(core.downloadsDir(), n));
   // The names of files saved are remembered between runs, so the list is not
   // empty after a restart. Kept only while a history is kept, and never for a

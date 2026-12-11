@@ -65,7 +65,7 @@ describe("the desktop's keyrings", () => {
     expect(keyringName('gnome')).toBe('GNOME Keyring');
   });
 
-  it("can be reached from inside the Flatpak: every name Longboard talks to is let through, and the wallet's folder", () => {
+  it("can be reached from inside the Flatpak: every name Crumpet Browser talks to is let through, and the wallet's folder", () => {
     // Seen on 0.3.38: none were, so the Flatpak never asked on its own screen and the wallet's own window came up.
     const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { build: { flatpak: { finishArgs: string[] } } };
     const args = pkg.build.flatpak.finishArgs;

@@ -49,7 +49,7 @@ export default async function run() {
   });
 
   // Rule 3 as amended on 2026-11-21: a profile may say its site has an interface
-  // for TVs. Longboard then adds, for that site only, that it is running as a
+  // for TVs. Crumpet Browser then adds, for that site only, that it is running as a
   // TV; and the site answers the remote itself.
   await scenario(
     'Back in an app made for TVs',
@@ -146,10 +146,10 @@ export default async function run() {
       );
       const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
       const said = await evaluate('navigator.userAgent');
-      const cut = said.lastIndexOf(', Longboard_TV');
+      const cut = said.lastIndexOf(', CrumpetBrowser_TV');
       const [honest, added] = cut < 0 ? [said, ''] : [said.slice(0, cut), said.slice(cut + 2)];
       check(
-        'the page is told what a TV says: the TV engine, then Longboard as the device, by its own name',
+        'the page is told what a TV says: the TV engine, then Crumpet Browser as the device, by its own name',
         [
           /^Mozilla\/5\.0 \(X11; Linux [^)]+\) Cobalt\/\S+ \(unlike Gecko\) v8\/[\d.]+-jit gles Starboard\/\d+$/.test(
             honest,
@@ -158,7 +158,7 @@ export default async function run() {
         ],
         [
           true,
-          `Longboard_TV_${process.arch === 'x64' ? 'x8664' : process.arch}_${new Date().getUTCFullYear()}/${version} (Longboard, Linux)`,
+          `CrumpetBrowser_TV_${process.arch === 'x64' ? 'x8664' : process.arch}_${new Date().getUTCFullYear()}/${version} (CrumpetBrowser, Linux)`,
         ],
       );
       check(
@@ -167,14 +167,14 @@ export default async function run() {
         false,
       );
       const usual = (ua) =>
-        /^Mozilla\/5\.0 \(X11; Linux [^)]+\) AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) Chrome\/[\d.]+ Safari\/[\d.]+ Longboard\/[\d.]+$/.test(
+        /^Mozilla\/5\.0 \(X11; Linux [^)]+\) AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) Chrome\/[\d.]+ Safari\/[\d.]+ Crumpet Browser\/[\d.]+$/.test(
           ua,
         );
       check('what it fetches says the same', await evaluate('fetch("/agent").then((r) => r.json())'), said);
       await press('ArrowRight');
       await press('ArrowRight');
       check(
-        "the arrows are the app's own: it moves its mark, and Longboard highlights nothing",
+        "the arrows are the app's own: it moves its mark, and Crumpet Browser highlights nothing",
         [
           await evaluate('where()'),
           await evaluate('seen.join()'),
@@ -284,14 +284,14 @@ export default async function run() {
       await chrome.press('Enter', 1500);
       check(
         'switched on again, the page it was on gives way to the interface for TVs',
-        [await evaluate('location.pathname'), /Longboard_TV/.test(await evaluate('navigator.userAgent'))],
+        [await evaluate('location.pathname'), /CrumpetBrowser_TV/.test(await evaluate('navigator.userAgent'))],
         ['/tvapp.html', true],
       );
     },
   );
 
-  // The second thing a profile can ask Longboard to say: that it is a browser
-  // on a TV, added to what it always says. The page stays Longboard's to drive.
+  // The second thing a profile can ask Crumpet Browser to say: that it is a browser
+  // on a TV, added to what it always says. The page stays Crumpet Browser's to drive.
   await scenario(
     'a site with a layout for browsers on TVs',
     {
@@ -315,10 +315,10 @@ export default async function run() {
       check(
         'the page is told what every page is told, and at the end that this is a TV',
         [
-          /^Mozilla\/5\.0 \(X11; Linux [^)]+\) AppleWebKit\/\S+ \(KHTML, like Gecko\) Chrome\/\S+ Safari\/\S+ Longboard\/\S+ Smart-TV$/.test(
+          /^Mozilla\/5\.0 \(X11; Linux [^)]+\) AppleWebKit\/\S+ \(KHTML, like Gecko\) Chrome\/\S+ Safari\/\S+ Crumpet Browser\/\S+ Smart-TV$/.test(
             said,
           ),
-          said.endsWith(` Longboard/${version} Smart-TV`),
+          said.endsWith(` CrumpetBrowser/${version} Smart-TV`),
         ],
         [true, true],
       );
@@ -329,7 +329,7 @@ export default async function run() {
       );
       await press('ArrowDown', 300);
       check(
-        "the highlight is still Longboard's to move",
+        "the highlight is still Crumpet Browser's to move",
         await evaluate('!!document.querySelector("[data-longboard-focus]")'),
         true,
       );
@@ -342,7 +342,7 @@ export default async function run() {
       await sleep(500);
       check(
         'a page the profile does not name is told the usual',
-        (await evaluate('navigator.userAgent')).endsWith(` Longboard/${version}`),
+        (await evaluate('navigator.userAgent')).endsWith(` CrumpetBrowser/${version}`),
         true,
       );
     },
@@ -575,7 +575,7 @@ export default async function run() {
         [[true, 'yes']],
       );
 
-      // Home shows what Longboard has for a site.
+      // Home shows what Crumpet Browser has for a site.
       await chrome.press('Escape', 400);
       for (let i = 0; i < 6 && (await chrome.focused()) !== 'menu-home'; i++) await chrome.press('ArrowUp');
       await chrome.press('Enter', 600);

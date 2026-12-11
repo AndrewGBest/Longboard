@@ -1,7 +1,7 @@
 # Prime Video
 
 Converted on 2026-11-18 from the site adapter of Tropic Video (revision 3),
-Longboard's predecessor. It is the first profile and was the test of the
+Crumpet Browser's predecessor. It is the first profile and was the test of the
 format: everything the adapter said has a place in it, after the format gained
 `focus.scrollPrevious` / `focus.scrollNext`, `text.searchOpen`, `player.close`
 and `guard.purchase`.
@@ -24,7 +24,7 @@ The site's name is used only to say which website this file is for.
 ## Evidence
 
 `outline.txt` holds the trimmed page outlines that show each selector. The
-same files are in the Longboard repository, where a test rebuilds those pages
+same files are in the Crumpet Browser repository, where a test rebuilds those pages
 from the outline and checks every selector against them
 (`test/profile-evidence.test.ts`).
 
@@ -32,6 +32,6 @@ from the outline and checks every selector against them
 
 - With Tropic Video, by its owner on the live site, signed in, on a Linux TV
   box with a remote: see that project's status notes.
-- With Longboard: only that the profile is valid, that it is chosen for the
+- With Crumpet Browser: only that the profile is valid, that it is chosen for the
   site's addresses, and that its selectors match the outline. **It has not
-  been run against the live site in Longboard.**
+  been run against the live site in Crumpet Browser.**

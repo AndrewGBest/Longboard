@@ -102,7 +102,7 @@ describe('the server a phone talks to', () => {
       const page = await fetch(`${at}/`);
       expect([
         page.status,
-        (await page.text()).includes('Longboard remote'),
+        (await page.text()).includes('Crumpet Browser remote'),
         page.headers.get('content-security-policy')?.includes("default-src 'none'"),
       ]).toEqual([200, true, true]);
       expect(await (await fetch(`${at}/app.js`)).text()).toBe('/* the page script */');

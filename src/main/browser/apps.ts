@@ -25,13 +25,13 @@ export interface AppsPart {
   removeAppById: (id: string) => void;
   /** Opens an app by its id; false when there is none. */
   openApp: (id: string) => boolean;
-  /** Names the window, and gives it its icon, after the app in front; Longboard's own anywhere else. */
+  /** Names the window, and gives it its icon, after the app in front; Crumpet Browser's own anywhere else. */
   showIdentity: () => void;
 }
 
 export function createApps(core: Core): AppsPart {
   const writeAppLauncher = (item: WebApp): boolean => {
-    // With no picture of the site, Longboard's own. A copy of it is kept in
+    // With no picture of the site, Crumpet Browser's own. A copy of it is kept in
     // the data folder: the one inside the package is at a path the desktop
     // cannot see (a Flatpak) or one that changes at every start (an AppImage).
     const fallbackIcon = join(core.iconsDir, 'longboard.png');
@@ -118,7 +118,7 @@ export function createApps(core: Core): AppsPart {
   // The window takes the name and icon of the app in front, so the TV's
   // list of open windows and task switcher say which app it is. The icon is
   // the one kept for the app's entry in the app list; until it has come,
-  // and away from apps, it is Longboard's own.
+  // and away from apps, it is Crumpet Browser's own.
   let shown = '';
   const showIdentity = (): void => {
     if (core.win.isDestroyed()) return;

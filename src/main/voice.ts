@@ -1,5 +1,5 @@
-// Speaking to Longboard, on this machine: fetching the model once (when the
-// person agrees), and running a page of Longboard's own that listens and
+// Speaking to Crumpet Browser, on this machine: fetching the model once (when the
+// person agrees), and running a page of Crumpet Browser's own that listens and
 // recognises (src/voice). The page lives in a session of its own that can
 // reach nothing but voice://longboard/ and is allowed the microphone and
 // nothing else. Nothing said leaves the machine.
@@ -16,7 +16,7 @@ const TYPES: Record<string, string> = {
   '.json': 'application/json',
 };
 const PAGE =
-  '<!doctype html><meta charset="utf-8"><title>Longboard: listening</title><script type="module" src="/voice.js"></script>';
+  '<!doctype html><meta charset="utf-8"><title>Crumpet Browser: listening</title><script type="module" src="/voice.js"></script>';
 const HEADERS = {
   // Its own files only: no other site can be fetched from, sent to, or shown. The engine's own loader builds
   // functions from text, which is why "unsafe-eval" is allowed here, on a page that loads nothing from anywhere else.
@@ -39,7 +39,7 @@ export type VoiceEvent =
 export interface VoiceOptions {
   /** Where the model is kept. */
   modelDir: string;
-  /** Longboard's own built files (the listening page's script and preload). */
+  /** Crumpet Browser's own built files (the listening page's script and preload). */
   distDir: string;
   /** The engine's package, as installed. */
   engineDir: string;

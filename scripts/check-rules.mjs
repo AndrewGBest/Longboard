@@ -114,7 +114,7 @@ for (const file of files) {
   if (file !== FILTER_MODULE && /onBeforeRequest|@ghostery\/adblocker/.test(text) && file !== 'package.json')
     fail(5, file, 'filters requests outside the ad-blocking module');
   if (file === FILTER_MODULE) {
-    // Longboard's own blocking only refuses. Since Andrew's word of 2026-12-03 (the last sentences of
+    // Crumpet Browser's own blocking only refuses. Since Andrew's word of 2026-12-03 (the last sentences of
     // rule 5) the handler may also pass on one thing: the address an extension the person added
     // sends a request to by its own rules. That is one line, in exactly this form; anything else
     // here that sends a request elsewhere, or touches headers or pages, still fails.

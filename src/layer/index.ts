@@ -27,7 +27,7 @@ import { HOST_TAG } from './ui/overlay';
 
 export type { LayerDeps, Layer } from './parts/core';
 
-/** Starts the layer on a page (or on one of Longboard's own screens) and returns the handle to it. */
+/** Starts the layer on a page (or on one of Crumpet Browser's own screens) and returns the handle to it. */
 export function startLayer(deps: LayerDeps): Layer {
   // Each part adds to `core` what the later ones (and, once running, the
   // earlier ones) use. The order matters: a part's set-up may use what the
@@ -69,7 +69,7 @@ export function startLayer(deps: LayerDeps): Layer {
     session.setActionHandler('nexttrack', () => core.dispatch({ type: 'seek', seconds: 10 }));
     session.setActionHandler('previoustrack', () => core.dispatch({ type: 'seek', seconds: -10 }));
   } catch {
-    // No media session here (one of Longboard's own screens under test): nothing to say.
+    // No media session here (one of Crumpet Browser's own screens under test): nothing to say.
   }
 
   // Tell the shell when video is playing so it can hold off the screensaver.

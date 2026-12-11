@@ -13,7 +13,7 @@ import { sleep } from './harness.mjs';
 
 const has = (program) => spawnSync('sh', ['-c', `command -v ${program}`], { stdio: 'ignore' }).status === 0;
 
-/** The two keyrings Longboard opens by itself, and what stands for each on a test machine. */
+/** The two keyrings Crumpet Browser opens by itself, and what stands for each on a test machine. */
 const KINDS = {
   gnome: {
     name: 'GNOME Keyring',

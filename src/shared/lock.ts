@@ -5,7 +5,7 @@
 //
 // What it is and is not: it keeps a child with the remote out of Settings and
 // off the open web. It is not protection against someone with a keyboard and
-// the files: deleting lock.json in Longboard's data folder removes the lock,
+// the files: deleting lock.json in Crumpet Browser's data folder removes the lock,
 // which is also what to do when the PIN is forgotten.
 import { siteKey } from './address';
 

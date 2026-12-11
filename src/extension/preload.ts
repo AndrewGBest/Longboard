@@ -57,7 +57,7 @@ function fill(): void {
 
 /**
  * An extension that blocks by handing the browser rules: the engine keeps
- * the rules and never acts on them, so Longboard does (shared/dnr.ts). For
+ * the rules and never acts on them, so Crumpet Browser does (shared/dnr.ts). For
  * that it has to know them. Each call that changes the rules is followed by
  * a report of what is in force now, and a worker reports once as it starts.
  * The rules interface itself is left doing what it did.

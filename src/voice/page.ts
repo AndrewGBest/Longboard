@@ -1,6 +1,6 @@
 // The listening page: takes sound from the microphone, decides when the
 // person has finished (shared/voice.ts), and has the Moonshine engine turn
-// it into words, all on this machine. It is served by Longboard itself under
+// it into words, all on this machine. It is served by Crumpet Browser itself under
 // voice://longboard/ and can reach nothing else.
 import { heardText, LISTEN, Listener, loudness, VOICE_MODEL_FILES } from '../shared/voice';
 // The engine as its package ships it, served beside this page.

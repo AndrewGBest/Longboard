@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Longboard fixture extension that redirects",
+  "name": "Crumpet Browser fixture extension that redirects",
   "version": "1.0.0",
   "description": "A made-up extension for the tests: its rules send two made-up addresses elsewhere.",
   "permissions": ["declarativeNetRequest"],

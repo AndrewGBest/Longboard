@@ -1,7 +1,7 @@
 // "Ask sites not to track": the two standard signals a browser can send with
 // its requests. Pure, so what is sent is unit-tested.
 //
-// These are the only headers Longboard adds to what it sends a site
+// These are the only headers Crumpet Browser adds to what it sends a site
 // (docs/DECISIONS.md, 2026-11-18). Both are fixed values defined by public
 // specifications for exactly this purpose, they say nothing about the person
 // or the device, and they are sent to every site alike or to none. Nothing a

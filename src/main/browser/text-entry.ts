@@ -66,7 +66,7 @@ export function createTextEntry(core: Core): Omit<TextEntryPart, 'phoneHeld'> {
   };
 
   // Typing from a phone: off until the person turns it on from the menu, and
-  // off again when Longboard closes. What a phone sends is typed where the
+  // off again when Crumpet Browser closes. What a phone sends is typed where the
   // cursor is, or pressed as a button of the remote would be.
   let phoneCount = 0;
   core.phoneHeld = null;

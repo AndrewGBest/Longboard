@@ -243,7 +243,7 @@ export default async function run() {
   );
 
   await scenario(
-    'no suggestions are asked for as Longboard ships',
+    'no suggestions are asked for as Crumpet Browser ships',
     { config: { search: 'https://search.invalid/find?q=%s' } },
     async (app) => {
       const chrome = await app.chrome();
@@ -313,7 +313,7 @@ export default async function run() {
         check(
           'the phone is given a page and its script',
           [
-            (await (await fetch(`${at}/`)).text()).includes('Longboard remote'),
+            (await (await fetch(`${at}/`)).text()).includes('Crumpet Browser remote'),
             (await (await fetch(`${at}/app.js`)).text()).length > 5000,
           ],
           [true, true],

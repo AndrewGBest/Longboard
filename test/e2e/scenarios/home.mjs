@@ -15,7 +15,7 @@ export default async function run() {
     check(
       'the app starts on Home with the highlight on "go to address"',
       [await chrome.evaluate('document.querySelector("#home h1")?.textContent'), await chrome.focused()],
-      ['Longboard', 'go'],
+      ['Crumpet Browser', 'go'],
     );
     check(
       'Home has no script and no app API in its page',
@@ -228,7 +228,7 @@ export default async function run() {
         await chrome.evaluate('document.querySelector("#tiles .title")?.textContent'),
         await chrome.focused(),
       ],
-      ['127.0.0.1', 'Longboard fixture: generic streaming home', 'tile-0'],
+      ['127.0.0.1', 'Crumpet Browser fixture: generic streaming home', 'tile-0'],
     );
     check(
       'and is remembered on disk',

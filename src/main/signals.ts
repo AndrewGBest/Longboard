@@ -1,5 +1,5 @@
 // "Ask sites not to track" (shared/privacy.ts). The only module that may add
-// to what Longboard sends a site. The two fixed signals are all it adds of
+// to what Crumpet Browser sends a site. The two fixed signals are all it adds of
 // its own; it also carries main/useragent.ts's word on what a TV page's
 // requests call themselves. It never sees a reply.
 import { withSignals } from '../shared/privacy';

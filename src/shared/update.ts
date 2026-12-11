@@ -1,5 +1,5 @@
 // New versions (Hard rule 14: a browser on an old engine is unsafe, and an
-// update nobody receives protects nobody). Longboard asks GitHub once a day
+// update nobody receives protects nobody). Crumpet Browser asks GitHub once a day
 // for its newest release and, when it runs as an AppImage, fetches it,
 // checks it and puts it in place for the next start. Pure, so the rules are
 // unit-tested; main/update.ts does the fetching and the file work.
@@ -109,7 +109,7 @@ export function parseRelease(raw: unknown, hosts: readonly string[]): Release | 
 /** The AppImage in a release for this kind of processor ("x64", "arm64"), or null when there is none. */
 export function packageFor(release: Release, arch: string): ReleaseAsset | null {
   const names = arch === 'x64' ? ['x86_64', 'x64'] : arch === 'arm64' ? ['arm64', 'aarch64'] : [arch];
-  return release.assets.find((a) => names.some((n) => a.name === `Longboard-${n}.AppImage`)) ?? null;
+  return release.assets.find((a) => names.some((n) => a.name === `Crumpet-Browser-${n}.AppImage`)) ?? null;
 }
 
 /** True when it is time to ask again. `last` is when it was last asked, or undefined. */
@@ -137,7 +137,7 @@ export function parseUpdateState(raw: unknown): UpdateState {
 /** One line for Settings about where things stand. */
 export function updateWords(current: string, state: UpdateState, mode: UpdateMode): string {
   if (state.installed && isNewer(state.installed, current))
-    return `Version ${state.installed} is in place: close and open Longboard to use it.`;
+    return `Version ${state.installed} is in place: close and open Crumpet Browser to use it.`;
   if (state.available && isNewer(state.available, current))
     return `Version ${state.available} is out. This copy cannot replace itself; get the new one where you got this one.`;
   if (mode === 'off') return 'New versions are not looked for.';
@@ -155,16 +155,11 @@ export const WORKFLOW_ISSUER = 'https://token.actions.githubusercontent.com';
 /** The kind of statement the release workflow makes about what it built. */
 export const BUILD_RECORD = 'https://slsa.dev/provenance/v1';
 
-/**
- * The only signer a build record for `version` may have: the release workflow,
- * run for that version's tag, in Longboard's repository where it was or where it
- * moved (OnCrumpet/Crumpet-Browser, see shared/moved.ts). No one but the owner of each
- * can run its workflow.
- */
+/** The only signer a build record for `version` may have: the release workflow, run for that version's tag. */
 export function releaseSigner(version: string): string {
   const v = versionNumbers(version);
   if (!v) throw new Error('not a version');
-  return `^https://github\\.com/(AndrewGBest/Longboard|OnCrumpet/Crumpet-Browser)/\\.github/workflows/release\\.yml@refs/tags/v${v.join('\\.')}$`;
+  return `^https://github\\.com/OnCrumpet/Crumpet-Browser/\\.github/workflows/release\\.yml@refs/tags/v${v.join('\\.')}$`;
 }
 
 /**

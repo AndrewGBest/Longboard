@@ -29,7 +29,7 @@ export interface LayerMessagesPart {
   viewSize: (wc: WebContents) => [number, number];
   /** Answers a layer as it starts: its options and, for a website, the profile that drives the page. */
   onBoot: (event: Electron.IpcMainEvent) => void;
-  /** Acts on what the layer in the page in front, or in Longboard's own screens, asks for. */
+  /** Acts on what the layer in the page in front, or in Crumpet Browser's own screens, asks for. */
   onMessage: (event: Electron.IpcMainEvent, msg: BridgeMessage) => void;
 }
 
@@ -296,7 +296,7 @@ export function createLayerMessages(core: Core): Omit<LayerMessagesPart, 'blocke
         if (wc !== core.page) break;
         if (core.edit?.saving) {
           // The editor asked for this outline: it is the evidence for the profile being saved.
-          const text = `# Saved by Longboard's profile editor on ${new Date().toISOString().slice(0, 10)}.\n# Structure only: no text, names or addresses.\n#### page\n${String(msg.outline).slice(0, 2_000_000)}\n`;
+          const text = `# Saved by Crumpet Browser's profile editor on ${new Date().toISOString().slice(0, 10)}.\n# Structure only: no text, names or addresses.\n#### page\n${String(msg.outline).slice(0, 2_000_000)}\n`;
           const file = core.deps.profiles.saveLocal(core.edit.draft, text);
           core.endEdit(true);
           core.notify(file ? `Profile saved as ${file}` : 'The profile could not be saved');

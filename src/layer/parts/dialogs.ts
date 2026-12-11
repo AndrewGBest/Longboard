@@ -25,7 +25,7 @@ export function createDialogs(core: LayerCore): Omit<DialogsPart, 'openToggle' |
   const met = new WeakSet<Element>();
   /** What had the highlight the last time no pop-up was open. */
   let opener: Element | null = null;
-  // Longboard's own screens put their way out first on purpose (the reader view starts on Close).
+  // Crumpet Browser's own screens put their way out first on purpose (the reader view starts on Close).
   const pass = core.hooks ? undefined : isCloser;
   const prefer = core.hooks ? undefined : isWatchAction;
   // A pop-up is often still being filled in when it is first seen, and
@@ -35,7 +35,7 @@ export function createDialogs(core: LayerCore): Omit<DialogsPart, 'openToggle' |
   // the highlight is still where it was put.
   const goIn = (dialog: Element): void => {
     core.nav.focusFirstIn(dialog, pass, prefer);
-    // Never on Longboard's own screens: a question there starts on the answer that changes nothing.
+    // Never on Crumpet Browser's own screens: a question there starts on the answer that changes nothing.
     if (core.hooks) return;
     const chosen = core.nav.focused;
     core.view.setTimeout(() => {
@@ -100,7 +100,7 @@ export function createDialogs(core: LayerCore): Omit<DialogsPart, 'openToggle' |
   // closes). Looked for twice a second, not in a player: its controls come
   // and go by themselves and have their own rules.
   const hiddenTimer = core.view.setInterval(() => {
-    // Not on Longboard's own screens, which put the highlight where it belongs themselves:
+    // Not on Crumpet Browser's own screens, which put the highlight where it belongs themselves:
     // there this moved it off a question that was about to be shown again.
     if (core.hooks || core.pointerOn || core.frameTyping || core.inPlayer() || core.doc.hidden) return;
     // The keyboard is up for a field that still has the cursor: nothing to do.

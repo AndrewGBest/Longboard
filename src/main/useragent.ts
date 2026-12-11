@@ -1,4 +1,4 @@
-// What Longboard tells a site it is (Hard rule 3). This is the one module
+// What Crumpet Browser tells a site it is (Hard rule 3). This is the one module
 // that may word an identity or set one on a view; scripts/check-rules.mjs
 // refuses both anywhere else. Every site is told the truth except where a
 // profile's keyword picks one of the two fixed, measured statements below.
@@ -9,14 +9,14 @@ import { PRODUCT } from '../shared/product';
  * What every site is told unless its profile picks one of the two statements
  * below: the embedded Chromium's own user agent, which states the real
  * engine, version and system, without the toolkit's two tokens and with
- * Longboard's own name and version at the end.
+ * Crumpet Browser's own name and version at the end.
  *
- * The name is there because leaving it out got Longboard refused: a sign-in
+ * The name is there because leaving it out got Crumpet Browser refused: a sign-in
  * service that asks browsers to "identify themselves clearly" turned away
  * the nameless identity and accepted the named one, with nothing else
  * changed (docs/DECISIONS.md, 2026-11-21).
  */
-export function browserUserAgent(defaultUa: string, product: string = PRODUCT.name, version = ''): string {
+export function browserUserAgent(defaultUa: string, product: string = PRODUCT.agent, version = ''): string {
   const plain = defaultUa
     .replace(/\s?Electron\/\S+/g, '')
     .replace(new RegExp(`\\s?${PRODUCT.packageName}\\/\\S+`, 'gi'), '')
@@ -26,10 +26,10 @@ export function browserUserAgent(defaultUa: string, product: string = PRODUCT.na
 }
 
 /**
- * What Longboard says to a site whose profile asks for its TV interface
+ * What Crumpet Browser says to a site whose profile asks for its TV interface
  * (`view.device: "tv"`).
  *
- * The first use of rule 3's exception, and the one place Longboard says it
+ * The first use of rule 3's exception, and the one place Crumpet Browser says it
  * is something it is not: it says its engine is the one TV apps run on
  * (Cobalt), in that engine's own layout, which is public:
  *
@@ -38,10 +38,10 @@ export function browserUserAgent(defaultUa: string, product: string = PRODUCT.na
  *   (<brand>, <model>)
  *
  * What is untrue in it: the engine's name and version, and the Starboard
- * number. Everything else is Longboard's own and true: the system, the
- * script engine's real version, and the device part (Longboard as maker
+ * number. Everything else is Crumpet Browser's own and true: the system, the
+ * script engine's real version, and the device part (Crumpet Browser as maker
  * and brand, "TV" as what it is running as, this machine's kind of chip,
- * the year this copy was built, Longboard's version, the system as the
+ * the year this copy was built, Crumpet Browser's version, the system as the
  * model). No other maker's device, console or phone is named, and no
  * serial or device ID is invented.
  *
@@ -68,14 +68,14 @@ export function tvUserAgent(
 }
 
 /**
- * What Longboard says to a site whose profile asks for the layout it gives
+ * What Crumpet Browser says to a site whose profile asks for the layout it gives
  * browsers on TVs (`view.device: "tv-browser"`): everything it always says,
  * with the plain words for a television that has a browser added at the end.
  *
  * The second use of rule 3's exception, and a smaller one than the first:
- * the engine, its version, the system and Longboard's name all stay as
+ * the engine, its version, the system and Crumpet Browser's name all stay as
  * they are. What is added is a description of the kind of device, which is
- * true where Longboard is used as intended and not on a desk. The words
+ * true where Crumpet Browser is used as intended and not on a desk. The words
  * are a generic term, no maker's product; several makers' TV browsers
  * happen to use them too.
  *

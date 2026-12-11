@@ -1,4 +1,4 @@
-// Opens Longboard on the real screen, one site after another, for a person
+// Opens Crumpet Browser on the real screen, one site after another, for a person
 // to sign in by hand. When the window is closed (the menu's Quit, or the
 // desktop's close button) the next site opens.
 //

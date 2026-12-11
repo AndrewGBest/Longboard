@@ -1,6 +1,6 @@
 # Code of conduct
 
-Longboard is a small project. This is how people are expected to treat each
+Crumpet Browser is a small project. This is how people are expected to treat each
 other in its issues, pull requests and discussions.
 
 ## What is expected

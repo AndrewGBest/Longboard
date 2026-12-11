@@ -1,5 +1,5 @@
 // The warning before a site that is on a public list of harmful sites: the
-// lists used, how often they are fetched, and the words shown. Longboard has
+// lists used, how often they are fetched, and the words shown. Crumpet Browser has
 // no service of its own to ask and may not use Google's (its terms forbid a
 // key in open-source code; DECISIONS.md, 2026-11-24), so this is what a small
 // browser can do: whole lists, fetched from their publishers, matched on this

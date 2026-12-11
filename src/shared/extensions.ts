@@ -45,7 +45,7 @@ const ownPage = (value: unknown): string | null => {
 
 const ALL_SITES = /^(<all_urls>|\*:\/\/\*\/\*|https?:\/\/\*\/\*|file:\/\/\/\*)$/;
 
-/** What an extension's manifest says about it, in the form Longboard shows. */
+/** What an extension's manifest says about it, in the form Crumpet Browser shows. */
 export interface ExtensionFacts {
   /** The page it shows from a browser's toolbar, and its settings page, inside its own folder. */
   popup: string | null;
@@ -100,7 +100,7 @@ export function extensionFacts(manifest: unknown): ExtensionFacts {
   if (!can.length) can.push('Nothing on the pages you open');
   const cannot: string[] = [];
   // Measured 2026-11-19 on castLabs Electron 45.2.1: the engine keeps such rules and never acts on them.
-  // Since 2026-12-03 Longboard acts on those that block or allow (shared/dnr.ts); the rest stay unacted on.
+  // Since 2026-12-03 Crumpet Browser acts on those that block or allow (shared/dnr.ts); the rest stay unacted on.
   if (has('declarativeNetRequest', 'declarativeNetRequestWithHostAccess') || m['declarative_net_request'])
     cannot.push(
       'It works by handing the browser a list of rules. Rules that block a request or send it elsewhere are acted on here; rules that change what a request says are not',
@@ -123,7 +123,7 @@ export function extensionName(manifest: unknown): string {
 // What an extension may use of the interfaces the extension library gives
 // every extension. The library hands every one of them the cookie and tab
 // interfaces whatever its manifest says (seen in electron-chrome-extensions
-// 4.10: no permission is asked for), so these are Longboard's own rules,
+// 4.10: no permission is asked for), so these are Crumpet Browser's own rules,
 // as Chrome's are: what the person was told at install is what it gets.
 
 /** The permissions and site access a manifest asks for, optional ones included (the install prompt names those too). */

@@ -1,4 +1,4 @@
-// The tabs that were open when Longboard closed, so they can be offered again
+// The tabs that were open when Crumpet Browser closed, so they can be offered again
 // at the next start. Kept on this machine only, in tabs.json, and only while
 // the "keep tabs" setting is on. A private tab is never written down. Pure,
 // so the rules are unit-tested; the shell reads and writes the file.
@@ -9,7 +9,7 @@ export interface KeptTab {
   title: string;
 }
 
-/** A tab from the last run goes behind the one Longboard starts in, so one fewer than the most that can be open. */
+/** A tab from the last run goes behind the one Crumpet Browser starts in, so one fewer than the most that can be open. */
 export const MAX_KEPT_TABS = 7;
 
 const clean = (text: unknown, max: number): string =>

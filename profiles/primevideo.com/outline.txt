@@ -1,12 +1,12 @@
 # Page outlines that back profile.json: every selector in the profile is shown here.
-# These were captured for Tropic Video, Longboard's predecessor, from the live
+# These were captured for Tropic Video, Crumpet Browser's predecessor, from the live
 # website in a signed-in browser on 2026-11-13 and 2026-11-14, then trimmed.
 # An outline holds structure only: tag names, classes, a short list of
 # structural attributes, and the lengths of text and of withheld attributes.
 # No titles, names, addresses or account details. Lines starting with "#" are
 # notes; a line starting with "####" begins the outline of one page.
 # Checked 2026-12-01: taken in a signed-in session, and holds no names, titles,
-# addresses or account details (Longboard's CLAUDE.md, rule 10).
+# addresses or account details (Crumpet Browser's CLAUDE.md, rule 10).
 
 #### home-search
 # Trimmed from an outline of the live site's home page, captured 2026-11-13 (signed in).

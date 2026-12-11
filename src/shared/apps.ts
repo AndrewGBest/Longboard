@@ -10,7 +10,7 @@ export interface WebApp {
   id: string;
   url: string;
   name: string;
-  /** True when the app keeps its own sign-ins, apart from the rest of Longboard. */
+  /** True when the app keeps its own sign-ins, apart from the rest of Crumpet Browser. */
   ownSession: boolean;
   /** True when it was also put in the TV's app list. */
   launcher: boolean;
@@ -93,8 +93,8 @@ export function appFor(list: readonly WebApp[], url: string): WebApp | null {
 
 /**
  * What the window is called while `url` is in front: the app's name (and
- * its id, for its icon) when it is an app's page, Longboard's own otherwise.
- * Null for Home and Longboard's own screens.
+ * its id, for its icon) when it is an app's page, Crumpet Browser's own otherwise.
+ * Null for Home and Crumpet Browser's own screens.
  */
 export function windowIdentity(list: readonly WebApp[], url: string | null): { title: string; appId: string | null } {
   const item = url ? appFor(list, url) : null;
@@ -120,7 +120,7 @@ function execArg(arg: string): string {
 
 /**
  * The text of a desktop entry that opens an app. `command` is how this copy
- * of Longboard is started (the platform layer knows); `icon` is a file path
+ * of Crumpet Browser is started (the platform layer knows); `icon` is a file path
  * or an icon name.
  */
 export function launcherEntry(app: WebApp, command: readonly string[], icon: string): string {
@@ -130,7 +130,7 @@ export function launcherEntry(app: WebApp, command: readonly string[], icon: str
     'Type=Application',
     'Version=1.0',
     `Name=${value(app.name)}`,
-    `Comment=${value(`Opens ${siteKey(app.url) ?? 'a website'} in Longboard`)}`,
+    `Comment=${value(`Opens ${siteKey(app.url) ?? 'a website'} in Crumpet Browser`)}`,
     `Exec=${[...command, `--app=${app.id}`].map(execArg).join(' ')}`,
     `Icon=${value(icon)}`,
     'Categories=Network;',

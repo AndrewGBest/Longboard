@@ -99,7 +99,7 @@ export function pinPanel(s: ChromeState): Node[] {
   return items;
 }
 
-/** How big the reader view's words are; kept while Longboard is open. */
+/** How big the reader view's words are; kept while Crumpet Browser is open. */
 const READER_SIZES = [3, 3.6, 4.4, 5.4, 6.6] as const;
 let readerSize = 1;
 
@@ -232,7 +232,7 @@ export function historyPanel(s: ChromeState): Node[] {
   return items;
 }
 
-/** What was downloaded in this run and how each one went. Longboard does not open the files. */
+/** What was downloaded in this run and how each one went. Crumpet Browser does not open the files. */
 export function downloadsPanel(s: ChromeState): Node[] {
   const said = { saved: 'Saved', cancelled: 'Cancelled', failed: 'Failed' } as const;
   const items: Node[] = [heading('Downloads', 'download')];
@@ -365,7 +365,7 @@ export function promptPanel(s: ChromeState): Node[] {
       el('p', {
         text: `Only that list is shared, once, with that program on this device. Your password and your sign-in to ${s.prompt.site} are not.`,
       }),
-      // Longboard cannot know which program asked. Where the answer goes is what it does know, and it says so.
+      // Crumpet Browser cannot know which program asked. Where the answer goes is what it does know, and it says so.
       note(`${PRODUCT.name} cannot tell which program that is. The list would be written to this file: ${s.prompt.to}`),
       yes('Share the list'),
       no('Do not share'),
@@ -374,7 +374,7 @@ export function promptPanel(s: ChromeState): Node[] {
   if (s.prompt?.what === 'download') {
     return [
       heading('Download this file?', 'download'),
-      // The name is the site's to choose, so it stands apart from what Longboard says about it.
+      // The name is the site's to choose, so it stands apart from what Crumpet Browser says about it.
       note(s.prompt.name),
       lead(`${s.prompt.size ? `${s.prompt.size}, from` : 'From'} ${s.prompt.site}.`),
       el('p', { text: `It will be saved in ${s.prompt.folder}. ${PRODUCT.name} does not open downloaded files.` }),

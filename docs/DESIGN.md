@@ -1,4 +1,4 @@
-# Longboard: design
+# Crumpet Browser: design
 
 > **Read this as the design, not as a description of today.** Much of it
 > is built now and some has changed in the building; where this file and
@@ -15,7 +15,7 @@ A browser for a TV that is used from the couch. The person holds a remote or a
 game controller, not a mouse. They move a highlight between the things on a
 page and press OK.
 
-It grows out of Tropic Video, which does this for one website. Longboard does
+It grows out of Tropic Video, which does this for one website. Crumpet Browser does
 it for any website, and treats the hand-tuned work for one site as a *profile*
 that anyone can write and share.
 
@@ -30,7 +30,7 @@ and ordinary websites without reaching for a keyboard.
 2. **You always know where you are.** One clearly visible highlight, always on
    screen, never lost. Fire TV's guidelines make the same demand of TV apps
    [Sourced: Amazon].
-3. **The website stays itself.** Longboard enlarges and steers a site; it does
+3. **The website stays itself.** Crumpet Browser enlarges and steers a site; it does
    not redesign it. What you see is the site's own page.
 4. **Degrade, never dead-end.** Profile, then generic mode, then pointer mode.
    There is always a next thing to try.
@@ -40,14 +40,14 @@ and ordinary websites without reaching for a keyboard.
    making a profile.
 7. **Honest and private.** No telemetry, no DRM tricks, and it says what it
    is. The one measured exception (Hard rule 3): a site with an interface
-   for TVs is told the engine TV apps run on, with Longboard as the device.
+   for TVs is told the engine TV apps run on, with Crumpet Browser as the device.
    Never another maker's device.
 
 ## 3. The three ways a page is driven
 
 ### 3.1 Profile mode
 
-If a profile matches the site, Longboard follows it: which elements can take
+If a profile matches the site, Crumpet Browser follows it: which elements can take
 the highlight, how rows and grids are grouped, where the player and its
 controls are, how big to draw the page. Details in [PROFILES.md](PROFILES.md).
 
@@ -57,7 +57,7 @@ Which profile applies **[Assumption, 2026-11-18]**:
 2. otherwise the reviewed profile from the catalogue, applied automatically;
 3. otherwise generic mode.
 
-Unreviewed profiles (imported by hand) are never applied silently. Longboard
+Unreviewed profiles (imported by hand) are never applied silently. Crumpet Browser
 shows what the profile matches and asks once.
 
 ### 3.2 Generic mode
@@ -79,7 +79,7 @@ For sites with no profile. It works from what the page exposes:
   at 960x540 and scaling up [Sourced: Android].
 
 Chromium has its own directional navigation behind a flag, and there is a W3C
-draft with a polyfill [Sourced: Igalia, CSSWG]. Longboard keeps its own
+draft with a polyfill [Sourced: Igalia, CSSWG]. Crumpet Browser keeps its own
 implementation because profiles need to steer it, but the draft's rules are
 the reference for expected behaviour.
 
@@ -113,7 +113,7 @@ none.
 1. adds a tile to Home;
 2. offers to add a launcher entry so the site appears in the TV's app list
    (for example Plasma Bigscreen's), opening straight into that site;
-3. lets you choose whether the app shares sign-ins with the rest of Longboard
+3. lets you choose whether the app shares sign-ins with the rest of Crumpet Browser
    or keeps its own.
 
 This is how the earlier idea of separate apps per streaming service survives:
@@ -127,7 +127,7 @@ Forward and Reload (Stop while a page is arriving), size, pointer mode, the
 ad-blocking switch, "This page" (keep on Home, find, reader view, desktop
 site, add as an app, the profile, what the site may do), Tabs and History,
 Settings, About and Quit.
-In Longboard's own panels a list goes round at its ends, and anything chosen
+In Crumpet Browser's own panels a list goes round at its ends, and anything chosen
 from several is chosen from a list with the one in use marked.
 
 **When it is not in front, it stops** **[Decision, Andrew, 2026-11-18]**. A
@@ -148,7 +148,7 @@ same home network that scans it gets a page with a text box, Send, Delete
 and Enter, and the arrows, OK, Back, Menu and Play. What is sent goes into
 the text field selected on the TV; with none selected the TV says to choose
 one. The phone's keyboard can take dictation. It stays on, with the panel
-put away, until it is turned off or Longboard closes. How it is kept private
+put away, until it is turned off or Crumpet Browser closes. How it is kept private
 is in DECISIONS.md.
 
 **By voice** **[Decision, Andrew, 2026-11-19; the shape is the agent's
@@ -178,9 +178,9 @@ and apps. Downloads were on
 that list too; Andrew asked for them later the same day and they are in
 (section 4.7).
 
-### 4.7 Questions Longboard asks **[Decision, 2026-11-18]**
+### 4.7 Questions Crumpet Browser asks **[Decision, 2026-11-18]**
 
-Longboard asks before a site is given something, and before a file is saved.
+Crumpet Browser asks before a site is given something, and before a file is saved.
 Each question is a panel with two buttons, driven like everything else. The
 highlight starts on the answer that changes nothing, and a yes in the first
 moments is not counted, so a page cannot time a question to catch a press
@@ -192,12 +192,12 @@ meant for something else.
   "Allow" and "Do not allow" are remembered for the site; Back refuses this
   once and asks again next time. The menu shows a site's answers and can
   forget them. Full screen needs no question. Devices that need a chooser
-  Longboard does not have (USB, serial, screen capture) are still refused.
+  Crumpet Browser does not have (USB, serial, screen capture) are still refused.
 - **A download**: the question names the file, its size, the site it comes
   from and the folder it will go to. Agreed to, it is saved in the Downloads
-  folder under a name that writes over nothing. Longboard never opens or
+  folder under a name that writes over nothing. Crumpet Browser never opens or
   runs a downloaded file. While the question is up, what arrives is held in
-  a folder of Longboard's own and deleted if the answer is no. The menu's
+  a folder of Crumpet Browser's own and deleted if the answer is no. The menu's
   Downloads entry lists the downloads of this run, how far each has got,
   and can cancel one.
 
@@ -213,7 +213,7 @@ two ways to the same settings.
 | Search and starting | The search site, stepped through by name (Google, DuckDuckGo, Bing, Brave Search). Open with Home or with the last site |
 | Size and video | Everything bigger or smaller, for every site. Decode video on the graphics chip (next start) |
 | Ad blocking | Each site has its own switch / on for every site / off for every site. The list of sites where it starts off, which can be added to and taken from. When the filter list was downloaded, and a button to download it now |
-| Privacy and site data | Sign out of every site and clear what sites stored. Clear saved copies of pages. Clear the recently opened sites. Forget every site's own settings. What Longboard downloads by itself (Hard rule 12) |
+| Privacy and site data | Sign out of every site and clear what sites stored. Clear saved copies of pages. Clear the recently opened sites. Forget every site's own settings. What Crumpet Browser downloads by itself (Hard rule 12) |
 | What sites may ask for | For each kind of access (camera, microphone, location...): may sites ask at all |
 | Profiles and apps | How many profiles there are; look for reviewed profiles daily, and now; import from USB; remove an app |
 | Downloads | Where files go, and a folder chooser driven with the arrows (the folder in use, up, into a folder, the home folder, USB sticks) |
@@ -224,7 +224,7 @@ Also under Search and starting: the language sites are asked for (next
 start). Under Size and video: the dark or light look sites are asked for,
 and whether videos may start by themselves. Under Privacy: keep a history
 or not, and clear it; open only pages sent privately; clear what sites
-stored when Longboard closes; clear everything at once.
+stored when Crumpet Browser closes; clear everything at once.
 
 Also under Privacy: ask sites not to track (the Do Not Track and Global
 Privacy Control signals; off as shipped), refuse known trackers as well as
@@ -268,12 +268,12 @@ embedded frame are not seen.
   Nothing typed is sent anywhere for them.
 - **Find on this page**, from the menu's site page.
 - **Reader view**, from the menu's site page: the article's words, big, on a
-  screen of Longboard's own. Up and Down move through them; two buttons make
+  screen of Crumpet Browser's own. Up and Down move through them; two buttons make
   the words bigger or smaller. The page is not changed. A page with no
   article says so.
 - **Desktop site**, a switch on the menu's site page, kept per site: the
   site gets the width of a desk screen (1280) and lays itself out in full,
-  with smaller text. Who Longboard says it is does not change.
+  with smaller text. Who Crumpet Browser says it is does not change.
 - **History:** the menu has "History": the pages opened, newest first, each
   once, at most 300, on this machine only, under the day they were opened.
   Pressing one opens it; the cross beside it takes it out. Words typed
@@ -299,7 +299,7 @@ removes it, and Settings says so.
 
 Extensions come from the Chrome Web Store. Settings, "Extensions", opens the
 store; on an extension's page there, the menu's page about the site has "Add
-this extension". Longboard fetches it and asks, naming it and saying what it
+this extension". Crumpet Browser fetches it and asks, naming it and saying what it
 will be able to do; the question starts on "Do not add it".
 
 **Using one.** On a website, the menu has a row for each installed
@@ -316,7 +316,7 @@ that adds real extensions and looks. In short: extensions do not run in
 private tabs or in apps that keep their own sign-ins; an extension that
 blocks by rules blocks here, and its rules that send a request elsewhere
 are acted on too, but rules that rewrite a request's headers are not, and
-the question says so before it is added; an extension may not open a page by itself while Longboard is
+the question says so before it is added; an extension may not open a page by itself while Crumpet Browser is
 starting.
 
 What comes from the store is checked against the extension's own signature
@@ -360,7 +360,7 @@ The list of sites where blocking starts off can be edited in Settings: a
 site can be added, and a reviewed site can be taken off (and put back). The
 reviewed list itself is not changed; the person's changes are kept beside it.
 
-Longboard never changes the switch by itself. Blocking means refusing network
+Crumpet Browser never changes the switch by itself. Blocking means refusing network
 requests that match public filter lists. Gaps left where an advertisement
 would have been are not tidied away: that would mean changing the page. It never skips, hides or shortens
 advertising inside a video stream, and it does nothing to defeat a site's
@@ -383,13 +383,13 @@ Space for OK.
 
 ## 7. What makes a good browser, applied here
 
-| Quality | What it means for Longboard |
+| Quality | What it means for Crumpet Browser |
 |---|---|
 | Safe | Chromium kept current; pages sandboxed; no way for a page or a profile to run code with the app's privileges. Electron's own guidance puts staying up to date first [Sourced: Electron] |
 | Predictable | Back always goes back. The highlight never disappears. The same key does the same thing on every site |
 | Quick | Targets in section 9, measured in tests |
 | Compatible | A real, current Chromium that says what it is (Hard rule 3 has the one exception), so sites treat it as the browser it is |
-| Private | No telemetry. Every request Longboard makes by itself is listed in Settings and can be turned off there (`src/shared/about.ts` keeps the list) |
+| Private | No telemetry. Every request Crumpet Browser makes by itself is listed in Settings and can be turned off there (`src/shared/about.ts` keeps the list) |
 | Legible | Text sized for ten feet; a margin for TVs that cut off the edges. Android's older TV guidance suggests a 5% margin [Sourced: Android style] |
 | Repairable by its users | Profiles |
 
@@ -425,17 +425,17 @@ tests once there is something to measure.
   is tried on a sample of them.
 - Whether a launcher entry can be created from inside a Flatpak depends on a
   desktop portal the agent recalls but has not checked **[Guess]**.
-- The name Longboard has not been cleared. See DECISIONS.md.
+- The name Crumpet Browser has not been cleared. See DECISIONS.md.
 
-## 11. How Longboard's own screens look **[Decision, Andrew, 2026-11-19: "a top quality level of design"; the particulars are the agent's assumptions]**
+## 11. How Crumpet Browser's own screens look **[Decision, Andrew, 2026-11-19: "a top quality level of design"; the particulars are the agent's assumptions]**
 
 One set of rules for Home, the menu, Settings, questions, the reader view and
-the pages Longboard shows in place of a site. They live in
+the pages Crumpet Browser shows in place of a site. They live in
 `src/chrome/chrome.html` (colours, type and spacing as CSS variables) and
 `src/chrome/parts.ts` (the icon drawings, rows and switches). Sources for the
 numbers are in `docs/RESEARCH-BROWSERS.md`, part 1.
 
-| Rule | What Longboard does | Why |
+| Rule | What Crumpet Browser does | Why |
 |---|---|---|
 | Safe area | 5% of the screen kept clear at every edge of Home; backgrounds run to the edge | Android TV and Fire TV both say 5% [Sourced] |
 | Sizes | Everything in `vh`, so it is the same share of any screen | A TV is always 16:9; the panel must look the same over Home and beside a site |
@@ -480,10 +480,10 @@ read from the page, taken from a search extract, or not confirmed.
 | The page behind Home could only be got back through the menu | "Carry on" on Home; Back still does it |
 | A new person was told nothing | Three cards on an empty Home, and a one-time hint about Up twice for the menu (the keys along the bottom were not built) |
 
-**Where Longboard is ahead of TV browsers.** Most of them move a mouse
+**Where Crumpet Browser is ahead of TV browsers.** Most of them move a mouse
 pointer with the arrows (Silk, Xbox Edge, Steam Big Picture, TV Bro, Vewd)
 [Sourced]; tvOS's own guidance is to avoid a pointer on a TV [Sourced].
-Longboard moves between links and buttons, and has the pointer for when a
+Crumpet Browser moves between links and buttons, and has the pointer for when a
 site needs one. It also has per-site ad blocking, a reader view, a parental
 lock, web apps with their own sign-ins and extensions, which no one TV
 browser in the comparison has together.

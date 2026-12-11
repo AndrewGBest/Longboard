@@ -26,14 +26,16 @@ const feed = (version: string, body: string, extra: Record<string, unknown> = {}
   tag_name: `v${version}`,
   assets: [
     {
-      name: 'Longboard-x86_64.AppImage',
-      browser_download_url: 'https://github.com/AndrewGBest/Longboard/releases/download/v9/Longboard-x86_64.AppImage',
+      name: 'Crumpet-Browser-x86_64.AppImage',
+      browser_download_url:
+        'https://github.com/OnCrumpet/Crumpet-Browser/releases/download/v9/Crumpet-Browser-x86_64.AppImage',
       size: body.length,
       digest: `sha256:${sha(body)}`,
     },
     {
-      name: 'Longboard-x64.tar.gz',
-      browser_download_url: 'https://github.com/AndrewGBest/Longboard/releases/download/v9/Longboard-x64.tar.gz',
+      name: 'Crumpet-Browser-x64.tar.gz',
+      browser_download_url:
+        'https://github.com/OnCrumpet/Crumpet-Browser/releases/download/v9/Crumpet-Browser-x64.tar.gz',
       size: 10,
     },
   ],
@@ -61,7 +63,7 @@ describe('the release feed', () => {
     const release = parseRelease(feed('1.2.0', 'new'), ['github.com'])!;
     expect(release.version).toBe('1.2.0');
     expect(packageFor(release, 'x64')).toEqual({
-      name: 'Longboard-x86_64.AppImage',
+      name: 'Crumpet-Browser-x86_64.AppImage',
       url: expect.stringContaining('https://github.com/'),
       size: 3,
       sha256: sha('new'),
@@ -77,7 +79,10 @@ describe('the release feed', () => {
   it('a file is taken only from where releases live, over https', () => {
     const at = (url: string) =>
       parseRelease(
-        { tag_name: 'v2.0.0', assets: [{ name: 'Longboard-x86_64.AppImage', browser_download_url: url, size: 5 }] },
+        {
+          tag_name: 'v2.0.0',
+          assets: [{ name: 'Crumpet-Browser-x86_64.AppImage', browser_download_url: url, size: 5 }],
+        },
         ['github.com'],
       )!.assets.length;
     expect(at('https://github.com/a/b/releases/download/v2/x')).toBe(1);
@@ -121,7 +126,7 @@ describe('installing a new version', () => {
     opts: { target?: boolean; current?: string; proof?: Error } = {},
   ) => {
     const folder = mkdtempSync(join(tmpdir(), 'longboard-update-'));
-    const target = join(folder, 'Longboard.AppImage');
+    const target = join(folder, 'Crumpet Browser.AppImage');
     writeFileSync(target, 'old');
     const notes: string[] = [];
     const proved: string[] = [];
@@ -155,7 +160,7 @@ describe('installing a new version', () => {
     const t = make(feed('1.1.0', 'the new one'), 'the new one');
     expect(await t.updater.check(true)).toEqual({ checkedAt: 1_000_000, installed: '1.1.0' });
     expect(readFileSync(t.target, 'utf8')).toBe('the new one');
-    expect(readdirSync(t.folder).sort()).toEqual(['Longboard.AppImage', 'data']);
+    expect(readdirSync(t.folder).sort()).toEqual(['Crumpet Browser.AppImage', 'data']);
     // Not asked again until tomorrow, and not fetched twice.
     await t.updater.check(true);
     expect(t.asked()).toBe(1);
@@ -169,14 +174,14 @@ describe('installing a new version', () => {
     const t = make(feed('1.1.0', 'the new one'), 'the new one', { proof: new Error('GitHub has no build record') });
     expect(await t.updater.check(true)).toEqual({ checkedAt: 1_000_000, available: '1.1.0' });
     expect(readFileSync(t.target, 'utf8')).toBe('old');
-    expect(readdirSync(t.folder).sort()).toEqual(['Longboard.AppImage', 'data']);
+    expect(readdirSync(t.folder).sort()).toEqual(['Crumpet Browser.AppImage', 'data']);
     expect(t.notes.join()).toMatch(/could not be installed \(Error: GitHub has no build record/);
   });
   it('leaves the copy in use alone when what arrives is not what the release describes', async () => {
     const t = make(feed('1.1.0', 'the new one'), 'something else');
     expect(await t.updater.check(true)).toEqual({ checkedAt: 1_000_000, available: '1.1.0' });
     expect(readFileSync(t.target, 'utf8')).toBe('old');
-    expect(readdirSync(t.folder).sort()).toEqual(['Longboard.AppImage', 'data']);
+    expect(readdirSync(t.folder).sort()).toEqual(['Crumpet Browser.AppImage', 'data']);
     expect(t.notes.join()).toMatch(/could not be installed/);
   });
   it('does not install without a stated checksum, when only telling, or when it is not an AppImage', async () => {
@@ -208,8 +213,8 @@ describe('the build proof', () => {
     _type: 'https://in-toto.io/Statement/v1',
     predicateType: BUILD_RECORD,
     subject: [
-      { name: 'Longboard-x86_64.AppImage', digest: { sha256: 'ab'.repeat(32) } },
-      { name: 'Longboard-x64.tar.gz', digest: { sha256: 'cd'.repeat(32) } },
+      { name: 'Crumpet-Browser-x86_64.AppImage', digest: { sha256: 'ab'.repeat(32) } },
+      { name: 'Crumpet-Browser-x64.tar.gz', digest: { sha256: 'cd'.repeat(32) } },
     ],
     ...over,
   });
@@ -227,9 +232,9 @@ describe('the build proof', () => {
         null,
       ],
     };
-    expect(buildRecordsFor(answer, 'Longboard-x86_64.AppImage', 'ab'.repeat(32))).toHaveLength(1);
-    expect(buildRecordsFor(answer, 'Longboard-x86_64.AppImage', 'cd'.repeat(32))).toEqual([]);
-    expect(buildRecordsFor(answer, 'Longboard-arm64.AppImage', 'ab'.repeat(32))).toEqual([]);
+    expect(buildRecordsFor(answer, 'Crumpet-Browser-x86_64.AppImage', 'ab'.repeat(32))).toHaveLength(1);
+    expect(buildRecordsFor(answer, 'Crumpet-Browser-x86_64.AppImage', 'cd'.repeat(32))).toEqual([]);
+    expect(buildRecordsFor(answer, 'Crumpet-Browser-arm64.AppImage', 'ab'.repeat(32))).toEqual([]);
     expect(buildRecordsFor({ message: 'Not Found' }, 'x', 'y')).toEqual([]);
     expect(buildRecordsFor(null, 'x', 'y')).toEqual([]);
   });
@@ -237,23 +242,19 @@ describe('the build proof', () => {
   it("accepts as signer only the release workflow at that version's tag", () => {
     const signer = new RegExp(releaseSigner('0.3.34'));
     expect(
-      signer.test('https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34'),
-    ).toBe(true);
-    // Where Longboard moved (shared/moved.ts).
-    expect(
       signer.test('https://github.com/OnCrumpet/Crumpet-Browser/.github/workflows/release.yml@refs/tags/v0.3.34'),
     ).toBe(true);
     for (const other of [
-      'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.33',
-      'https://github.com/AndrewGBest/Longboard/.github/workflows/build.yml@refs/tags/v0.3.34',
-      'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/heads/main',
-      'https://github.com/Someone/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
-      'https://github.com/OnCrumpet/store/.github/workflows/release.yml@refs/tags/v0.3.34',
+      'https://github.com/OnCrumpet/Crumpet-Browser/.github/workflows/release.yml@refs/tags/v0.3.33',
+      'https://github.com/OnCrumpet/Crumpet-Browser/.github/workflows/build.yml@refs/tags/v0.3.34',
+      'https://github.com/OnCrumpet/Crumpet-Browser/.github/workflows/release.yml@refs/heads/main',
+      'https://github.com/Someone/Crumpet-Browser/.github/workflows/release.yml@refs/tags/v0.3.34',
+      'https://github.com/OnCrumpet/Crumpet-Store/.github/workflows/release.yml@refs/tags/v0.3.34',
       'https://github.com/OnCrumpet/Crumpet-Browser-Profiles/.github/workflows/release.yml@refs/tags/v0.3.34',
-      'https://github.com/OnCrumpet/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
-      'https://github.com/OnCrumpet/browser/.github/workflows/release.yml@refs/tags/v0.3.34',
-      'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.345',
-      'https://githubXcom/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
+      // Where it was before it moved: nothing is built there any more.
+      'https://github.com/AndrewGBest/Longboard/.github/workflows/release.yml@refs/tags/v0.3.34',
+      'https://github.com/OnCrumpet/Crumpet-Browser/.github/workflows/release.yml@refs/tags/v0.3.345',
+      'https://githubXcom/OnCrumpet/Crumpet-Browser/.github/workflows/release.yml@refs/tags/v0.3.34',
     ])
       expect(signer.test(other), other).toBe(false);
     expect(() => releaseSigner('0.3.34; rm')).toThrow();

@@ -48,7 +48,7 @@ export function menuPanel(s: ChromeState): Node[] {
         sub: 'The full-width layout, with smaller words',
       }),
     ];
-    // What extensions add to the right-click menu of a page, which Longboard does not have.
+    // What extensions add to the right-click menu of a page, which Crumpet Browser does not have.
     if (page.extensionEntries.length)
       items.push(
         el('h2', { text: 'From extensions' }),

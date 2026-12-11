@@ -1,9 +1,9 @@
-# Longboard: working rules
+# Crumpet Browser: working rules
 
 Read this file at the start of every session, and re-read the Hard rules before
 any commit. Then read `docs/STATUS.md` for where things stand.
 
-Longboard is an open-source web browser for TVs, driven by a remote or game
+Crumpet Browser is an open-source web browser for TVs, driven by a remote or game
 controller. It is a Chromium shell with an original navigation layer, a
 generic mode for any website and data-only profiles for specific sites. The
 owner is Andrew (GitHub: AndrewGBest). Releases go out through GitHub Releases.
@@ -17,7 +17,7 @@ The reasoning for each is in `docs/LEGAL-GUARDRAILS.md`.
 1. **No third-party material in the repo or the packages.** No code, fonts,
    logos, artwork, sounds, screenshots or copied text from any website or
    service is committed or shipped. Libraries come as declared dependencies
-   with their licences recorded. What Longboard fetches for the person at
+   with their licences recorded. What Crumpet Browser fetches for the person at
    run time (filter lists, reviewed profiles, a site's icon, an extension
    the person adds) comes from its source, stays on their machine and is
    never committed. The Widevine library is never committed or bundled.
@@ -26,39 +26,39 @@ The reasoning for each is in `docs/LEGAL-GUARDRAILS.md`.
    wrap the CDM, inspect or replay licence traffic, record or download streams,
    or work around a resolution or output restriction.
 3. **Honest identity, with one kind of exception.** Everywhere it has no
-   measured reason to do otherwise, Longboard says what it is: the embedded
+   measured reason to do otherwise, Crumpet Browser says what it is: the embedded
    Chromium's real user agent, without the toolkit's tokens and with
-   Longboard's own name and version at the end (Andrew, 2026-11-21: named to
+   Crumpet Browser's own name and version at the end (Andrew, 2026-11-21: named to
    every site). **The exception** (Andrew, 2026-11-23: "If reporting as a
    different browser enhances the experience then you can do that.
    Otherwise report truthfully."): for a site where saying it is another
    browser or engine has been **measured** to make the experience better,
-   Longboard may say so to that site. The conditions, all of them: the
+   Crumpet Browser may say so to that site. The conditions, all of them: the
    measurement is written in `docs/DECISIONS.md` with what was gained; the
    wording is fixed in `src/main/useragent.ts` and nowhere else; a profile
    chooses it by a keyword and can never supply or alter an identity, nor
-   can the person (no user-agent switcher); Longboard's own name stays in
+   can the person (no user-agent switcher); Crumpet Browser's own name stays in
    it wherever the format has a place for one; no other maker's device,
    console or phone is named and no device ID or serial is invented. The
    two uses so far: a site whose profile says `view.device: "tv"` is told
-   the engine TV apps run on, with Longboard as the device; a site whose
+   the engine TV apps run on, with Crumpet Browser as the device; a site whose
    profile says `view.device: "tv-browser"` is told what every site is
    told, with the plain words for a television with a browser added at
    the end. It is never
    used to get past DRM, a paywall or a region limit (rule 2 stands
    untouched).
-4. *(Removed by Andrew, 2026-11-18. Longboard is a whole browser, not a
+4. *(Removed by Andrew, 2026-11-18. Crumpet Browser is a whole browser, not a
    client for streaming services. The number is kept so the other rules keep
    theirs. Rules 2, 3 and 5 still stand.)*
 5. **Ad blocking is the person's to control.** As shipped, each site has
    its own switch, which starts off on verified sites (the reviewed list in
    the profiles repository) and on everywhere else. The person can change a
    site's switch, edit the list, or set blocking on or off for every site in
-   Settings. Longboard never changes any of these for the person and never
+   Settings. Crumpet Browser never changes any of these for the person and never
    ships a default that turns blocking on for a verified site. It works by
    refusing requests on public filter lists: never in-stream ad skipping,
    never anti-detection. The starting-state decision is a tested pure
-   function. This is about Longboard's own blocking. An extension the
+   function. This is about Crumpet Browser's own blocking. An extension the
    person added is theirs: its own rules are acted on, including rules
    that send a request elsewhere (Andrew, 2026-12-03: "An extension you
    added yourself should be allowed to").
@@ -78,10 +78,10 @@ The reasoning for each is in `docs/LEGAL-GUARDRAILS.md`.
     page. An agent or script never types, reads or handles passwords or
     one-time codes, and under `--automation` the on-screen keyboard stays out
     of those fields; a person's own key picks may pass to them. Passwords and
-    codes are never logged. Longboard may keep a password only when the person
+    codes are never logged. Crumpet Browser may keep a password only when the person
     asks it to, encrypted with the system's keyring, on this machine only,
     never synced or sent anywhere. When that keyring is locked, a screen of
-    Longboard's own may take its password from the person and hand it to
+    Crumpet Browser's own may take its password from the person and hand it to
     the keyring on this machine, to open it or make it; that password is
     never kept, logged or sent anywhere else (Andrew, 2026-12-04: "we want
     people to not use a keyboard at any step"). On that screen alone the
@@ -99,7 +99,7 @@ The reasoning for each is in `docs/LEGAL-GUARDRAILS.md`.
     `--automation`, which blocks purchase, rental, subscription and sign-up
     controls. Never disable or weaken the guard to get a test through.
 12. **Privacy by default.** No telemetry, analytics or crash upload. Outlines
-    contain structure only and are written locally. Every request Longboard
+    contain structure only and are written locally. Every request Crumpet Browser
     makes by itself in the background is disclosed in Settings and can be
     turned off there; adding one needs a recorded decision. The one it cannot
     turn off is the engine's own download of the protected-playback
@@ -148,7 +148,7 @@ necessary, not sufficient.
 | `src/main/browser/` | The window and everything in it, one subject per file (ARCHITECTURE.md 2.1) |
 | `src/preload/` | Boots the layer in the isolated world |
 | `src/layer/` | Navigation engine, profile interpreter, generic mode, pointer, player, on-screen keyboard |
-| `src/chrome/` | Longboard's own screens: Home, menu, Settings, the profile editor's panels |
+| `src/chrome/` | Crumpet Browser's own screens: Home, menu, Settings, the profile editor's panels |
 | `src/phone/` | The page a phone opens for typing from a phone |
 | `src/voice/` | The page that hears speech, in a view of its own |
 | `src/extension/` | What extensions' own pages and workers are given |

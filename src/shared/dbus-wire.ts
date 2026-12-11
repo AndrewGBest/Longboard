@@ -1,8 +1,8 @@
-// The desktop's message bus (D-Bus), as much of its wire format as Longboard
+// The desktop's message bus (D-Bus), as much of its wire format as Crumpet Browser
 // needs to ask a keyring one question and hand it one answer
 // (main/keyring-unlock.ts). Pure, so it is unit-tested: values in, bytes out,
-// and back. Little-endian only, which is what Longboard writes and what a bus
-// on the same machine answers in on every machine Longboard runs on; a
+// and back. Little-endian only, which is what Crumpet Browser writes and what a bus
+// on the same machine answers in on every machine Crumpet Browser runs on; a
 // big-endian message is refused, not misread.
 //
 // The format is the public one (D-Bus Specification, "Message Protocol").
@@ -302,7 +302,7 @@ export function readMessage(buf: Buffer): { message: BusMessage; used: number } 
 /**
  * Where the session's bus listens, from the environment: the socket's path,
  * with a leading NUL for one in the abstract namespace. Null when the
- * environment names no socket Longboard can use.
+ * environment names no socket Crumpet Browser can use.
  */
 export function busSocket(env: { DBUS_SESSION_BUS_ADDRESS?: string; XDG_RUNTIME_DIR?: string }): string | null {
   for (const address of (env.DBUS_SESSION_BUS_ADDRESS ?? '').split(';')) {

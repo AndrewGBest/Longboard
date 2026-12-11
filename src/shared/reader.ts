@@ -1,4 +1,4 @@
-// Reader view: the words of an article, shown on a screen of Longboard's own
+// Reader view: the words of an article, shown on a screen of Crumpet Browser's own
 // in big type. The page itself is not changed in any way: its text is read
 // (layer/reader.ts) and drawn somewhere else. Nothing leaves the machine and
 // nothing is kept. Pure, so the checks are unit-tested.

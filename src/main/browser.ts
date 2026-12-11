@@ -1,5 +1,5 @@
 // Makes the window. The page view shows websites and the chrome view shows
-// Longboard's own screens (Home, the menu panel, questions): separate
+// Crumpet Browser's own screens (Home, the menu panel, questions): separate
 // renderers with separate sessions, so a website can never reach the chrome
 // view or the shell (Hard rule 13). The work is done by the parts in
 // browser/, put together here in order. This file also decides what the

@@ -484,7 +484,7 @@ describe('a site with an interface for TVs', () => {
         '"view.device" can only be "tv" or "tv-browser"',
       );
     }
-    // The second word: a larger layout of the ordinary pages. Longboard goes on driving those itself.
+    // The second word: a larger layout of the ordinary pages. Crumpet Browser goes on driving those itself.
     expect(deviceOf(valid({ view: { device: 'tv-browser' } }))).toBe('tv-browser');
     expect(deviceOf(valid({ view: { device: 'tv' } }))).toBe('tv');
     expect(deviceOf(valid())).toBeNull();
@@ -494,7 +494,7 @@ describe('a site with an interface for TVs', () => {
     expect(validateProfile(base({ view: { userAgent: 'x' } })).profile).toBeNull();
     expect(validateProfile(base({ identity: 'x' })).profile).toBeNull();
   });
-  it('lets only a reviewed or built-in profile choose what Longboard says it is (Hard rule 3)', () => {
+  it('lets only a reviewed or built-in profile choose what Crumpet Browser says it is (Hard rule 3)', () => {
     const tv = valid({ view: { device: 'tv' } });
     expect(identityDevice({ profile: tv, source: 'catalogue' })).toBe('tv');
     expect(identityDevice({ profile: tv, source: 'builtin' })).toBe('tv');

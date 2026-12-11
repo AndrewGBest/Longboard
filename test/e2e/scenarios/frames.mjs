@@ -337,7 +337,7 @@ export default async function run() {
       await press('ArrowDown', 300);
       await press('Enter', 900);
       check('the highlight goes into the dialog', await focused(), 'yes');
-      check("and Longboard's own drawings are in front of it, not under it", await front(), 'longboard-overlay');
+      check("and Crumpet Browser's own drawings are in front of it, not under it", await front(), 'longboard-overlay');
     },
   );
 }

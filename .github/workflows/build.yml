@@ -42,7 +42,7 @@ jobs:
       # The end-to-end checks run against the package that was just built,
       # not the source tree, so what is tested is what is shipped.
       - name: End-to-end on the package
-        run: LONGBOARD_APP="$(ls -d release/linux*-unpacked)/longboard" xvfb-run -a node test/e2e/run.mjs
+        run: LONGBOARD_APP="$(ls -d release/linux*-unpacked)/crumpet-browser" xvfb-run -a node test/e2e/run.mjs
       # The Flatpak bundle is built separately: it needs flatpak-builder and
       # the runtime it is built against, which the other packages do not. It
       # is built on a machine of the processor it is for.
@@ -56,7 +56,7 @@ jobs:
         run: npx electron-builder --linux flatpak --${{ matrix.arch }} --publish never
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: longboard-linux-${{ matrix.arch }}
+          name: crumpet-browser-linux-${{ matrix.arch }}
           path: |
             release/*.AppImage
             release/*.tar.gz

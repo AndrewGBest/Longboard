@@ -1,5 +1,5 @@
-// Pictures of Longboard's own screens for the README and the project site.
-// Everything on screen is Longboard's or an invented fixture page: no real
+// Pictures of Crumpet Browser's own screens for the README and the project site.
+// Everything on screen is Crumpet Browser's or an invented fixture page: no real
 // website is opened, so nothing of anyone else's ends up in a picture
 // (Hard rules 1 and 6).
 //
@@ -13,7 +13,7 @@ const out = process.argv[2];
 if (!out) throw new Error('say which folder the pictures go in');
 mkdirSync(out, { recursive: true });
 const site = await serveFixtures();
-// The whole window as the display shows it: page, highlight and Longboard's screens together.
+// The whole window as the display shows it: page, highlight and Crumpet Browser's screens together.
 const shot = (name) => execFileSync('import', ['-window', 'root', join(out, `${name}.png`)]);
 const apps = ['Films', 'Music', 'News', 'Sport', 'Games', 'Weather'].map((name) => ({
   id: name.toLowerCase(),

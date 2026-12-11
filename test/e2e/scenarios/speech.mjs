@@ -195,7 +195,7 @@ export default async function run() {
       check('for this user only', (statSync(file).mode & 0o077) === 0, true);
       // Started for this alone: it closes, so the program that asked is in front again.
       check(
-        'and Longboard, started only to ask, closes by itself once the answer is written',
+        'and Crumpet Browser, started only to ask, closes by itself once the answer is written',
         await until(
           () => app.child.exitCode !== null || app.child.signalCode !== null,
           (gone) => gone,
@@ -223,7 +223,7 @@ export default async function run() {
         ['{"declined":true}', 0],
       );
       check(
-        'and after a no too, Longboard closes by itself',
+        'and after a no too, Crumpet Browser closes by itself',
         await until(
           () => app.child.exitCode !== null || app.child.signalCode !== null,
           (gone) => gone,
@@ -233,16 +233,16 @@ export default async function run() {
       );
     });
 
-    // The request arriving while Longboard is already running: the second copy passes it on and leaves.
+    // The request arriving while Crumpet Browser is already running: the second copy passes it on and leaves.
     asked.length = 0;
     const lateFile = join(folder, 'late.json');
     await scenario(
-      'handing back, asked of a Longboard that is already running',
+      'handing back, asked of a Crumpet Browser that is already running',
       { url: `${site.origin}/home.html` },
       async (app) => {
         const file = lateFile;
         const chrome = await app.chrome();
-        check("Longboard is on a page of the person's own", !!(await app.page(`${site.origin}/home.html`)), true);
+        check("Crumpet Browser is on a page of the person's own", !!(await app.page(`${site.origin}/home.html`)), true);
         await app.again(handBack(file));
         check(
           "the copy that was started hands the request over, and the store's sign-in page opens in the one already running",
@@ -309,7 +309,7 @@ export default async function run() {
         );
         check(
           'and the person is told why nothing was shared',
-          /pages have changed and Longboard can no longer tell who is signed in, so nothing was shared/.test(
+          /pages have changed and Crumpet Browser can no longer tell who is signed in, so nothing was shared/.test(
             (await page.toastText()) ?? '',
           ),
           true,
@@ -340,7 +340,7 @@ export default async function run() {
       const chrome = await app.chrome();
       check('the sign-in page of the store is opened', !!(await app.page(`${store.origin}/codes/login/`)), true);
       check(
-        'and the program asking is told at once that this Longboard knows what was asked for',
+        'and the program asking is told at once that this Crumpet Browser knows what was asked for',
         await until(
           () => existsSync(`${signedFile}.asked`),
           (there) => there,
@@ -387,7 +387,7 @@ export default async function run() {
       check('for this user only', (statSync(signedFile).mode & 0o077) === 0, true);
       check('the mark is gone once the answer is there', existsSync(`${signedFile}.asked`), false);
       check(
-        'and Longboard, started only to ask, closes by itself',
+        'and Crumpet Browser, started only to ask, closes by itself',
         await until(
           () => app.child.exitCode !== null || app.child.signalCode !== null,
           (gone) => gone,
@@ -417,17 +417,21 @@ export default async function run() {
 
     // Closed before any answer: the program waiting is told no.
     const closedFile = join(folder, 'closed.json');
-    await scenario('closing Longboard with a hand-back unanswered', { args: handBack(closedFile) }, async (app) => {
-      const chrome = await app.chrome();
-      check('the person is asked', await question(chrome), 'Share this?');
-      app.child.kill('SIGTERM');
-      await until(
-        () => existsSync(closedFile),
-        (there) => there,
-        60,
-      );
-      check('closing is a no', existsSync(closedFile) ? readFileSync(closedFile, 'utf8') : null, '{"declined":true}');
-    });
+    await scenario(
+      'closing Crumpet Browser with a hand-back unanswered',
+      { args: handBack(closedFile) },
+      async (app) => {
+        const chrome = await app.chrome();
+        check('the person is asked', await question(chrome), 'Share this?');
+        app.child.kill('SIGTERM');
+        await until(
+          () => existsSync(closedFile),
+          (there) => there,
+          60,
+        );
+        check('closing is a no', existsSync(closedFile) ? readFileSync(closedFile, 'utf8') : null, '{"declined":true}');
+      },
+    );
     store.close();
     changed.close();
     rmSync(folder, { recursive: true, force: true });

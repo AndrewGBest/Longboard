@@ -67,14 +67,14 @@ export function createKeys(core: Core): Omit<KeysPart, 'frameField' | 'awayAt'> 
       }
     }),
   );
-  // A key that reaches a website while one of Longboard's own screens is in
+  // A key that reaches a website while one of Crumpet Browser's own screens is in
   // front (the menu, Settings, Home) belongs to that screen. It should never
   // happen, since the screen in front is given the keys, but it was seen at
   // a TV on 2026-11-23: the menu open, the keys still moving the page, and so
   // no way to close the menu. The cause has not been found (DECISIONS.md,
   // 2026-11-23). Whatever it is, the key is taken from the page, the screen
   // in front is given the keys again, and the key is passed on to it. Keys
-  // Longboard itself sends a page (a player's pause as the page is left) are
+  // Crumpet Browser itself sends a page (a player's pause as the page is left) are
   // let through.
   core.eachPage((wc) =>
     wc.on('before-input-event', (event, input) => {

@@ -1,4 +1,4 @@
-// Which of the desktop's keyrings Longboard can open by itself, and how it
+// Which of the desktop's keyrings Crumpet Browser can open by itself, and how it
 // names them to the person. Pure, so it is unit-tested; the talking is in
 // main/keyring-unlock.ts.
 //
@@ -13,7 +13,7 @@ export type KeyringKind = 'kwallet' | 'gnome';
  * What a keyring says about itself before the engine asks it for its key.
  * `open`: nothing to do. `locked`: wants its password. `none`: there is no
  * keyring yet and the first use would ask for a password to make one.
- * `unsupported`: locked, and not in a way Longboard can open.
+ * `unsupported`: locked, and not in a way Crumpet Browser can open.
  */
 export type KeyringState = 'open' | 'locked' | 'none' | 'unsupported';
 
@@ -77,10 +77,10 @@ export const KWALLET_KEY = { digest: 'sha512', rounds: 50_000, bytes: 56, saltBy
 
 /** What the screen that asks shows. Sent to it whole each time something changes. */
 export interface KeyringAsk {
-  /** Null for a keyring Longboard does not know. */
+  /** Null for a keyring Crumpet Browser does not know. */
   kind: KeyringKind | null;
   /**
-   * True when the keyring is one Longboard cannot open and it has not
+   * True when the keyring is one Crumpet Browser cannot open and it has not
    * answered the engine: the screen then explains and offers the ways on,
    * with no field.
    */

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   check:
-    # On both kinds of processor Longboard is built for. The ARM machine is a
+    # On both kinds of processor Crumpet Browser is built for. The ARM machine is a
     # real one, so the end-to-end run there is the app itself running on ARM.
     strategy:
       fail-fast: false

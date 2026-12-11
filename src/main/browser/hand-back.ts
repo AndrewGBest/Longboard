@@ -32,7 +32,7 @@ export interface HandBackPart {
    * A question that is no longer on screen cannot be answered, so it is
    * answered "not now": the site is refused this once, the file is dropped,
    * the profile is asked about another time. Left waiting, it would refuse
-   * every later question until Longboard was closed.
+   * every later question until Crumpet Browser was closed.
    */
   dropQuestion: () => void;
   /** Writes the answer where the asking program looks for it: whole or not at all, and for this user only. */
@@ -40,7 +40,7 @@ export interface HandBackPart {
   /** Opens the sign-in page for what was asked for. One request at a time: a new one replaces one not yet answered. */
   handBack: (ask: HandBack) => void;
   /**
-   * After the person's own answer, yes or no: Longboard gets out of the way,
+   * After the person's own answer, yes or no: Crumpet Browser gets out of the way,
    * so the program that asked is in front again (afterAnswer in main/handback.ts).
    */
   backToAsker: (ask: HandBack) => void;
@@ -152,7 +152,7 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
   const handBack = (ask: HandBack): void => {
     if (core.wanted && core.wanted !== ask) writeHandBack(core.wanted, DECLINED);
     core.wanted = ask;
-    // Said at once, beside where the answer will go: that this Longboard knows what
+    // Said at once, beside where the answer will go: that this Crumpet Browser knows what
     // was asked for. A program asking an older one for something it does not know
     // would otherwise wait for an answer that never comes. The mark is empty.
     try {

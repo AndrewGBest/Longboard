@@ -20,7 +20,7 @@ describe('the tabs kept for the next start', () => {
     });
   });
 
-  it('keeps no more than can be offered again behind the tab Longboard starts in', () => {
+  it('keeps no more than can be offered again behind the tab Crumpet Browser starts in', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ url: `https://site${i}.example/`, title: `${i}` }));
     expect(tabsToKeep(many).tabs).toHaveLength(MAX_KEPT_TABS);
     expect(parseTabs({ tabs: many })).toHaveLength(MAX_KEPT_TABS);

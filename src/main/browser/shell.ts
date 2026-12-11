@@ -1,4 +1,4 @@
-// The window and its views: one chrome view for Longboard's own screens and
+// The window and its views: one chrome view for Crumpet Browser's own screens and
 // a website view for each tab or app session, all sandboxed and isolated
 // (Hard rule 13). Also reads what is kept on disk about Home (recent sites,
 // saved pages, apps, their icons) and each site's settings, and sets up
@@ -25,7 +25,7 @@ export interface ShellPart {
   options: { dev: boolean; automation: boolean };
   /** The person's settings (config.json). */
   config: UserConfig;
-  /** Longboard's folder for this user: settings, lists, icons. */
+  /** Crumpet Browser's folder for this user: settings, lists, icons. */
   dataDir: string;
   /** home.json: the recent sites and the saved pages. */
   homeFile: string;
@@ -53,9 +53,9 @@ export interface ShellPart {
   win: BaseWindow;
   /** Extensions from the Chrome Web Store (main/extensions.ts). */
   extensions: Extensions;
-  /** The view that shows Longboard's own screens. */
+  /** The view that shows Crumpet Browser's own screens. */
   chromeView: WebContentsView;
-  /** That view's contents: where messages for Longboard's own screens are sent. */
+  /** That view's contents: where messages for Crumpet Browser's own screens are sent. */
   chrome: Electron.WebContents;
   /** Every website view, by its place (see makeView). */
   views: Map<string, WebContentsView>;
@@ -150,7 +150,7 @@ export function createShell(
   });
   chromeView.setBackgroundColor('#0d1014');
   const chrome = chromeView.webContents;
-  // Longboard's own screens are one page, served from an address of its own
+  // Crumpet Browser's own screens are one page, served from an address of its own
   // and only in this view's session: a website's session has nothing at this
   // address, and the page gets none of what a `file:` page is allowed.
   chrome.session.protocol.handle('longboard', (request) =>
@@ -211,7 +211,7 @@ export function createShell(
     view.setBackgroundColor('#000000');
     view.setVisible(false);
     win.contentView.addChildView(view);
-    // Longboard's own screens stay in front of every website view.
+    // Crumpet Browser's own screens stay in front of every website view.
     win.contentView.addChildView(chromeView);
     views.set(place, view);
     const ses = view.webContents.session;

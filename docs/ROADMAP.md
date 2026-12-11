@@ -61,12 +61,12 @@ Then, as they are asked for:
   not be AI-written (news reports, not Flathub's own text:
   [GamingOnLinux, May](https://www.gamingonlinux.com/2026/05/flathub-moves-to-ban-nearly-all-apps-and-submissions-made-with-generative-ai/),
   [GamingOnLinux, October](https://www.gamingonlinux.com/2026/10/flathub-walked-back-their-generative-ai-ban-replaced-with-a-disclosure-policy/)).
-  Longboard's manifest and code are written by an agent; a submission would
+  Crumpet Browser's manifest and code are written by an agent; a submission would
   need Andrew to read Flathub's current rules himself first.
 - A cable company's streaming site refuses playback on Linux
   ([issue 1](https://github.com/OnCrumpet/Crumpet-Browser/issues/1)). Nothing
-  Longboard may do changes that (Hard rule 2).
+  Crumpet Browser may do changes that (Hard rule 2).
 - Several services send a smaller picture to a browser on Linux than to a
-  TV app. Not Longboard's to work around.
+  TV app. Not Crumpet Browser's to work around.
 - The Chrome Web Store's terms and what they mean for adding extensions
   from it (`RESEARCH-STORE-ARM.md`).

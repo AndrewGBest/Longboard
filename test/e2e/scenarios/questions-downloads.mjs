@@ -1,4 +1,4 @@
-// Questions a site makes Longboard ask, and downloads.
+// Questions a site makes Crumpet Browser ask, and downloads.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { check, sleep, until } from '../harness.mjs';

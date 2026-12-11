@@ -1,4 +1,4 @@
-// New versions of Longboard, and extensions.
+// New versions of Crumpet Browser, and extensions.
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,15 +10,15 @@ export default async function run() {
   const oldPackage = (data) => ({
     APPIMAGE:
       (mkdirSync(join(data, 'pkg'), { recursive: true }),
-      writeFileSync(join(data, 'pkg', 'Longboard.AppImage'), 'the old package'),
-      join(data, 'pkg', 'Longboard.AppImage')),
+      writeFileSync(join(data, 'pkg', 'Crumpet Browser.AppImage'), 'the old package'),
+      join(data, 'pkg', 'Crumpet Browser.AppImage')),
   });
   await scenario(
     'a new version is fetched, checked and put in place',
     { args: [`--updates=${site.origin}/releases/latest`], env: oldPackage },
     async (app) => {
       const chrome = await app.chrome();
-      const file = join(app.userData, 'pkg', 'Longboard.AppImage');
+      const file = join(app.userData, 'pkg', 'Crumpet Browser.AppImage');
       const reach = async (id) => {
         for (let i = 0; i < 30 && (await chrome.focused()) !== id; i++) await chrome.press('ArrowDown');
         return chrome.focused();
@@ -39,7 +39,7 @@ export default async function run() {
           (statSync(file).mode & 0o111) !== 0,
           readdirSync(join(app.userData, 'pkg')),
         ],
-        [true, true, ['Longboard.AppImage']],
+        [true, true, ['Crumpet Browser.AppImage']],
       );
       await until(
         () => chrome.focused(),
@@ -56,7 +56,7 @@ export default async function run() {
       check(
         'Settings says so, and says what is asked of whom',
         [
-          said.includes('Version 99.0.0 is in place: close and open Longboard to use it.'),
+          said.includes('Version 99.0.0 is in place: close and open Crumpet Browser to use it.'),
           said.includes('asks GitHub whether there is a newer release'),
           await chrome.evaluate(
             '(document.getElementById("set-updates")?.ariaLabel ?? document.getElementById("set-updates")?.textContent)',
@@ -98,10 +98,10 @@ export default async function run() {
         [
           state.installed ?? null,
           state.available,
-          readFileSync(join(app.userData, 'pkg', 'Longboard.AppImage'), 'utf8'),
+          readFileSync(join(app.userData, 'pkg', 'Crumpet Browser.AppImage'), 'utf8'),
           readdirSync(join(app.userData, 'pkg')),
         ],
-        [null, '99.0.0', 'the old package', ['Longboard.AppImage']],
+        [null, '99.0.0', 'the old package', ['Crumpet Browser.AppImage']],
       );
       check('and the log says why', /could not be installed .*not the one the release describes/.test(app.log), true);
     },
@@ -207,7 +207,7 @@ export default async function run() {
         ),
         'ran',
       );
-      // Its rules: the engine keeps them and does nothing with them, so Longboard refuses what they say to block.
+      // Its rules: the engine keeps them and does nothing with them, so Crumpet Browser refuses what they say to block.
       const fetched = (path) =>
         page.evaluate(`fetch(${JSON.stringify(path)}).then((r) => 'answered ' + r.status, () => 'refused')`);
       check(
@@ -230,7 +230,7 @@ export default async function run() {
       check(
         'the menu lists the extension’s toolbar button',
         await chrome.evaluate('document.getElementById("menu-extension-0")?.textContent ?? null'),
-        'Longboard fixture extensionExtension',
+        'Crumpet Browser fixture extensionExtension',
       );
       await chrome.press('Enter', 600);
       const panelView = () => app.view((u) => u.startsWith('chrome-extension://') && u.endsWith('/panel.html'), 40);
@@ -310,8 +310,8 @@ export default async function run() {
       );
       check('and lists each with a way to open it and to remove it', listed.slice(0, 3), [
         'Open the Chrome Web Store',
-        'Open "Longboard fixture extension"',
-        'Remove "Longboard fixture extension"',
+        'Open "Crumpet Browser fixture extension"',
+        'Remove "Crumpet Browser fixture extension"',
       ]);
       await reach('ext-open-0');
       await chrome.press('Enter', 1200);
@@ -358,7 +358,7 @@ export default async function run() {
         ['refused', 'refused', 'answered'],
       );
       // What it adds to the right-click menu of a page is a row of the menu's page about the site; a notice it
-      // puts up is said in Longboard's own notice.
+      // puts up is said in Crumpet Browser's own notice.
       await own.evaluate(
         `(chrome.contextMenus.onClicked.addListener((info) => { document.title = 'entry chosen: ' + info.menuItemId; }), chrome.contextMenus.create({ id: 'made-up', title: 'Made-up entry', contexts: ['page'] }), chrome.contextMenus.create({ id: 'for-links', title: 'Only for links', contexts: ['link'] }), 1)`,
       );
@@ -387,13 +387,13 @@ export default async function run() {
         `chrome.notifications.create('made-up', { type: 'basic', iconUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', title: 'Made-up notice', message: 'Something happened' })`,
       );
       check(
-        'a notice the extension puts up is shown as Longboard’s own',
+        'a notice the extension puts up is shown as Crumpet Browser’s own',
         await until(
           () => own.toastText(),
           (v) => !!v,
           20,
         ),
-        'Longboard fixture extension: Made-up notice: Something happened',
+        'Crumpet Browser fixture extension: Made-up notice: Something happened',
       );
       // The fixture extension asks for nothing to do with pages or cookies: it gets no cookies, and is not told which pages are open.
       check(
@@ -439,7 +439,7 @@ export default async function run() {
         await chrome.evaluate(
           '(document.getElementById("ext-remove-0")?.ariaLabel ?? document.getElementById("ext-remove-0")?.textContent)',
         ),
-        'Press again to remove "Longboard fixture extension"',
+        'Press again to remove "Crumpet Browser fixture extension"',
       );
       await chrome.press('Enter', 900);
       check(

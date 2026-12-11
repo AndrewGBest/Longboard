@@ -136,7 +136,7 @@ export const PHONE_PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Longboard remote</title>
+<title>Crumpet Browser remote</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -159,7 +159,7 @@ export const PHONE_PAGE = `<!doctype html>
 </head>
 <body>
 <main>
-  <h1>Longboard remote</h1>
+  <h1>Crumpet Browser remote</h1>
   <p id="state">Connecting to the TV</p>
   <textarea id="text" placeholder="Type or dictate here, then Send" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
   <div class="row"><button id="send" class="main">Send</button><button data-key="delete">Delete</button><button data-key="enter">Enter</button></div>

@@ -1,5 +1,5 @@
 // The desktop's keyring, locked or not there yet: asked for and made on a
-// screen of Longboard's own, with the on-screen keyboard, before the browser
+// screen of Crumpet Browser's own, with the on-screen keyboard, before the browser
 // opens.
 //
 // These scenarios bring their own keyring: a throw-away one on a bus of its
@@ -65,7 +65,7 @@ async function oneKeyring(kind) {
     return;
   }
   let services = null;
-  // The data folder outlives each start here: the same Longboard is started several times against the one keyring.
+  // The data folder outlives each start here: the same Crumpet Browser is started several times against the one keyring.
   let data = null;
   const options = () => ({ keyring: true, config: { keyring: true }, env: services.env, keep: data });
   const begin = async () => {
@@ -79,7 +79,7 @@ async function oneKeyring(kind) {
   };
 
   await scenario(
-    `keyring (${name}): made, opened and refused on Longboard's own screen, with the on-screen keyboard`,
+    `keyring (${name}): made, opened and refused on Crumpet Browser's own screen, with the on-screen keyboard`,
     { prepare: begin },
     async (first) => {
       let app = first;
@@ -93,7 +93,7 @@ async function oneKeyring(kind) {
         // 1. No keyring yet.
         let ask = await app.view((u) => u === ASK);
         check(
-          'with no keyring yet, Longboard says so on a screen of its own',
+          'with no keyring yet, Crumpet Browser says so on a screen of its own',
           await heading(ask),
           'This desktop has no keyring yet',
         );
@@ -195,7 +195,7 @@ async function oneKeyring(kind) {
         app = await launch(options());
         chrome = await app.chrome();
         check(
-          'with the keyring open, Longboard starts without asking',
+          'with the keyring open, Crumpet Browser starts without asking',
           [!!chrome, await app.view((u) => u === ASK, 3), services.isOpen()],
           [true, null, true],
         );
@@ -210,10 +210,10 @@ async function oneKeyring(kind) {
           (id) => id === 'keyring-password',
         );
         await ask.press('ArrowUp', 300);
-        check('up from the field goes round to "Close Longboard"', await ask.focused(), 'keyring-quit');
+        check('up from the field goes round to "Close Crumpet Browser"', await ask.focused(), 'keyring-quit');
         await ask.press('Enter', 300).catch(() => undefined);
         check(
-          'which closes Longboard, the keyring still locked',
+          'which closes Crumpet Browser, the keyring still locked',
           [await Promise.race([app.exited, sleep(6000).then(() => false)]), services.isOpen()],
           [true, false],
         );
@@ -249,7 +249,7 @@ async function oneKeyring(kind) {
       );
       app = await launch(options());
       check(
-        'Longboard opens it without asking anyone',
+        'Crumpet Browser opens it without asking anyone',
         [!!(await app.chrome()), await app.view((u) => u === ASK, 3), services.isOpen()],
         [true, null, true],
       );
@@ -262,7 +262,7 @@ async function oneKeyring(kind) {
 
 /**
  * KDE Wallet holding the secrets of a session that does not call itself KDE:
- * the engine then reaches it as the desktop's secret service, and Longboard
+ * the engine then reaches it as the desktop's secret service, and Crumpet Browser
  * has to notice whose that is (seen on 0.3.38: it did not, and the wallet's
  * own window came up).
  */
@@ -273,7 +273,7 @@ async function walletUnderAnotherName() {
   let data = null;
   const options = () => ({ keyring: true, config: { keyring: true }, env: services.env, keep: data });
   await scenario(
-    `keyring (${name}, in a session with another desktop's name): asked for on Longboard's own screen all the same`,
+    `keyring (${name}, in a session with another desktop's name): asked for on Crumpet Browser's own screen all the same`,
     {
       prepare: async () => {
         services = await startKeyring('kwallet', { desktop: 'gamescope' });
@@ -286,7 +286,7 @@ async function walletUnderAnotherName() {
       try {
         let ask = await app.view((u) => u === ASK);
         check(
-          'with no wallet yet, Longboard says so on a screen of its own',
+          'with no wallet yet, Crumpet Browser says so on a screen of its own',
           ask ? await heading(ask) : null,
           'This desktop has no keyring yet',
         );
@@ -327,7 +327,7 @@ async function walletUnderAnotherName() {
 }
 
 /**
- * A wallet Longboard cannot open (its salt is gone, as with a wallet made
+ * A wallet Crumpet Browser cannot open (its salt is gone, as with a wallet made
  * some other way), left unanswered: its own window is up and nobody types
  * into it. Seen on 0.3.38: the browser opened after the wait and every
  * website stayed black.
@@ -339,7 +339,7 @@ async function walletThatCannotBeOpened() {
   let data = null;
   const options = () => ({ keyring: true, config: { keyring: true }, env: services.env, keep: data });
   await scenario(
-    `keyring (${name}, one Longboard cannot open, left unanswered): Longboard says what it waits for and offers to go on without it`,
+    `keyring (${name}, one Crumpet Browser cannot open, left unanswered): Crumpet Browser says what it waits for and offers to go on without it`,
     {
       prepare: async () => {
         services = await startKeyring('kwallet');
@@ -364,12 +364,16 @@ async function walletThatCannotBeOpened() {
         app = await launch(options());
         // The wallet's own window has the screen to itself first (KEYRING_WAIT_MS, a minute).
         check(
-          "for the first while there is no screen of Longboard's, and no browser",
+          "for the first while there is no screen of Crumpet Browser's, and no browser",
           [await app.view((u) => u === ASK, 30), await app.view((u) => u.startsWith('longboard://screens/'), 1)],
           [null, null],
         );
         ask = await app.view((u) => u === ASK, 700);
-        check('then Longboard says what it is waiting for', ask ? await heading(ask) : null, `Waiting for ${name}`);
+        check(
+          'then Crumpet Browser says what it is waiting for',
+          ask ? await heading(ask) : null,
+          `Waiting for ${name}`,
+        );
         check(
           'the highlight is on the way on without the keyring, and there is no field',
           [
@@ -383,7 +387,7 @@ async function walletThatCannotBeOpened() {
         );
         await ask.press('Enter', 300).catch(() => undefined);
         check(
-          'pressed, Longboard closes and leaves a note for its next start',
+          'pressed, Crumpet Browser closes and leaves a note for its next start',
           [await Promise.race([app.exited, sleep(8000).then(() => false)]), existsSync(join(data, 'keyring-skip'))],
           [true, true],
         );

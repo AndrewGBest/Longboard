@@ -1,4 +1,4 @@
-# Contributing to Longboard
+# Contributing to Crumpet Browser
 
 There are three ways to help. None of them needs permission first.
 
@@ -79,7 +79,7 @@ discussion in review. The rest is convention:
 - **TypeScript, strict.** No `any`; a value from outside (a file, a page,
   a message) is `unknown` until it has been checked.
 - **Decisions are pure functions; the shell wires them up.** If you are
-  writing an `if` that decides how Longboard behaves, it probably belongs
+  writing an `if` that decides how Crumpet Browser behaves, it probably belongs
   in `src/shared/` with a test, and the shell calls it.
 - **Names say what a thing is for** in plain words: `profileFor(url)`,
   `blockingAt(site)`. No abbreviations that need a glossary.

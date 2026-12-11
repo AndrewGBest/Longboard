@@ -1,7 +1,7 @@
 // The saved sign-ins on this machine (Hard rule 10). Each password is
 // encrypted by the system's keyring before it touches the disk and is only
 // ever decrypted to be handed to the page it was saved at, when the person
-// asks. The file is passwords.json in Longboard's own folder, readable only
+// asks. The file is passwords.json in Crumpet Browser's own folder, readable only
 // by the person; nothing here is logged, synced or sent anywhere.
 import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
 import {

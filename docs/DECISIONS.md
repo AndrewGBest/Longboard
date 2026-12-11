@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-10: Longboard is Crumpet Browser](#2026-12-10-longboard-is-crumpet-browser)
 - [2026-12-10: Longboard's addresses move to OnCrumpet, asked new first](#2026-12-10-longboards-addresses-move-to-oncrumpet-asked-new-first)
 - [2026-12-10: a player beside a chat, in a page that scrolls inside a box](#2026-12-10-a-player-beside-a-chat-in-a-page-that-scrolls-inside-a-box)
 - [2026-12-10: under a dark layer over the whole screen, the page off the screen is covered too](#2026-12-10-under-a-dark-layer-over-the-whole-screen-the-page-off-the-screen-is-covered-too)
@@ -101,6 +102,32 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-10: Longboard is Crumpet Browser
+
+Andrew (2026-12-10, in the Crumpet Store session): "go ahead and finish off whats on
+the list", the list's last item being this rename, and "we should do whatever makes
+sense for the structure not the current users, the project is still tiny".
+
+So the rename is whole, with no bridge: the name people see is Crumpet Browser, the
+program and package are `crumpet-browser`, the app ID is `io.github.oncrumpet.browser`,
+release files are `Crumpet-Browser-<arch>.<ext>`, and a site is told
+`CrumpetBrowser/<version>` (one word: a user agent's product cannot hold a space;
+`PRODUCT.agent`). Only the release workflow of `OnCrumpet/Crumpet-Browser` may sign an
+update, and the code that asked two addresses in turn while the repositories moved
+(`shared/moved.ts`) is gone. The settings folder is `crumpet-browser`; Longboard's is
+taken over once at start (the agent's addition: it costs four lines and keeps the
+owner's own profile).
+
+Left as they were, being formats or names nobody sees and other files depend on: the
+profile format's key (`"longboard": 1`), `.longboard-profile.json`, the catalogue's
+`longboard-index`, the `longboard:` scheme and message names inside the program, the
+`[longboard]` prefix in its log, and `LONGBOARD_APP` in the tests. Older entries of
+this file, STATUS and the release notes keep the name they were written under.
+
+The icon is Crumpet's Browser icon (Sea salt, a round-nose longboard coming out of a
+portal), drawn by `brand/make.py` in `OnCrumpet/.github` from the Crumpet Brand
+Guidelines v0.1. The website's screenshots still show the old name on Home.
 
 ## 2026-12-10: Longboard's addresses move to OnCrumpet, asked new first
 

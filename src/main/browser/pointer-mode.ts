@@ -21,9 +21,9 @@ export interface PointerModePart {
   };
   /** The size of the website view in front. */
   pageSize: () => { width: number; height: number };
-  /** Keys Longboard has just sent a view itself, so they are not taken for a person's. */
+  /** Keys Crumpet Browser has just sent a view itself, so they are not taken for a person's. */
   ownKeys: Array<{ to: WebContents; key: string; until: number }>;
-  /** True once a key that reached a page behind one of Longboard's own screens has been logged (keys.ts): it is said once a run. */
+  /** True once a key that reached a page behind one of Crumpet Browser's own screens has been logged (keys.ts): it is said once a run. */
   strayLogged: boolean;
   /** The highlight is in a frame that is a player (frames.ts). */
   playerInFrame: boolean;
@@ -65,7 +65,7 @@ export function createPointerMode(core: Core): Omit<PointerModePart, 'strayLogge
     const b = core.pageView.getBounds();
     return { width: b.width, height: b.height };
   };
-  /** Keys Longboard has just sent a view itself, so they are not taken for a person's. */
+  /** Keys Crumpet Browser has just sent a view itself, so they are not taken for a person's. */
   const ownKeys: Array<{ to: WebContents; key: string; until: number }> = [];
   core.strayLogged = false;
   /** The highlight is in a frame that is a player (frames.ts). */

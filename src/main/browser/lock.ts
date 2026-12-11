@@ -51,7 +51,7 @@ export function createLock(
   core.lock = parseLock(readJson(lockFile, core.complain('lock.json')));
   /** True once the PIN has been given for browsing; until "Lock again" or the end of this run. */
   core.unlocked = false;
-  // Wrong PINs are counted across starts: closing Longboard from the TV's
+  // Wrong PINs are counted across starts: closing Crumpet Browser from the TV's
   // app list and starting it again must not give three more free guesses.
   const waitFile = join(core.dataDir, 'pin-wait.json');
   const waited = readJson(waitFile) as { failures?: unknown; notBefore?: unknown } | null;

@@ -18,7 +18,7 @@ export type Action =
   | { type: 'playPause' }
   | { type: 'seek'; seconds: number }
   | { type: 'search' }
-  /** Open or close Longboard's menu panel. */
+  /** Open or close Crumpet Browser's menu panel. */
   | { type: 'menu' }
   /** Speak: what is said is typed where the cursor is, or searched for. */
   | { type: 'voice' }
@@ -29,7 +29,7 @@ export type Action =
 
 export type ActionType = Action['type'];
 
-/** Messages a layer (in the page view or in Longboard's own screens) may send to the shell. Keep this list short. */
+/** Messages a layer (in the page view or in Crumpet Browser's own screens) may send to the shell. Keep this list short. */
 export type BridgeMessage =
   | { kind: 'exit' }
   | { kind: 'playback'; playing: boolean }
@@ -93,7 +93,7 @@ export interface EditView {
   marks: { include: string[]; exclude: string[]; row: string[]; player: string[] };
 }
 
-/** Which of Longboard's two views a layer is running in. */
+/** Which of Crumpet Browser's two views a layer is running in. */
 export type Surface = 'page' | 'chrome';
 
 /** How a layer is told to behave when it starts. */

@@ -41,7 +41,7 @@ export function createPrivacy(core: Core): PrivacyPart {
     filterSession(web, (url, kind, wc, from) => {
       if (!wc || wc.isDestroyed() || !core.isPageView(wc)) return false;
       // What an installed extension's own rules say to block or to send elsewhere (shared/dnr.ts): the extension's doing,
-      // not the switch for the site, and not counted with what Longboard's own blocking refused.
+      // not the switch for the site, and not counted with what Crumpet Browser's own blocking refused.
       const byRules = core.extensions.refuses(url, kind, wc, from.method, from.document ?? from.referrer, from.id);
       if (byRules) return byRules;
       const pageUrl = pageOfRequest(wc.getURL(), onItsWay.get(wc) ?? null, from);
@@ -51,7 +51,7 @@ export function createPrivacy(core: Core): PrivacyPart {
       return true;
     }),
   );
-  // What a view says it is: Longboard's honest identity, and for a site
+  // What a view says it is: Crumpet Browser's honest identity, and for a site
   // whose profile asks for its TV interface, that plus "running as a TV"
   // (main/useragent.ts; Hard rule 3; DECISIONS.md, 2026-11-21 and 2026-11-23).
   const honestAgent = app.userAgentFallback;
@@ -59,7 +59,7 @@ export function createPrivacy(core: Core): PrivacyPart {
     honestAgent,
     tvUserAgent(
       honestAgent,
-      PRODUCT.name,
+      PRODUCT.agent,
       app.getVersion(),
       systemName(honestAgent),
       chipName(process.arch),

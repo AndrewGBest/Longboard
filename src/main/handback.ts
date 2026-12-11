@@ -1,9 +1,9 @@
-// Handing something back to the program that started Longboard.
+// Handing something back to the program that started Crumpet Browser.
 //
 // Another program on this machine (the Bilby app store is the first) cannot
-// show a website's sign-in page on a TV, and Longboard can. So such a program
-// may start Longboard asking for one named thing and a file to put it in.
-// Longboard opens the site's own sign-in page; when the person has signed
+// show a website's sign-in page on a TV, and Crumpet Browser can. So such a program
+// may start Crumpet Browser asking for one named thing and a file to put it in.
+// Crumpet Browser opens the site's own sign-in page; when the person has signed
 // in, it asks them whether to share that one thing, and only on a yes does
 // it fetch it and write it to the file.
 //
@@ -43,14 +43,14 @@ export interface HandBack {
   to: string;
   /** The site's addresses: Steam's own, except in a scripted run pointed at a stand-in on this machine. */
   at: Addresses;
-  /** True when this copy of Longboard was started for this request and nothing else. */
+  /** True when this copy of Crumpet Browser was started for this request and nothing else. */
   alone?: boolean;
 }
 
 /**
- * What Longboard does once the person has answered: it gets out of the way,
+ * What Crumpet Browser does once the person has answered: it gets out of the way,
  * so that the program that asked is in front of them again without their
- * doing anything. A Longboard that was started only to ask closes; one that
+ * doing anything. A Crumpet Browser that was started only to ask closes; one that
  * was already running, with the person's own pages open, steps back and
  * keeps them.
  */
@@ -61,14 +61,14 @@ export function afterAnswer(ask: Pick<HandBack, 'alone'>): 'close' | 'stepBack' 
 /**
  * The empty file that says "asked": written beside where the answer will go as
  * soon as a request is taken up, and removed when the answer is written. It is
- * how the asking program tells a Longboard that knows what was asked for from an
+ * how the asking program tells a Crumpet Browser that knows what was asked for from an
  * older one that does not, without waiting for an answer that never comes.
  */
 export function askedMark(to: string): string {
   return `${to}.asked`;
 }
 
-/** How long the line saying what happened stays in front before Longboard gets out of the way. */
+/** How long the line saying what happened stays in front before Crumpet Browser gets out of the way. */
 export const LEAVE_DELAY_MS = 1500;
 
 /** Steam's own addresses: where signing in starts, the page that says who is signed in, and the list of what they own. */
@@ -84,7 +84,7 @@ export const STEAM: Addresses = {
  * GOG publishes for that), and where it sends the browser afterwards with the
  * one-time code. [The same two the Bilby app store uses in its own sign-in
  * window, with which a real account was signed in on 2026-12-04. Not tried
- * from Longboard against GOG itself.]
+ * from Crumpet Browser against GOG itself.]
  */
 export const GOG: Addresses = {
   signIn:
@@ -112,7 +112,7 @@ export function standInAt(base: string | undefined): Addresses | null {
 /**
  * The request on a command line: `--hand-back=<name> --hand-back-to=<file>`.
  * Null unless the name is one known here and the file is a whole path to a
- * .json file, so nothing can be asked for by a name Longboard does not know.
+ * .json file, so nothing can be asked for by a name Crumpet Browser does not know.
  */
 export function handBackFrom(args: readonly string[], automation = false): HandBack | null {
   const what = args.find((a) => a.startsWith('--hand-back='))?.slice('--hand-back='.length);

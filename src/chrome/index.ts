@@ -1,10 +1,10 @@
-// Longboard's own screens: Home, the menu panel, About, and questions. This
+// Crumpet Browser's own screens: Home, the menu panel, About, and questions. This
 // is the preload of the chrome view, which only ever shows chrome.html. It
 // draws everything from the isolated world and talks to the shell directly;
 // the page itself has no script and no API (Hard rule 13).
 //
 // The highlight here is moved by the same layer that drives websites, so
-// Longboard's own interface is the first user of its navigation engine.
+// Crumpet Browser's own interface is the first user of its navigation engine.
 //
 // This file listens to the shell and starts the layer. Each screen is drawn
 // by a function in ./screens; how they look is in chrome.html; the parts
@@ -127,7 +127,7 @@ const start = (): void => {
   ui.layer = startLayer({
     doc: document,
     options: boot.options,
-    // Longboard's own screens are not a site to be worked out: everything on
+    // Crumpet Browser's own screens are not a site to be worked out: everything on
     // them is a real control, and nothing is read by scrolling.
     rules: { ...genericRules(), generic: false },
     send,

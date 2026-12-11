@@ -348,7 +348,7 @@ export async function launch({
   );
   const app = { child, userData, log: '' };
   /**
-   * Starts a second copy on the same data folder, as choosing Longboard
+   * Starts a second copy on the same data folder, as choosing Crumpet Browser
    * again from another program does while it is already running. The copy
    * passes its arguments to the first and leaves; resolves when it has left.
    */
@@ -429,7 +429,7 @@ export async function launch({
     }
     return null;
   };
-  /** Longboard's own screens. */
+  /** Crumpet Browser's own screens. */
   app.chrome = () => app.view((u) => u === 'longboard://screens/chrome.html');
   /** The website view, once it shows an address starting with `prefix`. */
   app.page = (prefix, tries) => app.view((u) => u.startsWith(prefix), tries);
@@ -442,7 +442,7 @@ export async function launch({
     if (!gone) child.kill('SIGKILL');
     await sleep(300);
     // The app may still be writing as it goes: the folder is tried a few times, and a throw-away folder that
-    // will not go is left for the system to clear, since it says nothing about Longboard.
+    // will not go is left for the system to clear, since it says nothing about Crumpet Browser.
     if (!keep) {
       try {
         rmSync(userData, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });

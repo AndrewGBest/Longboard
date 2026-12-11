@@ -88,7 +88,7 @@ export interface BrowserDeps {
   };
 }
 
-/** Where Longboard's own screens live. Answered only in their own view's session (shell.ts). */
+/** Where Crumpet Browser's own screens live. Answered only in their own view's session (shell.ts). */
 export const SCREENS_URL = 'longboard://screens/chrome.html';
 /** Share of the window's width the menu panel takes over a website. */
 export const PANEL_WIDTH = 0.38;
@@ -100,7 +100,7 @@ export const PROMPT_SETTLE_MS = 600;
 export const ICON_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 /** How long a site is given to send its icon. */
 export const ICON_WAIT_MS = 8000;
-/** True for one of Longboard's own notice pages (they are data: addresses) and for a view with no page yet. */
+/** True for one of Crumpet Browser's own notice pages (they are data: addresses) and for a view with no page yet. */
 export const isNotice = (url: string): boolean => url.startsWith('data:') || url === 'about:blank' || url === '';
 
 /** What the rest of the shell can ask of the window once it is up. */
@@ -110,11 +110,11 @@ export interface Browser {
   openApp: (id: string) => boolean;
   /** Opens an address as if the person had asked for it: it is put on Home. */
   openAddress: (url: string) => void;
-  /** Shows Home over a site in front, which stays loaded: what a start that asks for nothing does when Longboard is already running. */
+  /** Shows Home over a site in front, which stays loaded: what a start that asks for nothing does when Crumpet Browser is already running. */
   showHome: () => void;
   /** Opens the sign-in page for something another program asked to be handed back (main/handback.ts). */
   handBack: (ask: HandBack) => void;
-  /** Clears what every site has stored, for "clear when Longboard closes". */
+  /** Clears what every site has stored, for "clear when Crumpet Browser closes". */
   clearSiteData: () => Promise<void>;
 }
 

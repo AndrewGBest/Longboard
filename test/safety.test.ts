@@ -175,12 +175,12 @@ describe('diagnostics outline', () => {
 describe('user agent', () => {
   it("keeps the real engine and OS, drops the toolkit's tokens, and says its own name once, at the end", () => {
     const ua =
-      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) longboard/0.0.1 Chrome/146.0.0.0 Electron/44.10.1 Safari/537.36';
-    expect(browserUserAgent(ua, 'Longboard', '1.2.3')).toBe(
-      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 Longboard/1.2.3',
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) crumpet-browser/0.0.1 Chrome/146.0.0.0 Electron/44.10.1 Safari/537.36';
+    expect(browserUserAgent(ua, 'CrumpetBrowser', '1.2.3')).toBe(
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 CrumpetBrowser/1.2.3',
     );
-    expect(browserUserAgent(ua, 'Longboard', '1.2.3')).not.toMatch(/Electron|longboard\/0\.0\.1/);
-    expect(browserUserAgent(ua, 'Longboard', '1.2.3').match(/Longboard/gi)).toHaveLength(1);
+    expect(browserUserAgent(ua, 'CrumpetBrowser', '1.2.3')).not.toMatch(/Electron|longboard\/0\.0\.1/);
+    expect(browserUserAgent(ua, 'CrumpetBrowser', '1.2.3').match(/CrumpetBrowser/gi)).toHaveLength(1);
   });
 });
 
@@ -194,8 +194,8 @@ describe('about panel', () => {
   });
 
   it('shows the version when it has one', () => {
-    expect(aboutTitle('0.0.1')).toBe('Longboard 0.0.1');
-    expect(aboutTitle(undefined)).toBe('Longboard');
+    expect(aboutTitle('0.0.1')).toBe('Crumpet Browser 0.0.1');
+    expect(aboutTitle(undefined)).toBe('Crumpet Browser');
   });
 });
 
@@ -273,18 +273,18 @@ describe('the guard, after an independent review', () => {
   });
 });
 
-describe('what Longboard says it is to a site with an interface for TVs (rule 3, amended 2026-11-21 and 2026-11-23)', () => {
+describe('what Crumpet Browser says it is to a site with an interface for TVs (rule 3, amended 2026-11-21 and 2026-11-23)', () => {
   const honest =
-    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Longboard/1.2.3';
-  const tv = tvUserAgent(honest, 'Longboard', '1.2.3', systemName(honest), chipName('x64'), '2026', '15.6.1');
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 CrumpetBrowser/1.2.3';
+  const tv = tvUserAgent(honest, 'CrumpetBrowser', '1.2.3', systemName(honest), chipName('x64'), '2026', '15.6.1');
   const big = tvBrowserUserAgent(honest);
   const id = identityFor(honest, tv, big, (url) =>
     new URL(url).pathname.startsWith('/tv') ? 'tv' : new URL(url).hostname === 'games.example' ? 'tv-browser' : null,
   );
 
-  it('adds only that it is Longboard running as a TV', () => {
+  it('adds only that it is Crumpet Browser running as a TV', () => {
     expect(tv).toBe(
-      'Mozilla/5.0 (X11; Linux x86_64) Cobalt/27.lts.3.1040976-gold (unlike Gecko) v8/15.6.1-jit gles Starboard/18, Longboard_TV_x8664_2026/1.2.3 (Longboard, Linux)',
+      'Mozilla/5.0 (X11; Linux x86_64) Cobalt/27.lts.3.1040976-gold (unlike Gecko) v8/15.6.1-jit gles Starboard/18, CrumpetBrowser_TV_x8664_2026/1.2.3 (CrumpetBrowser, Linux)',
     );
     expect([chipName('x64'), chipName('arm64'), chipName('ia32'), chipName('')]).toEqual([
       'x8664',
@@ -293,13 +293,13 @@ describe('what Longboard says it is to a site with an interface for TVs (rule 3,
       'unknown',
     ]);
     expect(buildYear()).toMatch(/^20\d\d$/);
-    // The engine is the one thing said that is not so (Andrew, 2026-11-23). No other maker's device is named, and the device part is Longboard's own.
+    // The engine is the one thing said that is not so (Andrew, 2026-11-23). No other maker's device is named, and the device part is Crumpet Browser's own.
     expect(tv).not.toMatch(/Tizen|Web0S|SMART|PlayStation|Xbox|Android|Chrome|Safari/i);
-    expect(tv.endsWith(', Longboard_TV_x8664_2026/1.2.3 (Longboard, Linux)')).toBe(true);
+    expect(tv.endsWith(', CrumpetBrowser_TV_x8664_2026/1.2.3 (CrumpetBrowser, Linux)')).toBe(true);
     expect(
       browserUserAgent(
         'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Electron/45.2.1 Safari/537.36',
-        'Longboard',
+        'CrumpetBrowser',
         '1.2.3',
       ),
     ).toBe(honest);

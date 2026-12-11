@@ -129,7 +129,7 @@ export function createPermissions(core: Core): PermissionsPart {
     if (asked.what === 'harmful') {
       core.layout();
       if (!allow) return;
-      // For this site, until Longboard is closed: the question is not put again on every page of it.
+      // For this site, until Crumpet Browser is closed: the question is not put again on every page of it.
       const key = harmKey(asked.url);
       if (key) core.openedAnyway.add(key);
       core.open(asked.url, asked.remember);

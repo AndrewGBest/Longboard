@@ -1,6 +1,6 @@
 // A site's own icon, on its way from the site to a file on disk. The bytes a
 // site sends are never decoded by the shell: they are handed, as a data:
-// address, to Longboard's own sandboxed screen, which draws the picture and
+// address, to Crumpet Browser's own sandboxed screen, which draws the picture and
 // hands back a PNG it made itself. These are the checks on each side. Pure.
 
 export const MAX_ICON_BYTES = 2_000_000;
@@ -13,7 +13,7 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 export function iconDataUrl(bytes: Buffer, contentType: string | null): string | null {
   if (bytes.length === 0 || bytes.length > MAX_ICON_BYTES) return null;
   const said = (contentType ?? '').split(';')[0]!.trim().toLowerCase();
-  // Drawings are left out: an SVG is a document, decoded in Longboard's own
+  // Drawings are left out: an SVG is a document, decoded in Crumpet Browser's own
   // screen, which is the most trusted page there is. Pictures made of
   // pixels only; a site with no other icon gets its letter.
   if (said === 'image/svg+xml' || /^\s*</.test(bytes.subarray(0, 64).toString('latin1'))) return null;
@@ -22,7 +22,7 @@ export function iconDataUrl(bytes: Buffer, contentType: string | null): string |
   return `data:${type};base64,${bytes.toString('base64')}`;
 }
 
-/** The PNG Longboard's own screen made from an icon, or null when what came back is not one. */
+/** The PNG Crumpet Browser's own screen made from an icon, or null when what came back is not one. */
 export function pngFromDataUrl(value: unknown): Buffer | null {
   const prefix = 'data:image/png;base64,';
   if (typeof value !== 'string' || !value.startsWith(prefix)) return null;

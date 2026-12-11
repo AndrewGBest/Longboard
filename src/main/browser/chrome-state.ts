@@ -1,4 +1,4 @@
-// What Longboard's own screens are told to show: one state object built from
+// What Crumpet Browser's own screens are told to show: one state object built from
 // everything else (chromeState), and the sending of it (refreshChrome). The
 // file starts with search suggestions for the address field, and also holds
 // the folder chooser's listing and `active`, which says which view has the keys.
@@ -29,7 +29,7 @@ import { isNotice } from './core';
 
 /** What this part adds to the browser for the other parts to use. */
 export interface ChromeStatePart {
-  /** Sends Longboard's own screens the state as it is now. */
+  /** Sends Crumpet Browser's own screens the state as it is now. */
   refreshChrome: () => void;
   /** The search addresses last offered as suggestions. A suggestion is opened only if it is one of these or a place already known. */
   offeredSearches: Set<string>;
@@ -39,11 +39,11 @@ export interface ChromeStatePart {
   arriving: WeakSet<Electron.WebContents>;
   /** The addresses of the tabs closed lately, newest last, so one can be opened again. Private tabs are never in it. */
   closedTabs: string[];
-  /** Everything Longboard's own screens need to draw themselves, as it is now. */
+  /** Everything Crumpet Browser's own screens need to draw themselves, as it is now. */
   chromeState: () => ChromeState;
   /** True for an absolute path to a folder that is there. */
   isFolder: (path: unknown) => path is string;
-  /** The view that has the keys: Longboard's own screens on Home or while a panel is open, else the page. */
+  /** The view that has the keys: Crumpet Browser's own screens on Home or while a panel is open, else the page. */
   active: () => WebContents;
 }
 
@@ -228,7 +228,7 @@ export function createChromeState(core: Core): Omit<ChromeStatePart, 'offeredSea
               logins: core.passwords.list(),
               never: core.passwords.never().map((n) => n.replace(/^https?:\/\//, '')),
             },
-            // Only Linux lets Longboard choose; the engine's switch says what this start uses.
+            // Only Linux lets Crumpet Browser choose; the engine's switch says what this start uses.
             keyring:
               process.platform === 'linux'
                 ? {

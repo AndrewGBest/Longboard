@@ -20,7 +20,7 @@ export function createStandstill(core: Core): StandstillPart {
   // is, or Home, or another program) is put into the browser's own "frozen"
   // state, the one a phone's browser puts a background tab into: its video
   // and audio pause, its timers stop, and nothing in it runs until it is in
-  // front again. Longboard does not touch the site's player to do this; the
+  // front again. Crumpet Browser does not touch the site's player to do this; the
   // browser pauses the page as a whole. Measured 2026-11-18: a playing
   // <video>, a playing <audio> and Web Audio all stop, and stay paused when
   // the page is thawed, so playback waits for the person.

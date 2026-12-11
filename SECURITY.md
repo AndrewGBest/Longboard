@@ -1,6 +1,6 @@
 # Security
 
-Longboard is a web browser, so a flaw in it can put the people using it at
+Crumpet Browser is a web browser, so a flaw in it can put the people using it at
 risk. Reports are welcome and taken seriously.
 
 ## Reporting a problem
@@ -33,16 +33,16 @@ Said plainly, so nobody has to find out the hard way:
   releases are immutable: once published, the tag and the files cannot be
   changed. From 0.3.34 the AppImage checks the attestation before it
   installs a new version of itself.
-- **There is no Safe Browsing service.** From 0.3.29 Longboard asks
+- **There is no Safe Browsing service.** From 0.3.29 Crumpet Browser asks
   before opening a site on one of three public lists of harmful sites
   (named in the README), fetched whole twice a day and matched on the
   machine. A site the lists do not know yet is not warned about.
 - **The engine comes from castLabs' build of Electron**, which follows
-  Chromium's stable releases. Longboard moves to each stable release
-  promptly, but there is a gap between a Chromium fix and a Longboard
+  Chromium's stable releases. Crumpet Browser moves to each stable release
+  promptly, but there is a gap between a Chromium fix and a Crumpet Browser
   release carrying it.
 - Pages run sandboxed, with context isolation, no Node integration and no
-  interface from Longboard exposed to them. Permissions are refused unless
+  interface from Crumpet Browser exposed to them. Permissions are refused unless
   the person says yes for that site. Certificate errors cannot be clicked
   through.
 

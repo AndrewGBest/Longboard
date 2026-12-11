@@ -1,6 +1,6 @@
-// The screen that asks for the desktop keyring's password, before Longboard's
+// The screen that asks for the desktop keyring's password, before Crumpet Browser's
 // main window exists (main/keyring-ask.ts). It is the preload of a view that
-// only ever shows chrome.html, drawn from the isolated world like Longboard's
+// only ever shows chrome.html, drawn from the isolated world like Crumpet Browser's
 // other screens and moved through by the same layer: a remote's arrows, a
 // controller, the on-screen keyboard. The page itself has no script and no
 // API (Hard rule 13).
@@ -135,7 +135,7 @@ const start = (): void => {
   layer = startLayer({
     doc: document,
     // The on-screen keyboard stays out of password fields in a scripted run
-    // (Hard rule 10). Not on this screen: it is Longboard's own, never a
+    // (Hard rule 10). Not on this screen: it is Crumpet Browser's own, never a
     // website's sign-in, and it has nothing on it that spends money (Andrew,
     // 2026-12-04, rule 10's last sentence on the keyring).
     options: { ...boot.options, automation: false },

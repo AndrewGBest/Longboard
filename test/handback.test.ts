@@ -15,7 +15,7 @@ import {
   steamWho,
 } from '../src/main/handback';
 
-describe('what another program may ask Longboard to hand back', () => {
+describe('what another program may ask Crumpet Browser to hand back', () => {
   it('is asked for by a known name and a whole path to a .json file', () => {
     expect(
       handBackFrom(['longboard', '--hand-back=steam-library', '--hand-back-to=/home/me/.cache/x/steam.json']),
@@ -34,13 +34,13 @@ describe('what another program may ask Longboard to hand back', () => {
 });
 
 describe('getting out of the way once the person has answered', () => {
-  it('closes a Longboard that was started only to ask, and steps back one that was already running', () => {
+  it('closes a Crumpet Browser that was started only to ask, and steps back one that was already running', () => {
     expect(afterAnswer({ alone: true })).toBe('close');
     expect(afterAnswer({ alone: false })).toBe('stepBack');
     expect(afterAnswer({})).toBe('stepBack');
   });
 
-  it('is not something a command line can ask for: only how Longboard was started decides it', () => {
+  it('is not something a command line can ask for: only how Crumpet Browser was started decides it', () => {
     const ask = handBackFrom([
       '--hand-back=steam-library',
       '--hand-back-to=/tmp/a.json',

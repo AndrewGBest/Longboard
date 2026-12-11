@@ -14,7 +14,7 @@ export const TARGET_VIEWPORT = { width: 960, height: 540 } as const;
 /**
  * The viewport for "desktop site": the width of an ordinary desk screen, so a
  * site that folds itself up for narrow windows lays itself out in full.
- * Nothing about who Longboard says it is changes (Hard rule 3); the site is
+ * Nothing about who Crumpet Browser says it is changes (Hard rule 3); the site is
  * only given more room, as it would be in a wider window.
  */
 export const DESKTOP_VIEWPORT = { width: 1280, height: 720 } as const;

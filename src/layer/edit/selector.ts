@@ -21,7 +21,7 @@ function looksGenerated(token: string): boolean {
   });
 }
 
-/** Up to two of the element's classes that look written by hand and are not Longboard's own. */
+/** Up to two of the element's classes that look written by hand and are not Crumpet Browser's own. */
 function usableClasses(el: Element): string[] {
   return [...el.classList].filter((c) => PLAIN.test(c) && !looksGenerated(c) && !c.startsWith('longboard')).slice(0, 2);
 }

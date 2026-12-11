@@ -1,4 +1,4 @@
-// Messages from Longboard's own screens (the chrome view). Each is checked
+// Messages from Crumpet Browser's own screens (the chrome view). Each is checked
 // against what is on screen and what is known before it is acted on: the
 // shell does not take a renderer's word for an address, an id or a folder.
 import { accessSync, constants as fsConstants, rmSync } from 'node:fs';
@@ -21,7 +21,7 @@ import { PROMPT_SETTLE_MS } from './core';
 
 /** What this part adds to the browser for the other parts to use. */
 export interface ChromeMessagesPart {
-  /** Acts on what Longboard's own screens ask for. */
+  /** Acts on what Crumpet Browser's own screens ask for. */
   onChrome: (event: Electron.IpcMainEvent, msg: ChromeMessage) => void;
 }
 
@@ -47,7 +47,7 @@ export function createChromeMessages(core: Core): ChromeMessagesPart {
   let captureTimer: NodeJS.Timeout | undefined;
   const CAPTURE_MS = 10_000;
   const onChrome = (event: Electron.IpcMainEvent, msg: ChromeMessage): void => {
-    // Only Longboard's own screen, and only its top frame.
+    // Only Crumpet Browser's own screen, and only its top frame.
     if (event.sender !== core.chrome || event.senderFrame !== core.chrome.mainFrame) return;
     if (!msg || typeof msg !== 'object') return;
     // Taking a tile off Home is a change to Home; from Settings the PIN has been given already.
@@ -158,7 +158,7 @@ export function createChromeMessages(core: Core): ChromeMessagesPart {
         if (typeof msg.id === 'string') core.openApp(msg.id);
         break;
       case 'icon':
-        // A picture Longboard's own screen drew from a site's icon.
+        // A picture Crumpet Browser's own screen drew from a site's icon.
         if (typeof msg.id === 'number') core.drawing.get(msg.id)?.(pngFromDataUrl(msg.png));
         break;
       case 'tab':

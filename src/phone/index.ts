@@ -1,7 +1,7 @@
 // The page a phone shows to type on the TV (shared/phone.ts has the page
 // itself and says how what is sent is sealed). This is its script, served
-// by Longboard from this machine. It runs in the phone's own browser and has
-// nothing to do with Longboard's own screens.
+// by Crumpet Browser from this machine. It runs in the phone's own browser and has
+// nothing to do with Crumpet Browser's own screens.
 import { sealPhoneMessage, type PhoneKey, type PhoneMessage } from '../shared/phone';
 
 const key = location.hash.slice(1);

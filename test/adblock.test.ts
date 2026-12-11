@@ -67,7 +67,7 @@ describe('whether blocking is on for a site now', () => {
 });
 
 describe('the verified-sites file', () => {
-  it('is read in the form Longboard saves and the form the repository keeps', () => {
+  it('is read in the form Crumpet Browser saves and the form the repository keeps', () => {
     expect(parseVerified({ sites: ['video.example', 'clips.example.org'] })).toEqual(verified);
     expect(
       parseVerified({ 'longboard-verified': 1, sites: [{ domain: 'video.example', reviewedBy: 'someone' }] }),
@@ -79,7 +79,7 @@ describe('the verified-sites file', () => {
     ).toEqual(['video.example']);
     for (const bad of [null, undefined, 5, 'x', [], { sites: 'all' }]) expect(parseVerified(bad)).toEqual([]);
   });
-  it('the copy that ships with Longboard is valid and names sites', () => {
+  it('the copy that ships with Crumpet Browser is valid and names sites', () => {
     const shipped = parseVerified(JSON.parse(readFileSync('profiles/verified-sites.json', 'utf8')));
     expect(shipped.length).toBeGreaterThan(0);
   });

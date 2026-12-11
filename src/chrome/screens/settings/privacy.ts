@@ -231,7 +231,7 @@ export function lockPage(st: Settings): Node[] {
   return items;
 }
 
-/** The desktop's keyring: a switch, and what turning it off costs. Nothing where Longboard cannot choose. */
+/** The desktop's keyring: a switch, and what turning it off costs. Nothing where Crumpet Browser cannot choose. */
 function keyringRows(st: Settings): Node[] {
   const kr = st.keyring;
   if (!kr) return [];

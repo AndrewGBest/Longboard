@@ -63,7 +63,7 @@ export type SettingName = (typeof SETTING_NAMES)[number];
  * config.json after one setting is changed, or null when the name is not a
  * setting or the value is not one it can take. Everything else in the file
  * (key mappings, anything a newer version understands) is kept as it was.
- * A value of null puts the setting back to what Longboard does by itself.
+ * A value of null puts the setting back to what Crumpet Browser does by itself.
  */
 export function changeSetting(raw: unknown, name: unknown, value: unknown): Record<string, unknown> | null {
   if (typeof name !== 'string' || !(SETTING_NAMES as readonly string[]).includes(name)) return null;
