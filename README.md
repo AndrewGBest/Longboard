@@ -189,7 +189,9 @@ Compared with a mainstream browser, today:
 - **Remove or work around DRM**, download streams, skip adverts inside a
   video, or get round a paywall or a region limit.
 - **Send telemetry.** No analytics, no crash upload. What it fetches by
-  itself in the background is listed in Settings and can be turned off.
+  itself in the background is listed in Settings and in
+  [PRIVACY.md](PRIVACY.md), and can be turned off, but for one thing the
+  engine fetches.
 - **Pretend to be something it is not, except where that is measured to
   help.** Crumpet Browser tells sites what it is: the engine it is built on, and
   its own name. The two exceptions today: a site with an interface made
@@ -233,6 +235,7 @@ profile (no programming needed), or change the code. Questions go to
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Order of work |
 | [docs/SCORECARD.md](docs/SCORECARD.md) | How it did on a fixed list of public sites |
 | Research: [browsers](docs/RESEARCH-BROWSERS.md), [store and ARM](docs/RESEARCH-STORE-ARM.md), [Android](docs/RESEARCH-ANDROID.md), [voice](docs/RESEARCH-VOICE.md) | What others do and what was found, with sources |
+| [PRIVACY.md](PRIVACY.md) | What it sends, to whom, and what it keeps |
 | [SECURITY.md](SECURITY.md) | How to report a security problem |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | How people here treat each other |
 | [CLAUDE.md](CLAUDE.md) | Working rules for every contributor, human or AI |
