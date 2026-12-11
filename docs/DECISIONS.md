@@ -7,6 +7,7 @@ re-argue it without new information.
 
 Newest first; each line links to its entry. An entry that a later one changed says so in its first lines or in its heading.
 
+- [2026-12-11: the TV identity carries the new name, and has not been measured with it](#2026-12-11-the-tv-identity-carries-the-new-name-and-has-not-been-measured-with-it)
 - [2026-12-10: Longboard is Crumpet Browser](#2026-12-10-longboard-is-crumpet-browser)
 - [2026-12-10: Longboard's addresses move to OnCrumpet, asked new first](#2026-12-10-longboards-addresses-move-to-oncrumpet-asked-new-first)
 - [2026-12-10: a player beside a chat, in a page that scrolls inside a box](#2026-12-10-a-player-beside-a-chat-in-a-page-that-scrolls-inside-a-box)
@@ -102,6 +103,29 @@ Newest first; each line links to its entry. An entry that a later one changed sa
 - [2026-11-18: project interview](#2026-11-18-project-interview)
 - [2026-11-18: name screening](#2026-11-18-name-screening)
 - [2026-11-18: build a browser, not a set of apps](#2026-11-18-build-a-browser-not-a-set-of-apps)
+
+## 2026-12-11: the TV identity carries the new name, and has not been measured with it
+
+From the review of 2026-12-11 (findings 4.2 and 4.3). Recorded by the agent; nothing
+here is a new decision of Andrew's.
+
+Rule 3 lets Crumpet Browser say it is another engine to a site only where that "has been
+**measured** to make the experience better", with the measurement written here. The
+measurement on record (2026-11-23) was made with the device part of the identity reading
+`Longboard_TV_<chip>_<year>/<version> (Longboard, <system>)`. Since 0.4.0 the `tv`
+identity says `CrumpetBrowser_TV_<chip>_<year>/<version> (CrumpetBrowser, <system>)`
+instead; the engine part (`Cobalt/…`, `Starboard/…`) is as it was.
+
+| Question | Answer | Why |
+|---|---|---|
+| Has the site been measured with the new string? | **No.** Not by the rename, and not by this session, which was told not to start the browser | It needs the real app at the live site, the tier it serves and whether pages animate, as on 2026-11-23 |
+| Is the old measurement likely to hold? | Probably, **a guess**: the site's choice was measured to follow the engine named, and the maker and brand were already a name it had never heard of | Nothing but a new measurement shows it |
+| What is owed | The 2026-11-23 measurement run again with 0.4.0 or later, and its result written here. Until then rule 3's condition is **not met for the string as it now is** | Rule 3: "the measurement is written in `docs/DECISIONS.md` with what was gained" |
+| The `tv-browser` identity | Not affected in what it adds (`Smart-TV`), but it too ends in `CrumpetBrowser/<version>` now and was measured as `Longboard/<version>` | Same gap, smaller: the name there is what every site is told |
+
+The documents that said less than is sent are corrected: `docs/LEGAL-GUARDRAILS.md` row 3
+and the comment in `src/main/browser/privacy.ts` now say that the `tv` identity replaces
+the honest one and names Cobalt and Starboard.
 
 ## 2026-12-10: Longboard is Crumpet Browser
 
