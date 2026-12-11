@@ -88,6 +88,24 @@ chmod +x Crumpet-Browser-x86_64.AppImage
 `flatpak run` it or pick it from your app list. It is a file, not on Flathub,
 so it does not update itself.
 
+### Coming from Longboard
+
+Crumpet Browser was called Longboard until version 0.4.0. Longboard does not
+update itself into Crumpet Browser: download it once from the table above.
+
+- **Comes with you** (AppImage and tar.gz): the first time it starts,
+  Crumpet Browser takes over Longboard's folder, with your settings, history,
+  list of apps and profiles.
+- **Does not come with you:** sign-ins and kept passwords, where the system
+  keyring is in use. The keyring files the key they are locked with under
+  the program's name, which changed. Sites ask you to sign in again.
+- **The Flatpak starts empty.** It is a new app, `io.github.oncrumpet.browser`,
+  beside Longboard's `io.github.andrewgbest.Longboard`, and Flatpak keeps
+  each app's files to itself. Set it up again, then remove Longboard.
+
+None of this has been tried on a real Longboard install: it is what the code
+does, checked by the automated tests.
+
 Each file's SHA-256 digest is on the
 [release page](https://github.com/OnCrumpet/Crumpet-Browser/releases/latest).
 From 0.3.28 a release also says, verifiably, that it was built by this

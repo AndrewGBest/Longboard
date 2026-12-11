@@ -8,18 +8,25 @@ New in 0.4.0:
 - **Longboard is now Crumpet Browser.** The same browser under Crumpet's name,
   with Crumpet's icon. The program is `crumpet-browser`, its downloads are named
   `Crumpet-Browser-…`, and the desktop knows it as `io.github.oncrumpet.browser`.
-- **What you had comes with you** where it can: the first time it starts,
-  Crumpet Browser takes over Longboard's folder of settings, history, sign-ins
-  and passwords. The Flatpak is a new app beside Longboard's (Flatpak keeps each
+- **Some of what you had comes with you**: the first time it starts,
+  Crumpet Browser takes over Longboard's folder, with your settings, history,
+  list of apps and profiles. **Sign-ins and kept passwords do not come with
+  it where the system keyring is in use** (corrected 2026-12-11): the keyring
+  files the key they are locked with under the program's name, which
+  changed, so sites ask you to sign in again and passwords have to be kept
+  again. The Flatpak is a new app beside Longboard's (Flatpak keeps each
   app's files to itself): install it, set it up again, then remove Longboard.
 - **Longboard does not update itself into this version**: its files have new
   names. Download Crumpet Browser by hand once; it updates itself from then on.
-- Websites added to the app list by Longboard keep working while Longboard is
-  installed; add them again from Crumpet Browser to have them open in it.
+- Websites Longboard added to the TV's app list are added again under
+  Crumpet Browser's name at its first start. In this version Longboard's own
+  entries for them are left behind beside the new ones and no longer open
+  the site (corrected 2026-12-11; 0.4.1 removes them).
 - To a website it now says `CrumpetBrowser/<version>` at the end of what it
   says it is, where it said `Longboard/<version>`.
 - Tested by the automated checks. Not tested: taking over a real Longboard
-  folder on a person's device, and the Flatpak.
+  folder on a person's device, and the Flatpak. The two corrections above
+  come from reading the code, not from a real install either.
 
 New in 0.3.46:
 
