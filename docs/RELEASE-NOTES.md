@@ -3,6 +3,38 @@ game controller. Its owner has tested it at a TV with a remote, and it is checke
 by automated tests; not every part has been tried by hand. Expect rough
 edges.
 
+New in 0.4.1:
+
+- **Coming from Longboard:** the entries Longboard left in the TV's app list,
+  which opened nothing once its folder was taken over, are removed. And
+  Longboard's folder is no longer taken while Longboard is still running:
+  close it before you start Crumpet Browser for the first time.
+- **The colour is Crumpet's Sea salt**: the blue-green of the icon, in place
+  of Longboard's green, on Home, in the menu and Settings, on the on-screen
+  keyboard and on the phone page.
+- **Updates are safer.** A new version is checked as the file that is on the
+  disk, not as it arrived; a full or failing disk stops the update and no
+  longer leaves it waiting; and the version you had is kept beside the new
+  one as `Crumpet-Browser-….AppImage.old`, so you can go back by hand.
+- **Lists stay fresh on a browser left running**: the filter lists and the
+  reviewed profiles are looked at every hour and fetched when they are due,
+  not only when Crumpet Browser starts. Settings says where your own filter
+  lists come from, if `config.json` names any, where it said easylist.to.
+- **Sharing with another program** (Crumpet Store asking for a sign-in): a
+  request you have not answered within ten minutes is refused for you, and a
+  second program asking in the meantime is told no, so the question on screen
+  is always about the program you started with.
+- The page for typing from a phone says truly who could read what you send:
+  nobody who is only listening on your network; someone able to change what
+  travels on it could.
+- Every download now carries Crumpet Browser's licence and the licences of
+  the libraries in it (`LICENSE`, `THIRD-PARTY-NOTICES.md`), and there is a
+  page saying what the browser sends and keeps: `PRIVACY.md`.
+- Built on a newer browser engine (castLabs Electron 45.5.0).
+- Checked by the unit tests only, so far. **Not yet run in the real
+  browser**: this list is written ahead of a release, and the end-to-end
+  checks, on the new engine especially, come before one.
+
 New in 0.4.0:
 
 - **Longboard is now Crumpet Browser.** The same browser under Crumpet's name,
