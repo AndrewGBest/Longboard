@@ -270,21 +270,21 @@ export default async function run() {
           existsSync(file) ? readFileSync(file, 'utf8') : null,
           '{"steamid":"76561198000000001","owned":[570,440]}',
         );
-        // A second request while the first is not yet answered replaces it, and the first is told no.
+        // A second request while the first is not yet answered is told no, and the first keeps its turn.
         const first = join(folder, 'first.json');
         const second = join(folder, 'second.json');
         await app.again(handBack(first));
         await sleep(600);
         await app.again(handBack(second));
         await until(
-          () => existsSync(first),
+          () => existsSync(second),
           (there) => there,
           40,
         );
         check(
-          'a new request takes the place of one not yet answered, which is told no',
-          existsSync(first) ? readFileSync(first, 'utf8') : null,
-          '{"declined":true}',
+          'a new request is told no while another is not yet answered, and that one is left waiting',
+          [existsSync(second) ? readFileSync(second, 'utf8') : null, existsSync(first)],
+          ['{"declined":true}', false],
         );
       },
     );

@@ -2,12 +2,17 @@
 // and handing an account back to the program that asked for it
 // (main/handback.ts): nothing is shared before the person says yes. Also
 // holds the reader view's article, and which panel the last layout showed.
-import { renameSync, rmSync, writeFileSync } from 'node:fs';
+import { renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { app, type WebContents } from 'electron';
 import {
   afterAnswer,
   askedMark,
+  HAND_BACK_WAIT_MS,
+  handBackExpired,
   LEAVE_DELAY_MS,
+  markAllowedIn,
+  secondRequest,
   DECLINED,
   HAND_BACKS,
   signInCode,
@@ -37,7 +42,7 @@ export interface HandBackPart {
   dropQuestion: () => void;
   /** Writes the answer where the asking program looks for it: whole or not at all, and for this user only. */
   writeHandBack: (ask: HandBack, line: string) => void;
-  /** Opens the sign-in page for what was asked for. One request at a time: a new one replaces one not yet answered. */
+  /** Opens the sign-in page for what was asked for. One request at a time: while one waits, a new one is told no. */
   handBack: (ask: HandBack) => void;
   /**
    * After the person's own answer, yes or no: Crumpet Browser gets out of the way,
@@ -67,13 +72,36 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
 
   const writeHandBack = (ask: HandBack, line: string): void => {
     if (core.wanted === ask) core.wanted = null;
+    const part = `${ask.to}.part`;
     try {
-      writeFileSync(`${ask.to}.part`, line, { mode: 0o600 });
-      renameSync(`${ask.to}.part`, ask.to);
+      // A new file each time: whatever sits at that name (a link another user
+      // put there, to have the answer written somewhere else) is removed, and
+      // the write fails rather than follow one that appears in between.
+      rmSync(part, { force: true });
+      writeFileSync(part, line, { mode: 0o600, flag: 'wx' });
+      renameSync(part, ask.to);
       rmSync(askedMark(ask.to), { force: true });
     } catch (err) {
       console.error(`[longboard] the answer could not be written: ${String(err).slice(0, 200)}`);
     }
+  };
+
+  /**
+   * A request that has waited too long is over: the program that asked is
+   * told no, and a question still on screen for it goes. True when it was.
+   */
+  const expire = (ask: HandBack): boolean => {
+    if (core.wanted !== ask || !handBackExpired(ask.askedAt, Date.now())) return false;
+    if (core.pending?.what === 'handBack' && core.pending.ask === ask) {
+      core.pending = null;
+      if (core.panel === 'prompt') core.panel = null;
+      if (!core.win.isDestroyed()) core.layout();
+    }
+    writeHandBack(ask, DECLINED);
+    core.notify(
+      `Nothing was shared from ${HAND_BACKS[ask.what].site}: the program that asked was not answered in ${HAND_BACK_WAIT_MS / 60_000} minutes`,
+    );
+    return true;
   };
 
   /**
@@ -90,7 +118,7 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
    */
   const lookForSignIn = (wc: WebContents, url: string): void => {
     const ask = core.wanted;
-    if (!ask || HAND_BACKS[ask.what].kind !== 'signIn' || core.pending || wc !== core.page) return;
+    if (!ask || HAND_BACKS[ask.what].kind !== 'signIn' || core.pending || wc !== core.page || expire(ask)) return;
     const code = signInCode(url, ask.at);
     if (!code || core.win.isDestroyed() || core.surface !== 'page') return;
     core.pending = { what: 'handBack', ask, steamid: '', from: wc.session, code };
@@ -106,6 +134,7 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
     }
     const ask = core.wanted;
     if (!ask || core.lookingForAccount || core.pending || wc !== core.page || !steamStorePage(url, ask.at)) return;
+    if (expire(ask)) return;
     core.lookingForAccount = true;
     const site = HAND_BACKS[ask.what].site;
     try {
@@ -150,13 +179,35 @@ export function createHandBack(core: Core): Omit<HandBackPart, 'reading' | 'prom
   );
 
   const handBack = (ask: HandBack): void => {
-    if (core.wanted && core.wanted !== ask) writeHandBack(core.wanted, DECLINED);
+    const held = core.wanted;
+    const second = secondRequest(held, ask, Date.now());
+    if (held && second === 'refuse') {
+      // One at a time, and the first keeps its turn (secondRequest in main/handback.ts).
+      writeHandBack(ask, DECLINED);
+      core.notify(
+        `Another program asked ${PRODUCT.name} to share something while it was still waiting for your answer to the first. It was told no`,
+      );
+      return;
+    }
+    if (held && second === 'same') {
+      // The same program asking again: its sign-in page is opened again, and nothing else changes.
+      core.open(held.at.signIn, false);
+      return;
+    }
+    // Waited too long, and its timer has not said so yet (a machine that slept): told no before the new one is taken up.
+    if (held) expire(held);
+    ask.askedAt = Date.now();
     core.wanted = ask;
+    setTimeout(() => expire(ask), HAND_BACK_WAIT_MS).unref();
     // Said at once, beside where the answer will go: that this Crumpet Browser knows what
     // was asked for. A program asking an older one for something it does not know
-    // would otherwise wait for an answer that never comes. The mark is empty.
+    // would otherwise wait for an answer that never comes. The mark is empty, and
+    // is made only in a folder that is the person's alone (markAllowedIn).
     try {
-      writeFileSync(askedMark(ask.to), '', { mode: 0o600 });
+      if (markAllowedIn(statSync(dirname(ask.to)).mode)) {
+        rmSync(askedMark(ask.to), { force: true });
+        writeFileSync(askedMark(ask.to), '', { mode: 0o600, flag: 'wx' });
+      }
     } catch {
       // The answer itself will fail the same way, and say so.
     }
