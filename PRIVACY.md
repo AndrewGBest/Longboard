@@ -43,9 +43,13 @@ If you turn on "Ask sites not to track", two standard headers (`DNT` and
 
 ## What it fetches by itself
 
-Each of these goes straight from your machine to the publisher named, with
-no cookies. The publisher sees your network address and the user agent
-above, as any web server does; that is all.
+Each of these goes straight from your machine to the publisher named, who
+sees your network address and the user agent above, as any web server
+does. The lists, the profiles, the release checks and search suggestions
+are asked for without cookies. A site's icon is fetched as a page of that
+site would fetch it, with the cookies that site has set here. [Whether the
+speech model and the extension checks carry cookies was not looked into;
+neither publisher is one you sign in to through them.]
 
 | What | From whom | How often | Turn it off |
 |---|---|---|---|
