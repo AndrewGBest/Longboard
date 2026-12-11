@@ -168,7 +168,7 @@ export const PHONE_PAGE = `<!doctype html>
     <button data-key="left" aria-label="Left">&#9664;</button><button data-key="ok" class="main">OK</button><button data-key="right" aria-label="Right">&#9654;</button>
     <button class="gap" tabindex="-1" aria-hidden="true"></button><button data-key="down" aria-label="Down">&#9660;</button><button data-key="playPause" aria-label="Play or pause">&#9654;&#10074;&#10074;</button>
   </div>
-  <small>What you send goes into the text field that is selected on the TV. It is sealed with a key from the code you scanned, so others on your network cannot read it.</small>
+  <small>What you send goes into the text field that is selected on the TV. It is sealed with a key from the code you scanned, so someone only listening on your network cannot read it. Someone able to change what travels on your network could: this page itself comes to your phone unsealed.</small>
 </main>
 <script src="/app.js"></script>
 </body>
